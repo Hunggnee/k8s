@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "metadata": {
+    "description": "Cấu hình chuẩn hóa Trivy image; không phải ignore list hoặc luật chấp nhận rủi ro.",
+    "reviewed_on": "2026-10-23",
+    "notes": [
+      "Giữ nguyên severity, nguồn severity và bằng chứng scanner; không xóa finding theo tên package.",
+      "kernel_header_packages chỉ tách nhóm KPI; không kết luận finding là false positive hoặc kernel host an toàn.",
+      "footprint_hints chỉ gợi ý rà soát theo ngữ cảnh ứng dụng; không chứng minh package có thể gỡ.",
+      "Lịch hỗ trợ được đánh giá theo ngày scan. LTS không bảo đảm mọi package đều được vá.",
+      "Normalizer hiện chỉ nhận diện runtime Node.js từ NODE_VERSION; chưa đánh giá vòng đời Python.",
+      "lts_architectures dùng tên kiến trúc từ ImageConfig.architecture và alias tương ứng. ARM 32-bit cần kiểm tra variant riêng nên không tự xác nhận armhf."
+    ]
+  },
+  "kernel_header_packages": {
+    "linux": [
+      "linux-libc-dev"
+    ]
+  },
+  "footprint_hints": [
+    "imagemagick",
+    "git",
+    "subversion",
+    "mercurial",
+    "cmake",
+    "make",
+    "binutils",
+    "gdb"
+  ],
+  "runtime_lifecycle": {
+    "node": {
+      "18": {
+        "end": "2025-04-30",
+        "source": "https://github.com/nodejs/Release/blob/main/schedule.json"
+      },
+      "20": {
+        "end": "2026-04-30",
+        "source": "https://github.com/nodejs/Release/blob/main/schedule.json"
+      },
+      "22": {
+        "end": "2027-04-30",
+        "source": "https://github.com/nodejs/Release/blob/main/schedule.json"
+      },
+      "24": {
+        "end": "2028-04-30",
+        "source": "https://github.com/nodejs/Release/blob/main/schedule.json"
+      },
+      "26": {
+        "end": "2029-04-30",
+        "source": "https://github.com/nodejs/Release/blob/main/schedule.json"
+      }
+    }
+  },
+  "os_lifecycle": {
+    "debian": {
+      "12": {
+        "security_end": "2026-07-11",
+        "lts_end": "2028-06-30",
+        "lts_architectures": [
+          "amd64",
+          "arm64",
+          "386",
+          "i386",
+          "ppc64le",
+          "ppc64el"
+        ],
+        "source": "https://www.debian.org/releases/bookworm/"
+      }
+    }
+  }
+}

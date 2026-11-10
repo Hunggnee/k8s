@@ -1,0 +1,8 @@
+# Direct app dependencies and TLS trust store.
+# pip is pinned for build validation and removed from the runtime image.
+Flask==3.1.3
+Werkzeug==3.1.9
+requests==2.34.2
+urllib3==2.8.0
+certifi==2026.10.23
+pip==26.3

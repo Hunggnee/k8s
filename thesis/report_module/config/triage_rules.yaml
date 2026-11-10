@@ -1,0 +1,204 @@
+# triage_rules.yaml - Luật phân loại finding của Trivy k8s (dùng bởi normalize_k8s.py)
+#
+# Mỗi finding sau khi gộp trùng được gắn MỘT nhãn (disposition):
+#   ACTIONABLE      Sửa được ngay (cấu hình workload của bạn, quyền file node...)
+#   UPGRADE         Sửa bằng cách nâng component/image (CVE trong control plane, CoreDNS, flannel...)
+#   BY_DESIGN       Cố ý theo thiết kế (role mặc định, static pod kubeadm, quyền CNI/kube-proxy)
+#   NO_FIX          Chưa có bản vá (affected / fix_deferred / will_not_fix)
+#   NOT_APPLICABLE  Check không đúng ngữ cảnh (false positive với cụm kubeadm)
+#   REVIEW          Chưa có luật nào khớp -> cần người xem. Finding MỚI luôn rơi vào đây
+#                   (hoặc ACTIONABLE nếu thuộc workload người dùng), nên bộ lọc không giấu nhầm lỗi thật.
+#
+# Quy tắc:
+#   - Luật được xét TỪ TRÊN XUỐNG DƯỚI, luật đầu tiên khớp thắng. Đặt luật cụ thể trước luật chung.
+#   - Mọi điều kiện trong `match` phải cùng đúng (AND). Giá trị là danh sách thì chỉ cần khớp một phần tử (OR).
+#   - `expires` (YYYY-MM-DD) là tùy chọn. Hết hạn thì luật bị bỏ qua (finding quay lại REVIEW) và
+#     normalize_k8s.py in cảnh báo. Nên đặt expires cho mọi luật "chấp nhận rủi ro" để bị nhắc xem lại.
+#   - Không sửa JSON gốc của Trivy; luật chỉ tác động lên bản chuẩn hóa.
+#
+# Điều kiện `match` cho misconfig:
+#   check, kind, namespace, name, name_regex, group (Workload|RBAC|Node|Khác), severity,
+#   container, message_regex, system_namespace (true/false)
+#   (namespace cấp cluster, vd. ClusterRole, có giá trị rỗng: namespace: [""])
+# Điều kiện `match` cho vulnerability:
+#   cve, pkg, pkg_regex, pkg_type (OS|gobinary|k8s-component|...), resource_kind, namespace,
+#   name, name_regex, severity, status (affected|fix_deferred|will_not_fix|...),
+#   fixable (true/false), system_namespace (true/false)
+
+version: 1
+
+settings:
+  # Namespace do kubeadm/addon quản lý. Workload ở ngoài danh sách này coi là của người dùng.
+  system_namespaces: [kube-system, kube-flannel, kube-public, kube-node-lease]
+
+# Nhãn mặc định khi không có luật nào khớp.
+defaults:
+  misconfig:
+    system_namespace: REVIEW     # workload/resource trong system_namespaces
+    cluster_scoped: REVIEW       # resource cấp cluster không có namespace (ClusterRole, ClusterRoleBinding...)
+                                 # mà chưa có luật; role của addon (flannel...) không nên bị coi là của người dùng
+    user_namespace: ACTIONABLE   # workload/resource của người dùng (vd. namespace demo-app)
+    node: ACTIONABLE             # check CIS của node (NodeInfo)
+  vulnerability:
+    no_fix: NO_FIX               # không có FixedVersion
+    fixable_system: UPGRADE      # có bản vá, thuộc thành phần hệ thống
+    fixable_user: ACTIONABLE     # có bản vá, thuộc workload người dùng
+
+# -----------------------------------------------------------------------------
+# MISCONFIGURATION
+# -----------------------------------------------------------------------------
+misconfig_rules:
+
+  # --- Node (CIS) -------------------------------------------------------------
+  - id: node-etcd-owner-kubeadm
+    match: {check: [KCV-0059], group: Node}
+    disposition: NOT_APPLICABLE
+    reason: >-
+      Check giả định có user etcd riêng. kubeadm chạy etcd như static pod bằng root nên không có
+      user etcd; không nên chown /var/lib/etcd.
+    expires: 2027-04-09   # xem lại sau 6 tháng; hết hạn thì finding quay lại ACTIONABLE
+
+  - id: node-ca-cert-public
+    match: {check: [KCV-0075], group: Node}
+    disposition: BY_DESIGN
+    reason: >-
+      ca.crt là chứng chỉ công khai và kubeadm đặt mặc định 644; rủi ro thực tế thấp hơn nhãn CRITICAL.
+      Cần giữ chặt ca.key, không phải ca.crt. Đây là chấp nhận rủi ro có thời hạn: nếu muốn đạt CIS tuyệt đối vẫn có thể chmod 600.
+    expires: 2027-04-09   # chấp nhận rủi ro nên có hạn; bỏ luật này nếu muốn tính KCV-0075 là việc phải sửa.
+
+  - id: node-hostname-override
+    match: {check: [KCV-0086], group: Node}
+    disposition: REVIEW
+    reason: >-
+      Node đăng ký bằng --hostname-override (tên node khác hostname máy). Gỡ cờ sẽ đổi tên node
+      và làm pod bị lập lịch lại; chỉ sửa khi muốn đồng bộ tên.
+
+  # --- RBAC mặc định của Kubernetes / kubeadm -----------------------------------
+  - id: rbac-bootstrap-signer-anonymous
+    match:
+      check: [KSV-0122]
+      kind: [RoleBinding]
+      name: ["kubeadm:bootstrap-signer-clusterinfo"]
+    disposition: BY_DESIGN
+    reason: >-
+      Cho phép kubeadm join đọc ConfigMap cluster-info (chỉ chứa thông tin công khai) khi chưa xác thực.
+
+  - id: rbac-system-prefixed
+    match:
+      kind: [ClusterRole, ClusterRoleBinding, Role, RoleBinding]
+      name_regex: '^(system:|kubeadm:)'
+    disposition: BY_DESIGN
+    reason: >-
+      Role/binding mặc định do Kubernetes/kubeadm tạo và tự reconcile; quyền rộng là có chủ đích.
+      Sửa sẽ làm hỏng controller.
+
+  - id: rbac-builtin-clusterroles
+    match:
+      kind: [ClusterRole]
+      name: [cluster-admin, admin, edit, view]
+    disposition: BY_DESIGN
+    reason: >-
+      Role dựng sẵn của Kubernetes (cluster-admin, admin, edit, view); quyền rộng là có chủ đích.
+      Rủi ro nằm ở việc ai được BIND vào các role này, không phải bản thân role.
+
+  - id: rbac-builtin-clusterrolebinding
+    match:
+      kind: [ClusterRoleBinding]
+      name: [cluster-admin]
+    disposition: BY_DESIGN
+    reason: >-
+      Binding dựng sẵn cluster-admin (gán nhóm system:masters). Kubernetes không tạo sẵn binding tên admin/edit/view,
+      nên binding mang các tên đó là do người dùng tạo và vẫn được tính.
+
+  # --- Kiểm tra cấu hình control plane -----------------------------------------------
+  - id: apiserver-anonymous-auth
+    match: {check: [KCV-0001]}
+    disposition: REVIEW
+    reason: >-
+      --anonymous-auth=false an toàn hơn nhưng cần kiểm tra health probe/load balancer trước khi đổi.
+    # Phải đứng trước luật static pod bên dưới để không bị nuốt thành BY_DESIGN.
+
+  # --- False positive trên thành phần hệ thống -----------------------------------------------
+  - id: system-image-registry
+    match: {check: [KSV-0125], system_namespace: true}
+    disposition: NOT_APPLICABLE
+    reason: >-
+      Image do kubeadm/addon chính thức (registry.k8s.io, flannel). Danh sách registry tin cậy mặc định
+      của Trivy không chứa các registry này. Với workload của người dùng, check này vẫn được tính.
+
+  - id: system-component-in-kube-system
+    match:
+      check: [KSV-0037]
+      namespace: [kube-system]
+      name_regex: '^(kube-proxy|coredns|kube-dns|etcd-.*|kube-apiserver-.*|kube-controller-manager-.*|kube-scheduler-.*)$'
+    disposition: NOT_APPLICABLE
+    reason: >-
+      Đây chính là thành phần hệ thống nên đặt trong kube-system. Check chỉ có ý nghĩa với ứng dụng người dùng.
+
+  - id: configmap-apiserver-authentication-public
+    match:
+      check: [KSV-01010]
+      kind: [ConfigMap]
+      name: [extension-apiserver-authentication]
+    disposition: NOT_APPLICABLE
+    reason: >-
+      ConfigMap chứa CA bundle công khai do API server tự tạo, không phải secret.
+
+  # --- Workload hệ thống ----------------------------------------------------------------------
+  - id: kubeadm-static-pods
+    match:
+      kind: [Pod]
+      namespace: [kube-system]
+      name_regex: '^(etcd|kube-apiserver|kube-controller-manager|kube-scheduler)-'
+    disposition: BY_DESIGN
+    reason: >-
+      Static pod do kubeadm sinh ra (hostNetwork, hostPort, hostPath, chạy root là cần thiết).
+      Bảo vệ bằng quyền truy cập node, quyền file /etc/kubernetes/manifests và firewall, không phải bằng manifest.
+
+  - id: coredns-port-53
+    match:
+      kind: [Deployment]
+      namespace: [kube-system]
+      name: [coredns]
+      check: [KSV-0022, KSV-0117]
+    disposition: BY_DESIGN
+    reason: >-
+      CoreDNS lắng nghe port 53 (cổng đặc quyền < 1024) nên cần capability NET_BIND_SERVICE, đúng manifest chuẩn của kubeadm.
+      Chỉ đổi được nếu bạn chuyển sang sysctl net.ipv4.ip_unprivileged_port_start.
+
+  - id: coredns-hardening
+    match:
+      kind: [Deployment]
+      namespace: [kube-system]
+      name: [coredns]
+      check: [KSV-0118, KSV-0012, KSV-0104, KSV-0030]
+    disposition: ACTIONABLE
+    reason: >-
+      Cấu hình được trong Deployment coredns (securityContext, seccompProfile). Lưu ý kubeadm upgrade có thể
+      ghi đè manifest, nên giữ patch của bạn trong file riêng và áp lại sau khi nâng cấp.
+
+  - id: cni-and-proxy-host-access
+    match:
+      kind: [DaemonSet]
+      namespace: [kube-system, kube-flannel]
+      name: [kube-proxy, kube-flannel-ds]
+      check: [KSV-0008, KSV-0009, KSV-0010, KSV-0012, KSV-0017, KSV-0020, KSV-0021, KSV-0022, KSV-0023, KSV-0024, KSV-0119]
+    disposition: BY_DESIGN
+    reason: >-
+      CNI và kube-proxy cần hostNetwork, privileged/NET_RAW, hostPath và chạy root (runAsNonRoot, UID/GID > 10000 không áp dụng được)
+      để cấu hình mạng trên node. Các check còn lại của hai DaemonSet này (vd. readOnlyRootFilesystem, seccomp,
+      capabilities, allowPrivilegeEscalation, resource requests/limits) có thể cải thiện và vẫn ở REVIEW.
+
+# -----------------------------------------------------------------------------
+# VULNERABILITY
+# -----------------------------------------------------------------------------
+# Mặc định đã đủ: không có bản vá -> NO_FIX; có bản vá + thành phần hệ thống -> UPGRADE;
+# có bản vá + workload người dùng -> ACTIONABLE.
+# Chỉ thêm luật ở đây khi muốn CHẤP NHẬN một CVE cụ thể (nên có expires), ví dụ:
+#
+#  - id: accept-example
+#    match: {cve: [CVE-2026-00000], pkg: [golang.org/x/net], system_namespace: true}
+#    disposition: NOT_APPLICABLE
+#    reason: Hàm bị lỗi không được component này gọi tới (đã kiểm tra bằng govulncheck).
+#    expires: 2027-01-31
+vulnerability_rules: []

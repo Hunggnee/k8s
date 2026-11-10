@@ -1,0 +1,212 @@
+BUILD -> QUÉT -> PUSH -> TRIỂN KHAI LAB-APP TỪ MÁY SCANNER
+
+Đối chiếu theo source và manifest hiện có trong ~/app.
+Tất cả lệnh chạy trên scanner đã có Docker và kubeconfig truy cập cụm.
+Không cần copy manifest lên master hoặc SSH vào worker để triển khai.
+Đây là tài liệu, không phải script chạy toàn bộ. Chạy từng bước trong cùng
+terminal và dừng khi có lỗi. Chưa thực thi build/push/deploy/quét khi soạn tài liệu.
+
+PHÂN BIỆT CÁC TRẠNG THÁI
+- A: dependency cũ + deployment-weak.yaml.
+- B: CÙNG digest image A + deployment-hardened.yaml; chỉ harden Kubernetes.
+- C: image đã nâng dependency/base image + manifest hardened.
+- Source hiện có chỉ chuẩn bị A/B; bản C chưa được tạo.
+- Docker cài từ requirements.lock.txt với --require-hashes. Sửa riêng
+  requirements.txt hoặc đổi tag không tạo ra image đã vá dependency.
+- Hai manifest hiện có cùng Deployment lab-app/namespace security-lab:
+  chúng thay thế cùng workload, không triển khai thành hai app song song.
+- Giữ tag deps-old-v1 để đối chiếu/rollback. Khi build lại, dùng tag mới.
+- Chọn từng manifest cần apply; không apply cả thư mục k8s/ cùng lúc.
+
+1. KIỂM TRA MÔI TRƯỜNG [ĐỌC]
+
+~~~bash
+kubectl config current-context
+kubectl --request-timeout=20s get nodes -o wide
+kubectl get node worker --show-labels
+command -v docker kubectl trivy run_image.sh run_manifest.sh weasyprint
+python3 -B -c 'import yaml, packaging; print("Python dependencies OK")'
+~~~
+
+Context hiện tại của lab: kubernetes-admin@kubernetes.
+Manifest yêu cầu label kubernetes.io/hostname=worker.
+Scanner cần quyền truy cập Docker daemon và quyền push repository hunggne/lab-app.
+Worker dùng containerd và tự pull image từ registry; build trên scanner không
+tự đưa image vào node. Repository private cần imagePullSecret trong security-lab.
+
+Chỉ khi chủ động chọn dùng venv đã cài của dự án, trong terminal sẽ chạy pipeline:
+~~~bash
+source "$HOME/thesis-env/bin/activate"
+~~~
+
+2. CHỌN SOURCE VÀ TAG [CHỈ TẠO THƯ MỤC GHI CHÉP]
+
+Mặc định bên dưới dùng source hiện có, VẪN là dependency cũ.
+Nếu dựng C, chuẩn bị source theo mục 9 trước, rồi đổi APP_DIR sang ~/app-fixed
+và chọn IMAGE_TAG mới dạng deps-fixed-<timestamp> tại chính bước này.
+
+~~~bash
+APP_DIR="$HOME/app"
+IMAGE_REPO="hunggne/lab-app"
+IMAGE_TAG="lab-build-$(date +%Y%m%d-%H%M%S)"
+IMAGE_REF="$IMAGE_REPO:$IMAGE_TAG"
+EXP_DIR="$HOME/app/experiments/$IMAGE_TAG"
+mkdir -p "$EXP_DIR"
+~~~
+
+3. BUILD, SMOKE TEST VÀ QUÉT IMAGE [THAY ĐỔI DOCKER]
+
+~~~bash
+docker pull --platform linux/amd64 python:3.12-slim-bookworm
+BASE_IMAGE="$(docker image inspect python:3.12-slim-bookworm --format '{{index .RepoDigests 0}}')"
+printf '%s\n' "$BASE_IMAGE" > "$EXP_DIR/base-image.txt"
+
+docker build --platform linux/amd64 --load \
+  --build-arg BASE_IMAGE="$BASE_IMAGE" -t "$IMAGE_REF" "$APP_DIR"
+
+docker run --name "lab-app-smoke-$IMAGE_TAG" \
+  --read-only --cap-drop=ALL --security-opt=no-new-privileges \
+  "$IMAGE_REF" python -B -c 'from app import app; c=app.test_client(); assert c.get("/healthz").status_code == 200; print(c.get("/versions").get_json())'
+
+run_image.sh "$IMAGE_REF"
+~~~
+
+Smoke test kiểm tra hoạt động, không chứng minh image không còn CVE.
+Container smoke được giữ lại sau khi chạy; việc dọn container là bước riêng.
+Đọc báo cáo image trước khi quyết định push/triển khai.
+Base tag có thể thay đổi; digest được ghi lại để truy vết nền image.
+
+4. PUSH VÀ GHI DIGEST [GHI REGISTRY]
+
+~~~bash
+docker login --username hunggne
+docker push "$IMAGE_REF"
+IMAGE_DIGEST="$(docker image inspect "$IMAGE_REF" --format '{{index .RepoDigests 0}}')"
+printf '%s\n' "$IMAGE_DIGEST" > "$EXP_DIR/image-digest.txt"
+~~~
+
+Đối chiếu IMAGE_DIGEST có dạng repository@sha256:... trước khi tiếp tục.
+Không ghi token Docker Hub vào tài liệu hoặc manifest.
+
+5. TẠO MANIFEST HARDENED VÀ QUÉT [CHỈ GHI FILE CỤC BỘ]
+
+~~~bash
+kubectl set image --local -f "$APP_DIR/k8s/deployment-hardened.yaml" \
+  app="$IMAGE_DIGEST" -o yaml > "$EXP_DIR/lab-app-hardened.yaml"
+run_manifest.sh "$EXP_DIR/lab-app-hardened.yaml"
+~~~
+
+--local không cập nhật Deployment trên cụm; giữ nguyên manifest mẫu gốc.
+Quét image/manifest có finding không tự tạo một cổng chặn triển khai.
+
+6. DỰNG APP TỪ SCANNER [THAY ĐỔI CỤM]
+
+Trước khi thay app hiện tại, giữ baseline A trong history. Nếu cần quét lại A:
+~~~bash
+KEEP_RUNS=0 bash "$HOME/thesis/run_cron.sh"
+~~~
+
+Ghi lại thư mục history mà log in ra. Nếu có SKIP do khóa, chưa có lượt quét mới.
+Sau khi đã đọc kết quả image/manifest và chấp nhận triển khai:
+
+~~~bash
+kubectl apply -f "$APP_DIR/k8s/namespace.yaml"
+kubectl apply -f "$EXP_DIR/lab-app-hardened.yaml"
+kubectl apply -f "$APP_DIR/k8s/service.yaml"
+kubectl -n security-lab rollout status deployment/lab-app --timeout=180s
+kubectl -n security-lab get pods -l app=lab-app -o wide
+kubectl -n security-lab logs deployment/lab-app --tail=30
+~~~
+
+Deployment hiện dùng Recreate: có thể gián đoạn khi thay Pod.
+Luồng này thay thế app cũ; image/tag và bằng chứng cũ được giữ.
+Nếu cần A/B chỉ khác cấu hình Kubernetes, dùng mục 8 để giữ cùng digest.
+Build source cũ với base mới có thể thay finding OS, không phải phép so sánh
+chỉ thay manifest.
+
+7. KIỂM TRA HOẠT ĐỘNG VÀ QUÉT CỤM SAU TRIỂN KHAI
+
+~~~bash
+kubectl -n security-lab exec deployment/lab-app -- \
+  python3 -B -c 'import os, socket; print("uid=", os.getuid(), "gid=", os.getgid()); print(socket.gethostbyname("kubernetes.default.svc.cluster.local"))'
+kubectl -n security-lab exec deployment/lab-app -- \
+  python3 -B -c 'import urllib.request; print(urllib.request.urlopen("http://lab-app.security-lab.svc.cluster.local:8080/healthz", timeout=5).read().decode())'
+KEEP_RUNS=0 bash "$HOME/thesis/run_cron.sh"
+~~~
+
+Mong đợi UID/GID 10001, DNS nội bộ trả 10.96.0.1, health trả status=ok.
+Ghi lại history sau triển khai; kiểm tra metadata, collector và trạng thái Pod.
+KEEP_RUNS=0 giữ toàn bộ history trong lượt này. Không tự tạo/sửa lịch cron.
+run_cron.sh chạy Trivy + kube-hunter, có tạo/dọn collector và xử lý namespace
+trivy-temp còn sót; cần chạy tuần tự, không chạy chồng với lượt quét khác.
+
+Nếu chỉ muốn Trivy K8s, chọn run_k8s.sh thay cho run_cron.sh. Script này ghi đè
+output cố định, nên lưu bản sao kết quả trước khi quét trạng thái kế tiếp.
+
+Kiểm tra HTTP trực tiếp từ scanner nếu cần, terminal 1 giữ port-forward:
+~~~bash
+kubectl -n security-lab port-forward service/lab-app 8080:8080
+~~~
+
+Terminal 2:
+~~~bash
+curl --fail --max-time 10 http://127.0.0.1:8080/healthz
+curl --fail --max-time 10 http://127.0.0.1:8080/versions
+~~~
+
+Kết thúc port-forward bằng Ctrl+C. Đối chiếu phiên bản package, probe và restart;
+chỉ Running chưa đủ kết luận DNS và mạng ứng dụng ổn định.
+
+8. DÙNG NGAY APP A ĐANG CHẠY ĐỂ CHUYỂN SANG B, KHÔNG BUILD/PUSH LẠI
+
+Điều kiện: app hiện tại là A, đã lưu baseline A và không có rollout khác.
+Lấy imageID thực tế từ Pod đang chạy để B giữ đúng image của A:
+
+~~~bash
+APP_DIR="$HOME/app"
+EXP_DIR="$HOME/app/experiments/hardening-$(date +%Y%m%d-%H%M%S)"
+mkdir -p "$EXP_DIR"
+OLD_DIGEST="$(kubectl -n security-lab get pods -l app=lab-app \
+  -o jsonpath='{.items[0].status.containerStatuses[?(@.name=="app")].imageID}')"
+OLD_DIGEST="$(printf '%s' "$OLD_DIGEST" | sed 's#^docker-pullable://##')"
+printf '%s\n' "$OLD_DIGEST"
+~~~
+
+Chỉ tiếp tục khi có dạng docker.io/hunggne/lab-app@sha256:...
+Nếu chỉ có containerd://... hoặc rỗng, cần xác minh lại repo digest.
+
+~~~bash
+printf '%s\n' "$OLD_DIGEST" > "$EXP_DIR/image-digest.txt"
+kubectl set image --local -f "$APP_DIR/k8s/deployment-hardened.yaml" \
+  app="$OLD_DIGEST" -o yaml > "$EXP_DIR/lab-app-B.yaml"
+run_manifest.sh "$EXP_DIR/lab-app-B.yaml"
+kubectl apply -f "$EXP_DIR/lab-app-B.yaml"
+kubectl -n security-lab rollout status deployment/lab-app --timeout=180s
+~~~
+
+Thực hiện kiểm tra và quét ở mục 7. Đây chỉ là hardening cấu hình chạy;
+CVE/advisory của cùng image không nhất thiết giảm. Một số check còn phụ thuộc
+chính sách registry và ngữ cảnh cụm.
+
+9. CHUẨN BỊ IMAGE C ĐÃ NÂNG DEPENDENCY — CHƯA CÓ SẴN
+
+Trước khi dùng luồng build/push/deploy cho C:
+- Chuẩn bị source riêng, ví dụ ~/app-fixed; giữ ~/app làm baseline.
+- Chọn và xác minh phiên bản cần nâng theo advisory và yêu cầu tương thích.
+- Cập nhật requirements.txt, requirements.lock.txt (đủ dependency gián tiếp và
+  hash wheel đúng CPython 3.12/Linux amd64), dependency-lock.metadata.json.
+- Cập nhật thông tin phiên bản/nhãn trong app.py và Dockerfile để phân biệt C.
+- Giữ Dockerfile, .dockerignore và các file k8s cần cho build/deploy.
+- Sau đó chọn APP_DIR/IMAGE_TAG cho C ở mục 2 và thực hiện mục 3 đến 7.
+- Đánh giá bằng pip check, smoke test, scan thực tế và tiêu chí đã chọn.
+- Ghi lại DB, luật, digest và finding NO_FIX; cập nhật không bảo đảm hết mọi CVE.
+- compare_image_cluster.py đối chiếu image với cluster theo CÙNG digest;
+  không phải công cụ diff hai phiên bản image B/C có digest khác nhau.
+
+10. TÀI LIỆU
+
+Hướng dẫn gốc: ~/app/README.md.
+Pipeline và vị trí output: ~/thesis/README.md.
+Build/push: https://docs.docker.com/get-started/tutorials/run-an-app/
+kubectl set image --local:
+https://kubernetes.io/docs/reference/kubectl/generated/kubectl_set/kubectl_set_image/

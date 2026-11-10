@@ -1,0 +1,7 @@
+# Allow only the files needed by Docker build.
+**
+!Dockerfile
+!.dockerignore
+!app.py
+!requirements.txt
+!requirements.lock.txt
