@@ -1,0 +1,155 @@
+{
+  "schema": "image-scan-metadata/1",
+  "run_id": "8819afe4415943aab4556b1e47fdc172",
+  "requested_image": "ubuntu:14.04",
+  "output_path": "/home/hung/thesis/results/image/20261115-063858-929954Z-308b35bf/raw/trivy/ubuntu_14.04.json",
+  "started_at": "2026-11-15T06:38:59.046136+00:00",
+  "cwd": "/home/hung/thesis",
+  "status": "success",
+  "scanner_exit_code": 0,
+  "wrapper_exit_code": 0,
+  "raw_output_updated": true,
+  "executable": "/usr/local/bin/trivy",
+  "configuration": {
+    "environment": {},
+    "configuration_fingerprints": [],
+    "note": "Cấu hình chọn lọc; không phải bản dump toàn bộ cấu hình hiệu lực."
+  },
+  "requested_options": {
+    "scanners": [
+      "vuln",
+      "secret"
+    ],
+    "severity": null,
+    "list_all_packages": true,
+    "skip_db_update": false,
+    "trivy_timeout_seconds": 900,
+    "process_timeout_seconds": 930
+  },
+  "database_note": "Snapshots trước/sau là quan sát metadata DB; không khẳng định DB bất biến trong lúc quét.",
+  "existing_output_present": false,
+  "tool_before": {
+    "observed_at": "2026-11-15T06:38:59.299305+00:00",
+    "data": {
+      "Version": "0.75.0",
+      "VulnerabilityDB": {
+        "Version": 2,
+        "NextUpdate": "2026-11-15T07:01:20.721668241Z",
+        "UpdatedAt": "2026-11-14T07:01:20.721668732Z",
+        "DownloadedAt": "2026-11-14T10:17:39.622349241Z"
+      },
+      "JavaDB": {
+        "Version": 1,
+        "NextUpdate": "2026-10-07T01:44:08.185724764Z",
+        "UpdatedAt": "2026-10-04T01:44:08.185725365Z",
+        "DownloadedAt": "2026-10-04T13:56:54.824317889Z"
+      },
+      "CheckBundle": {
+        "Digest": "sha256:b591e9190cff4aa4e385b1a25bccfd9ecf178d3c77fd194e1410b7ce7e1df058",
+        "DownloadedAt": "2026-11-14T10:18:18.662494335Z"
+      }
+    }
+  },
+  "command": [
+    "trivy",
+    "image",
+    "--format",
+    "json",
+    "--scanners",
+    "vuln,secret",
+    "--list-all-pkgs",
+    "--timeout",
+    "900s",
+    "--output",
+    "/home/hung/thesis/results/image/20261115-063858-929954Z-308b35bf/raw/trivy/ubuntu_14.04.json.8819afe4415943aab4556b1e47fdc172.tmp",
+    "ubuntu:14.04"
+  ],
+  "scan_started_at": "2026-11-15T06:38:59.299340+00:00",
+  "stdout": "",
+  "stderr": "2026-11-15T13:38:59+07:00\tINFO\t[vuln] Vulnerability scanning is enabled\n2026-11-15T13:38:59+07:00\tINFO\t[secret] Secret scanning is enabled\n2026-11-15T13:38:59+07:00\tINFO\t[secret] If your scanning is slow, please try '--scanners vuln' to disable secret scanning\n2026-11-15T13:38:59+07:00\tINFO\t[secret] Please see https://trivy.dev/docs/v0.75/guide/scanner/secret#recommendation for faster secret detection\n2026-11-15T13:39:48+07:00\tINFO\t[python] Licenses acquired from one or more METADATA files may be subject to additional terms. Use `--debug` flag to see all affected packages.\n2026-11-15T13:39:48+07:00\tINFO\tDetected OS\tfamily=\"ubuntu\" version=\"14.04\"\n2026-11-15T13:39:48+07:00\tINFO\t[ubuntu] Detecting vulnerabilities...\tos_version=\"14.04\" pkg_num=213\n2026-11-15T13:39:48+07:00\tINFO\tNumber of language-specific files\tnum=0\n2026-11-15T13:39:48+07:00\tWARN\tThis OS version is no longer supported by the distribution\tfamily=\"ubuntu\" version=\"14.04\"\n2026-11-15T13:39:48+07:00\tWARN\tThe vulnerability detection may be insufficient because security updates are not provided\n\n📣 \u001b[34mNotices:\u001b[0m\n  - Version 0.76.2 of Trivy is now available, current version is 0.75.0\n\nTo suppress version checks, run Trivy scans with the --skip-version-check flag\n\n",
+  "scan_finished_at": "2026-11-15T06:39:48.218374+00:00",
+  "scan_duration_seconds": 48.91905,
+  "tool_after": {
+    "observed_at": "2026-11-15T06:39:48.392640+00:00",
+    "data": {
+      "Version": "0.75.0",
+      "VulnerabilityDB": {
+        "Version": 2,
+        "NextUpdate": "2026-11-15T07:01:20.721668241Z",
+        "UpdatedAt": "2026-11-14T07:01:20.721668732Z",
+        "DownloadedAt": "2026-11-14T10:17:39.622349241Z"
+      },
+      "JavaDB": {
+        "Version": 1,
+        "NextUpdate": "2026-10-07T01:44:08.185724764Z",
+        "UpdatedAt": "2026-10-04T01:44:08.185725365Z",
+        "DownloadedAt": "2026-10-04T13:56:54.824317889Z"
+      },
+      "CheckBundle": {
+        "Digest": "sha256:b591e9190cff4aa4e385b1a25bccfd9ecf178d3c77fd194e1410b7ce7e1df058",
+        "DownloadedAt": "2026-11-14T10:18:18.662494335Z"
+      }
+    }
+  },
+  "payload_valid": true,
+  "summary": {
+    "vulnerability_records": 0,
+    "secret_records": 0,
+    "severity_counts": {
+      "CRITICAL": 0,
+      "HIGH": 0,
+      "LOW": 0,
+      "MEDIUM": 0,
+      "UNKNOWN": 0
+    },
+    "unique_advisory_ids": 0,
+    "unique_cve_ids": 0,
+    "unique_non_cve_ids": 0,
+    "missing_severity_source_records": 0,
+    "package_records": 213,
+    "reported_targets": [
+      {
+        "target": "ubuntu:14.04 (ubuntu 14.04)",
+        "class": "os-pkgs",
+        "type": "ubuntu",
+        "package_records": 213,
+        "vulnerability_records": 0,
+        "severity_counts": {
+          "CRITICAL": 0,
+          "HIGH": 0,
+          "LOW": 0,
+          "MEDIUM": 0,
+          "UNKNOWN": 0
+        },
+        "secret_records": 0
+      }
+    ],
+    "coverage_note": "Target/package được báo cáo không chứng minh đã bao phủ mọi binary hoặc mọi đường dẫn secret."
+  },
+  "coverage": {
+    "status": "reported",
+    "scope": "reported_image_targets",
+    "diagnostics_incomplete": false,
+    "note": "Reported targets/inventory không chứng minh đã kiểm tra mọi file/package."
+  },
+  "image_identity": {
+    "ImageID": "sha256:13b66b487594a1f2b75396013bc05d29d9f527852d96c5577cc4f187559875d0",
+    "RepoDigests": [
+      "ubuntu@sha256:64483f3496c1373bfd55348e88694d1c4d0c9b660dee6bfef5e12f43b9933b30"
+    ],
+    "RepoTags": [
+      "ubuntu:14.04"
+    ],
+    "OS": {
+      "Family": "ubuntu",
+      "Name": "14.04",
+      "EOSL": true
+    }
+  },
+  "report_id": "01a1ddee-f7ec-7996-af7f-97665e42e3a9",
+  "report_created_at": "2026-11-15T13:39:48.204631819+07:00",
+  "output_sha256": "a6bf7580b136d62c4690bf1d6782771fd8e9ae14fa838cf4bd33bfed829cb236",
+  "finding_state": "no_reported_findings",
+  "finished_at": "2026-11-15T06:39:48.403053+00:00",
+  "duration_seconds": 49.356947
+}

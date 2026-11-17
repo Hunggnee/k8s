@@ -1,0 +1,45 @@
+{
+  "schema": "hunter-scan-metadata/1",
+  "run_id": "e793fdb9f432408f890fa310a7a4579e",
+  "started_at": "2026-11-15T14:33:24.643701+00:00",
+  "status": "success",
+  "requested_ip": "192.168.10.20",
+  "label": "master",
+  "command": [
+    "kube-hunter",
+    "--remote",
+    "192.168.10.20",
+    "--log",
+    "WARNING",
+    "--report",
+    "json"
+  ],
+  "timeout_seconds": 900,
+  "executable": "/home/hung/thesis-env/bin/kube-hunter",
+  "scanner_exit_code": 0,
+  "raw_output_updated": true,
+  "log_path": "/home/hung/thesis/results/kube-hunter/20261115-143324-586980Z-b46537fd/raw/kube-hunter-master.scan.log",
+  "coverage": {
+    "status": "observed",
+    "diagnostics_incomplete": false,
+    "scope": "remote_observations",
+    "requested_ip": "192.168.10.20",
+    "nodes": 1,
+    "services": 3,
+    "note": "Kết quả remote, không xác minh mọi cổng hoặc cấu hình bên trong node."
+  },
+  "stdout": "{\"nodes\": [{\"type\": \"Node/Master\", \"location\": \"192.168.10.20\"}], \"services\": [{\"service\": \"Etcd\", \"location\": \"192.168.10.20:2379\"}, {\"service\": \"Kubelet API\", \"location\": \"192.168.10.20:10250\"}, {\"service\": \"Unrecognized K8s API\", \"location\": \"192.168.10.20:6443\"}], \"vulnerabilities\": []}\n",
+  "stderr": "",
+  "tool": {
+    "version": "0.6.8",
+    "source": "python_distribution",
+    "python_executable": "/home/hung/thesis-env/bin/python3",
+    "observed_at": "2026-11-15T14:33:24.661012+00:00"
+  },
+  "payload_valid": true,
+  "output_sha256": "30f60fe512d9b52f1da24e5fcecd503baca0cb76c2ab6f3556ed322f0c1d6765",
+  "vulnerability_count": 0,
+  "finished_at": "2026-11-15T14:33:25.250055+00:00",
+  "duration_seconds": 0.606375,
+  "wrapper_exit_code": 0
+}

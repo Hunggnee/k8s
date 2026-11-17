@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Báo cáo kiểm tra bảo mật Kubernetes Cluster (kube-hunter)</title>
+<style>
+
+@page { size: A4; margin: 13mm 13mm 15mm 13mm; @bottom-right { content: counter(page) " / " counter(pages); font-size: 8px; color: #777; } }
+* { box-sizing: border-box; }
+body { font-family: Arial, "DejaVu Sans", sans-serif; color: #222; font-size: 11px; line-height: 1.4; margin: 0; }
+h1 { font-size: 23px; margin: 0 0 5px; }
+h2 { font-size: 17px; border-bottom: 1px solid #aaa; padding-bottom: 5px; margin: 20px 0 9px; page-break-after: avoid; }
+h3 { font-size: 14px; margin: 14px 0 6px; page-break-after: avoid; }
+.header { border-bottom: 2px solid #222; padding-bottom: 9px; }
+.meta { font-size: 9px; color: #666; }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 9px 0; }
+.metric { border: 1px solid #cfcfcf; padding: 7px; text-align: center; border-radius: 4px; }
+.metric b { display: block; font-size: 18px; }
+.metric span { font-size: 8px; color: #666; }
+.severity-card { border: 1px solid #ccc; padding: 6px; text-align: center; border-radius: 4px; }
+.severity-card b { display: block; font-size: 17px; }
+.severity-card span { font-size: 8px; font-weight: 700; }
+.risk-banner { display: flex; justify-content: space-between; align-items: center; border: 1px solid #bbb; border-left: 6px solid #777; padding: 8px 10px; margin: 9px 0; border-radius: 4px; }
+.risk-banner span { display: inline-block; margin-left: 8px; font-size: 15px; font-weight: 800; }
+.risk-count { font-weight: 700; }
+.risk-banner.danger { background: #fff0f0; border-left-color: #b00020; }
+.risk-banner.high-risk { background: #fff6e8; border-left-color: #d97706; }
+.risk-banner.medium-risk { background: #fffde7; border-left-color: #a67c00; }
+.risk-banner.low-risk, .risk-banner.ok { background: #eff9f0; border-left-color: #2e7d32; }
+table { width: 100%; border-collapse: collapse; margin: 6px 0 11px; page-break-inside: auto; }
+thead { display: table-header-group; }
+th, td { border: 1px solid #d0d0d0; padding: 4px 5px; vertical-align: top; overflow-wrap: anywhere; }
+th { background: #f1f1f1; text-align: left; font-size: 9px; }
+td { font-size: 9.5px; }
+.center { text-align: center; }
+.num { text-align: center; font-weight: 600; }
+code { font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: 8.5px; }
+.badge { display: inline-block; padding: 2px 6px; border: 1px solid #999; border-radius: 9px; font-size: 8px; font-weight: 700; white-space: nowrap; }
+.ok { background: #e8f5e9; }
+.danger { background: #ffebee; }
+.neutral { background: #f5f5f5; }
+.critical { background: #ffebee; }
+.high { background: #fff3e0; }
+.medium { background: #fffde7; }
+.low { background: #f1f8e9; }
+.unknown { background: #f5f5f5; }
+.note { background: #f7f7f7; border-left: 4px solid #777; padding: 7px 9px; margin: 8px 0; font-size: 9.5px; }
+.note.warn { background: #fff0f0; border-left-color: #b00020; }
+.empty { border: 1px dashed #aaa; padding: 9px; color: #666; margin: 6px 0 10px; }
+.section-note { font-size: 9px; color: #666; margin: 3px 0 6px; }
+.appendix { page-break-before: always; }
+ul { margin-top: 4px; }
+.footer { margin-top: 18px; border-top: 1px solid #ddd; padding-top: 6px; color: #777; font-size: 8px; }
+tr { page-break-inside: avoid; }
+/* Bảng mục tiêu quét */
+table.targets { table-layout: fixed; }
+table.targets th:nth-child(1), table.targets td:nth-child(1) { width: 10%; }
+table.targets th:nth-child(2), table.targets td:nth-child(2) { width: 17%; }
+table.targets th:nth-child(3), table.targets td:nth-child(3),
+table.targets th:nth-child(4), table.targets td:nth-child(4),
+table.targets th:nth-child(5), table.targets td:nth-child(5) { width: 8%; }
+table.targets th:nth-child(6), table.targets td:nth-child(6) { width: 17%; }
+table.targets th:nth-child(7), table.targets td:nth-child(7) { width: 32%; }
+/* Bảng tổng quan */
+table.overview th:nth-child(n+2), table.overview td:nth-child(n+2) { white-space: nowrap; overflow-wrap: normal; }
+/* Bảng service */
+table.services { table-layout: fixed; }
+table.services th:nth-child(1), table.services td:nth-child(1) { width: 6%; }
+table.services th:nth-child(2), table.services td:nth-child(2) { width: 34%; }
+/* Bảng lỗ hổng */
+table.vuln-list { table-layout: fixed; }
+table.vuln-list th:nth-child(1), table.vuln-list td:nth-child(1) { width: 4%; }
+table.vuln-list th:nth-child(2), table.vuln-list td:nth-child(2) { width: 9%; }
+table.vuln-list th:nth-child(3), table.vuln-list td:nth-child(3) { width: 11%; }
+table.vuln-list th:nth-child(4), table.vuln-list td:nth-child(4) { width: 36%; }
+table.vuln-list th:nth-child(5), table.vuln-list td:nth-child(5) { width: 18%; }
+table.vuln-list th:nth-child(6), table.vuln-list td:nth-child(6) { width: 22%; }
+table.vuln-list th:nth-child(-n+3), table.vuln-list td:nth-child(-n+3) { white-space: nowrap; overflow-wrap: normal; }
+/* Bảng tham chiếu */
+table.refs { table-layout: fixed; }
+table.refs th:nth-child(1), table.refs td:nth-child(1) { width: 9%; white-space: nowrap; overflow-wrap: normal; }
+table.refs th:nth-child(2), table.refs td:nth-child(2) { width: 22%; }
+table.refs th:nth-child(3), table.refs td:nth-child(3) { width: 24%; }
+table.refs th:nth-child(4), table.refs td:nth-child(4) { width: 15%; }
+@media print { a { color: #222; text-decoration: none; } }
+
+</style>
+<style>
+.report-navigation{border:1px solid #cbd5e1;background:#f8fafc;padding:12px 16px;margin:18px 0}
+.report-navigation ol{columns:2;column-gap:28px;margin:6px 0;padding-left:20px}
+.report-navigation li{margin:4px 0;break-inside:avoid}
+.report-navigation a{color:#164c8c;text-decoration:underline;overflow-wrap:anywhere}
+.report-navigation p{margin:4px 0 8px}.report-files{font-size:11px}
+.scan-status{border-left:3px solid #52799b;background:#f1f5f9;padding:8px 10px;font-size:12px}
+h2[id]{scroll-margin-top:12px}
+@media print{.report-files{display:none}.report-navigation{break-inside:avoid}}
+</style></head>
+<body>
+
+<div class="header">
+<h1>Báo cáo kiểm tra bảo mật Kubernetes Cluster</h1>
+<div class="meta">
+Generated: 15/11/2026 21:01:33 +0700<br>
+Trạng thái thu thập: <b>success</b> · Coverage: <b>observed</b><br>
+Công cụ: <b>kube-hunter</b> (quét từ bên ngoài, chế độ --remote) &nbsp;|&nbsp; Mục tiêu: <b>Master (192.168.10.20), Worker (192.168.10.30)</b>
+</div>
+</div>
+
+<div class="grid">
+<div class="metric"><b>1</b><span>VULNERABILITY</span></div>
+<div class="metric"><b>1</b><span>CRITICAL + HIGH</span></div>
+<div class="metric"><b>4</b><span>SERVICE PHÁT HIỆN</span></div>
+<div class="metric"><b>2/2</b><span>MỤC TIÊU CÓ DỮ LIỆU</span></div>
+</div>
+
+<div class="risk-banner high-risk"><div><b>Mức cao nhất phát hiện</b><span>HIGH</span></div>
+<div class="risk-count">1 Critical/High finding</div></div>
+
+<div class="note">
+<b>Cách đọc:</b> kube-hunter dò các cổng và giao diện Kubernetes mà một máy trong mạng nhìn thấy
+(API Server, Kubelet, etcd...) rồi kiểm tra cấu hình lộ ra. Đây là góc nhìn của kẻ tấn công từ bên ngoài,
+không phải kiểm tra cấu hình bên trong cluster. Nguồn dữ liệu: <code>kube-hunter-master.json</code>, <code>kube-hunter-worker.json</code>. Danh sách đầy đủ nằm trong <code>kube_hunter_report.csv</code>.
+</div>
+
+<nav class="report-navigation" aria-label="Mục lục báo cáo"><p><b>Phiên xử lý:</b> <code>20261115-140001-823608Z-bf21c874</code></p><p class="report-files"><a href="../index.html">Chỉ mục các phiên kube-hunter</a> · <a href="../../../results/kube-hunter/20261115-140001-823608Z-bf21c874/raw/kube-hunter-master.json">JSON: kube-hunter-master.json</a> · <a href="../../../results/kube-hunter/20261115-140001-823608Z-bf21c874/raw/kube-hunter-master.meta.json">JSON: kube-hunter-master.meta.json</a> · <a href="../../../results/kube-hunter/20261115-140001-823608Z-bf21c874/raw/kube-hunter-worker.json">JSON: kube-hunter-worker.json</a> · <a href="../../../results/kube-hunter/20261115-140001-823608Z-bf21c874/raw/kube-hunter-worker.meta.json">JSON: kube-hunter-worker.meta.json</a> · <a href="../../../results/kube-hunter/20261115-140001-823608Z-bf21c874/normalized/kube-hunter.normalized.json">JSON: kube-hunter.normalized.json</a> · <a href="kube_hunter_report.csv">CSV: kube_hunter_report.csv</a> · <a href="../../../results/kube-hunter/20261115-140001-823608Z-bf21c874/session.meta.json">Metadata phiên</a></p><b>Mục lục</b><ol><li><a href="#section-1">1. Mục tiêu quét</a></li><li><a href="#section-2">2. Tổng quan kết quả</a></li><li><a href="#section-3">3. Service phát hiện</a></li><li><a href="#section-4">4. Chi tiết lỗ hổng</a></li><li><a href="#section-5">Phụ lục A — Tham chiếu lỗ hổng</a></li><li><a href="#section-6">Phụ lục B — Truy vết lần quét</a></li><li><a href="#section-7">Ghi chú</a></li></ol></nav><h2 id="section-1">1. Mục tiêu quét</h2>
+<table class="targets"><thead><tr><th>Vai trò</th><th>Địa chỉ</th><th>Node</th><th>Service</th><th>Vuln</th><th>Mức cao nhất</th><th>Dữ liệu từ file (thời điểm ghi)</th></tr></thead><tbody><tr><td><b>Master</b></td><td><code>192.168.10.20</code></td><td class='num'>1</td><td class='num'>3</td><td class='num'>1</td><td><span class="badge high">HIGH</span></td><td><code>kube-hunter-master.json</code><br>15/11/2026 21:01:33</td></tr><tr><td><b>Worker</b></td><td><code>192.168.10.30</code></td><td class='num'>1</td><td class='num'>1</td><td class='num'>0</td><td><span class="badge ok">NO FINDING</span></td><td><code>kube-hunter-worker.json</code><br>15/11/2026 21:01:33</td></tr></tbody></table>
+<p class="scan-status">Master: <b>Thực thi:</b> success · <b>Xác minh:</b> matched · <b>Coverage:</b> observed · <b>Phạm vi coverage:</b> remote_observations<br>Kết quả remote, không xác minh mọi cổng hoặc cấu hình bên trong node.</p><p class="scan-status">Worker: <b>Thực thi:</b> success · <b>Xác minh:</b> matched · <b>Coverage:</b> observed · <b>Phạm vi coverage:</b> remote_observations<br>Kết quả remote, không xác minh mọi cổng hoặc cấu hình bên trong node.</p>
+
+<h2 id="section-2">2. Tổng quan kết quả</h2>
+<div class="grid"><div class="severity-card critical"><b>0</b><span>CRITICAL</span></div><div class="severity-card high"><b>1</b><span>HIGH</span></div><div class="severity-card medium"><b>0</b><span>MEDIUM</span></div><div class="severity-card low"><b>0</b><span>LOW</span></div><div class="severity-card unknown"><b>0</b><span>UNKNOWN</span></div></div>
+<p class="section-note">1 finding, 1 loại lỗ hổng (VID) khác nhau trên 2 mục tiêu.</p>
+<table class="overview"><thead><tr><th>Nhóm (MITRE ATT&amp;CK for Containers)</th><th>Finding</th><th>Loại lỗ hổng</th><th>Mức cao nhất</th></tr></thead><tbody><tr><td>Initial Access // Exposed sensitive interfaces</td><td class='num'>1</td><td class='num'>1</td><td><span class="badge high">HIGH</span></td></tr></tbody></table>
+
+<h2 id="section-3">3. Service phát hiện</h2>
+<h3>3.1 Master — <code>192.168.10.20</code></h3>
+<table class="services"><thead><tr><th>#</th><th>Service</th><th>Địa chỉ : cổng</th><th>Tham chiếu raw</th></tr></thead><tbody><tr><td class='center'>1</td><td><b>API Server</b></td><td><code>192.168.10.20:6443</code></td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/kube-hunter/20261115-140001-823608Z-bf21c874/raw/kube-hunter-master.json; SHA-256: 297bbee0934ca8e32992388ff3d0977497975fb276566a5166ad7928b9001a52; scan run_id: e495b017859b4741972319781a71d014; run_id verification: verified; xác minh: verified">kube-hunter-master.json#/services/2</code> <span class="small">[verified]</span></td></tr><tr><td class='center'>2</td><td><b>Etcd</b></td><td><code>192.168.10.20:2379</code></td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/kube-hunter/20261115-140001-823608Z-bf21c874/raw/kube-hunter-master.json; SHA-256: 297bbee0934ca8e32992388ff3d0977497975fb276566a5166ad7928b9001a52; scan run_id: e495b017859b4741972319781a71d014; run_id verification: verified; xác minh: verified">kube-hunter-master.json#/services/0</code> <span class="small">[verified]</span></td></tr><tr><td class='center'>3</td><td><b>Kubelet API</b></td><td><code>192.168.10.20:10250</code></td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/kube-hunter/20261115-140001-823608Z-bf21c874/raw/kube-hunter-master.json; SHA-256: 297bbee0934ca8e32992388ff3d0977497975fb276566a5166ad7928b9001a52; scan run_id: e495b017859b4741972319781a71d014; run_id verification: verified; xác minh: verified">kube-hunter-master.json#/services/1</code> <span class="small">[verified]</span></td></tr></tbody></table><h3>3.2 Worker — <code>192.168.10.30</code></h3>
+<table class="services"><thead><tr><th>#</th><th>Service</th><th>Địa chỉ : cổng</th><th>Tham chiếu raw</th></tr></thead><tbody><tr><td class='center'>1</td><td><b>Kubelet API</b></td><td><code>192.168.10.30:10250</code></td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/kube-hunter/20261115-140001-823608Z-bf21c874/raw/kube-hunter-worker.json; SHA-256: 958b58e58f9e72e6f5b6c69a0fd6fe34fedba7acfcaf43d4ce58e5840c1611ee; scan run_id: e495b017859b4741972319781a71d014; run_id verification: verified; xác minh: verified">kube-hunter-worker.json#/services/0</code> <span class="small">[verified]</span></td></tr></tbody></table>
+
+<h2 id="section-4">4. Chi tiết lỗ hổng</h2>
+<p class="section-note">Xếp theo severity. Mô tả được rút gọn; bản đầy đủ nằm trong file JSON/CSV.</p>
+<h3>4.1 Master — <code>192.168.10.20</code></h3>
+<table class="vuln-list"><thead><tr><th>#</th><th>VID</th><th>Severity</th><th>Lỗ hổng</th><th>Vị trí</th><th>Bằng chứng</th><th>Tham chiếu raw</th></tr></thead><tbody><tr><td class='center'>1</td><td><b>KHV002</b></td><td><span class="badge high">HIGH</span></td><td><b>K8s Version Disclosure</b><br>The kubernetes version could be obtained from the /version endpoint</td><td><code>192.168.10.20:6443</code></td><td>v1.36.6</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/kube-hunter/20261115-140001-823608Z-bf21c874/raw/kube-hunter-master.json; SHA-256: 297bbee0934ca8e32992388ff3d0977497975fb276566a5166ad7928b9001a52; scan run_id: e495b017859b4741972319781a71d014; run_id verification: verified; xác minh: verified">kube-hunter-master.json#/vulnerabilities/0</code> <span class="small">[verified]</span></td></tr></tbody></table><h3>4.2 Worker — <code>192.168.10.30</code></h3>
+<div class="empty">Không phát hiện lỗ hổng.</div>
+
+<div class="appendix">
+<h2 id="section-5">Phụ lục A — Tham chiếu lỗ hổng</h2>
+<p class="section-note">Mỗi loại lỗ hổng (VID) một dòng, kèm link mô tả và hướng khắc phục của Aqua Vulnerability Database.</p>
+<table class="refs"><thead><tr><th>VID</th><th>Lỗ hổng</th><th>Nhóm</th><th>Hunter</th><th>Tham chiếu (Aqua AVD)</th></tr></thead><tbody><tr><td><b>KHV002</b></td><td>K8s Version Disclosure</td><td>Initial Access // Exposed sensitive interfaces</td><td>Api Version Hunter</td><td><code>https://avd.aquasec.com/kube-hunter/khv002/</code></td></tr></tbody></table>
+
+<h2 id="section-6">Phụ lục B — Truy vết lần quét</h2>
+<h3>Master</h3><h3>Truy vết lần quét</h3><table><tbody><tr><th>Scanner</th><td>/home/hung/thesis-env/bin/kube-hunter</td></tr><tr><th>Version scanner</th><td>0.6.8</td></tr><tr><th>Run ID</th><td>e495b017859b4741972319781a71d014</td></tr><tr><th>Metadata</th><td>matched</td></tr><tr><th>Thực thi</th><td>success</td></tr><tr><th>SHA-256 JSON</th><td>297bbee0934ca8e32992388ff3d0977497975fb276566a5166ad7928b9001a52</td></tr><tr><th>Bắt đầu / kết thúc</th><td>2026-11-15T14:01:32.525707+00:00 / 2026-11-15T14:01:33.206739+00:00</td></tr><tr><th>Log scanner</th><td>/home/hung/thesis/results/kube-hunter/20261115-140001-823608Z-bf21c874/raw/kube-hunter-master.scan.log</td></tr><tr><th>Coverage</th><td>observed</td></tr></tbody></table><h3>Worker</h3><h3>Truy vết lần quét</h3><table><tbody><tr><th>Scanner</th><td>/home/hung/thesis-env/bin/kube-hunter</td></tr><tr><th>Version scanner</th><td>0.6.8</td></tr><tr><th>Run ID</th><td>e495b017859b4741972319781a71d014</td></tr><tr><th>Metadata</th><td>matched</td></tr><tr><th>Thực thi</th><td>success</td></tr><tr><th>SHA-256 JSON</th><td>958b58e58f9e72e6f5b6c69a0fd6fe34fedba7acfcaf43d4ce58e5840c1611ee</td></tr><tr><th>Bắt đầu / kết thúc</th><td>2026-11-15T14:01:33.210102+00:00 / 2026-11-15T14:01:33.756115+00:00</td></tr><tr><th>Log scanner</th><td>/home/hung/thesis/results/kube-hunter/20261115-140001-823608Z-bf21c874/raw/kube-hunter-worker.scan.log</td></tr><tr><th>Coverage</th><td>observed</td></tr></tbody></table>
+
+<h2 id="section-7">Ghi chú</h2>
+<ul>
+<li>Script này chỉ làm reporting, không chạy lại kube-hunter và không sửa JSON gốc.</li>
+<li>kube-hunter chỉ báo những gì nhìn thấy được qua mạng tại thời điểm quét; không thấy lỗ hổng chưa chắc là cấu hình an toàn.</li>
+<li>Cột “Bằng chứng” là giá trị kube-hunter thu được (vd. phiên bản), được rút gọn nếu quá dài.</li>
+<li>Báo cáo là lớp trình bày kết quả, không thay thế bước phân tích và đánh giá thủ công.</li>
+</ul>
+</div>
+
+<div class="footer">Generated from kube-hunter-master.json, kube-hunter-worker.json</div>
+</body>
+</html>

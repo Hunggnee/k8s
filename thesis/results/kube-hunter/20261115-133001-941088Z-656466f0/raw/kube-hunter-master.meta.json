@@ -1,0 +1,45 @@
+{
+  "schema": "hunter-scan-metadata/1",
+  "run_id": "21e5dc7af4a543a4a37da2ab8c316d0a",
+  "started_at": "2026-11-15T13:32:05.815093+00:00",
+  "status": "success",
+  "requested_ip": "192.168.10.20",
+  "label": "master",
+  "command": [
+    "kube-hunter",
+    "--remote",
+    "192.168.10.20",
+    "--log",
+    "WARNING",
+    "--report",
+    "json"
+  ],
+  "timeout_seconds": 900,
+  "executable": "/home/hung/thesis-env/bin/kube-hunter",
+  "scanner_exit_code": 0,
+  "raw_output_updated": true,
+  "log_path": "/home/hung/thesis/results/kube-hunter/20261115-133001-941088Z-656466f0/raw/kube-hunter-master.scan.log",
+  "coverage": {
+    "status": "observed",
+    "diagnostics_incomplete": false,
+    "scope": "remote_observations",
+    "requested_ip": "192.168.10.20",
+    "nodes": 1,
+    "services": 3,
+    "note": "Kết quả remote, không xác minh mọi cổng hoặc cấu hình bên trong node."
+  },
+  "stdout": "{\"nodes\": [{\"type\": \"Node/Master\", \"location\": \"192.168.10.20\"}], \"services\": [{\"service\": \"Etcd\", \"location\": \"192.168.10.20:2379\"}, {\"service\": \"Kubelet API\", \"location\": \"192.168.10.20:10250\"}, {\"service\": \"API Server\", \"location\": \"192.168.10.20:6443\"}], \"vulnerabilities\": [{\"location\": \"192.168.10.20:6443\", \"vid\": \"KHV002\", \"category\": \"Initial Access // Exposed sensitive interfaces\", \"severity\": \"high\", \"vulnerability\": \"K8s Version Disclosure\", \"description\": \"The kubernetes version could be obtained from the /version endpoint\", \"evidence\": \"v1.36.6\", \"avd_reference\": \"https://avd.aquasec.com/kube-hunter/khv002/\", \"hunter\": \"Api Version Hunter\"}]}\n",
+  "stderr": "",
+  "tool": {
+    "version": "0.6.8",
+    "source": "python_distribution",
+    "python_executable": "/home/hung/thesis-env/bin/python3",
+    "observed_at": "2026-11-15T13:32:05.831558+00:00"
+  },
+  "payload_valid": true,
+  "output_sha256": "297bbee0934ca8e32992388ff3d0977497975fb276566a5166ad7928b9001a52",
+  "vulnerability_count": 1,
+  "finished_at": "2026-11-15T13:32:06.891855+00:00",
+  "duration_seconds": 1.076795,
+  "wrapper_exit_code": 0
+}

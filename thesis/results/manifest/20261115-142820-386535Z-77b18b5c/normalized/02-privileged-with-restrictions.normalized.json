@@ -1,0 +1,727 @@
+{
+  "schema": "manifest-normalized/1",
+  "run_id": "f0209db7b0ab41a3a2feecc8db5e0f4d",
+  "processing_run_id": "f0209db7b0ab41a3a2feecc8db5e0f4d",
+  "scan_run_id": "3d791e4b0d224dba94a6d503e9861c19",
+  "generated_at": "2026-11-15T14:28:23.593486+00:00",
+  "processing_duration_seconds": 0.014882,
+  "source_files": [
+    {
+      "path": "/home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/kubesec/02-privileged-with-restrictions-kubesec.json",
+      "sha256": "aa92084cc337127ce43fa8965eeb89876ed7aa4b0bb5104c65bf8ba2e091a517"
+    },
+    {
+      "path": "/home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/trivy/02-privileged-with-restrictions-trivy.json",
+      "sha256": "bd03a1ee7bf4046e1b6a9510c2dcc0e58ee83418e98a4d6aa57f194ab2444e7d"
+    },
+    {
+      "path": "/home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/trivy/02-privileged-with-restrictions-trivy-secret.json",
+      "sha256": "f96fac1918ea462af076de4fbe4eae930765949920b3d9b531cf68fe43f1e58d"
+    }
+  ],
+  "summary": {
+    "raw_misconfig_fail": 1,
+    "misconfig_after_dedupe": 1,
+    "raw_secret_records": 0,
+    "secret_after_dedupe": 0,
+    "config_severity": {
+      "CRITICAL": 0,
+      "HIGH": 1,
+      "MEDIUM": 0,
+      "LOW": 0,
+      "UNKNOWN": 0
+    },
+    "secret_severity": {
+      "CRITICAL": 0,
+      "HIGH": 0,
+      "MEDIUM": 0,
+      "LOW": 0,
+      "UNKNOWN": 0
+    }
+  },
+  "executions": {
+    "kubesec": {
+      "status": "success",
+      "execution_status": "success",
+      "exit_code": null,
+      "payload_valid": null,
+      "complete": true,
+      "resources": [
+        {
+          "target_object": "02-privileged-with-restrictions.yaml",
+          "status": "success_with_findings",
+          "exit_code": 2,
+          "payload_valid": true
+        }
+      ]
+    },
+    "trivy": {
+      "status": "success",
+      "execution_status": "success",
+      "exit_code": 0,
+      "payload_valid": true,
+      "complete": null
+    },
+    "secret": {
+      "status": "success",
+      "execution_status": "success",
+      "exit_code": 0,
+      "payload_valid": true,
+      "complete": null
+    }
+  },
+  "unverified_manifest_contexts": [],
+  "coverage": {
+    "config": {
+      "expected_manifest_files": [
+        "02-privileged-with-restrictions.yaml"
+      ],
+      "reported_targets": [
+        "02-privileged-with-restrictions.yaml"
+      ],
+      "expected_without_target_evidence": [],
+      "additional_reported_targets": [],
+      "note": "Vắng target cần xác minh; không tự kết luận đã quét sạch hoặc bỏ sót."
+    },
+    "secret": {
+      "expected_manifest_files": [
+        "02-privileged-with-restrictions.yaml"
+      ],
+      "reported_targets": [],
+      "expected_without_target_evidence": [
+        "02-privileged-with-restrictions.yaml"
+      ],
+      "additional_reported_targets": [],
+      "note": "Secret Results thường chỉ chứa file có finding; vắng target không chứng minh bỏ sót."
+    }
+  },
+  "misconfigs": [
+    {
+      "fingerprint": "56f50f677c6c423910d4",
+      "target": "02-privileged-with-restrictions.yaml",
+      "check": "KSV-0017",
+      "resource": "Pod/security-lab/02-privileged-with-restrictions",
+      "scope": "container",
+      "container": "app",
+      "message": "Container 'app' of Pod '02-privileged-with-restrictions' should set 'securityContext.privileged' to false",
+      "severity": "HIGH",
+      "occurrences": [
+        {
+          "target": "02-privileged-with-restrictions.yaml",
+          "scope": "container",
+          "start": 15,
+          "end": 39,
+          "severity": "HIGH",
+          "message": "Container 'app' of Pod '02-privileged-with-restrictions' should set 'securityContext.privileged' to false",
+          "raw_ref": {
+            "file": "/home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/trivy/02-privileged-with-restrictions-trivy.json",
+            "sha256": "bd03a1ee7bf4046e1b6a9510c2dcc0e58ee83418e98a4d6aa57f194ab2444e7d",
+            "json_pointer": "/trivy_result/Results/0/Misconfigurations/0",
+            "run_id": "3d791e4b0d224dba94a6d503e9861c19"
+          }
+        }
+      ],
+      "raw_refs": [
+        {
+          "file": "/home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/trivy/02-privileged-with-restrictions-trivy.json",
+          "sha256": "bd03a1ee7bf4046e1b6a9510c2dcc0e58ee83418e98a4d6aa57f194ab2444e7d",
+          "json_pointer": "/trivy_result/Results/0/Misconfigurations/0",
+          "run_id": "3d791e4b0d224dba94a6d503e9861c19"
+        }
+      ],
+      "finding": {
+        "Type": "Kubernetes Security Check",
+        "ID": "KSV-0017",
+        "Title": "Privileged",
+        "Description": "Privileged containers share namespaces with the host system and do not offer any security. They should be used exclusively for system containers that require high privileges.",
+        "Message": "Container 'app' of Pod '02-privileged-with-restrictions' should set 'securityContext.privileged' to false",
+        "Namespace": "builtin.kubernetes.KSV017",
+        "Query": "data.builtin.kubernetes.KSV017.deny",
+        "Resolution": "Change 'containers[].securityContext.privileged' to 'false'.",
+        "Severity": "HIGH",
+        "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0017",
+        "References": [
+          "https://kubernetes.io/docs/concepts/security/pod-security-standards/#baseline",
+          "https://avd.aquasec.com/misconfig/ksv-0017"
+        ],
+        "Status": "FAIL",
+        "CauseMetadata": {
+          "Provider": "Kubernetes",
+          "Service": "general",
+          "StartLine": 15,
+          "EndLine": 39
+        },
+        "_raw_refs": [
+          {
+            "file": "/home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/trivy/02-privileged-with-restrictions-trivy.json",
+            "sha256": "bd03a1ee7bf4046e1b6a9510c2dcc0e58ee83418e98a4d6aa57f194ab2444e7d",
+            "json_pointer": "/trivy_result/Results/0/Misconfigurations/0",
+            "run_id": "3d791e4b0d224dba94a6d503e9861c19"
+          }
+        ],
+        "Occurrences": 1
+      }
+    }
+  ],
+  "secrets": [],
+  "report_inputs": {
+    "kubesec": {
+      "source_tool": "kubesec",
+      "scan_type": "kubernetes_manifest",
+      "run_id": "3d791e4b0d224dba94a6d503e9861c19",
+      "target_directory": "/home/hung/thesis/fixtures/security_review",
+      "manifest_count": 1,
+      "expected_files": [
+        {
+          "path": "/home/hung/thesis/fixtures/security_review/02-privileged-with-restrictions.yaml",
+          "relative_path": "02-privileged-with-restrictions.yaml",
+          "sha256": "28d8d642301573a6af29c6a0544c1103c18ae1916eb5496fbd941c9a86b40568"
+        }
+      ],
+      "metadata": {
+        "tool": {
+          "name": "kubesec",
+          "executable": "/usr/local/bin/kubesec",
+          "version": "version unknown\ngit commit unknown\nbuild date unknown",
+          "version_exit_code": 0
+        },
+        "cwd": "/home/hung/thesis",
+        "input_snapshot": "before_scan",
+        "policy_note": "Không cố định policy/cache; kết quả có thể khác khi policy thay đổi."
+      },
+      "results": [
+        {
+          "source_tool": "kubesec",
+          "target_object": "02-privileged-with-restrictions.yaml",
+          "target_path": "/home/hung/thesis/fixtures/security_review/02-privileged-with-restrictions.yaml",
+          "command": [
+            "kubesec",
+            "scan",
+            "/home/hung/thesis/fixtures/security_review/02-privileged-with-restrictions.yaml"
+          ],
+          "cwd": "/home/hung/thesis",
+          "started_at": "2026-11-15T14:28:20.542385+00:00",
+          "timeout_seconds": 300.0,
+          "exit_code": 2,
+          "finished_at": "2026-11-15T14:28:21.482504+00:00",
+          "duration_seconds": 0.940132,
+          "scan": [
+            {
+              "object": "Pod/02-privileged-with-restrictions.security-lab",
+              "valid": true,
+              "fileName": "/home/hung/thesis/fixtures/security_review/02-privileged-with-restrictions.yaml",
+              "message": "Failed with a score of -21 points",
+              "score": -21,
+              "scoring": {
+                "critical": [
+                  {
+                    "id": "Privileged",
+                    "selector": "containers[] .securityContext .privileged == true",
+                    "reason": "Privileged containers can allow almost completely unrestricted host access",
+                    "points": -30,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/kubesec/02-privileged-with-restrictions-kubesec.json",
+                        "sha256": "aa92084cc337127ce43fa8965eeb89876ed7aa4b0bb5104c65bf8ba2e091a517",
+                        "json_pointer": "/results/0/scan/0/scoring/critical/0",
+                        "run_id": "3d791e4b0d224dba94a6d503e9861c19"
+                      }
+                    ]
+                  }
+                ],
+                "passed": [
+                  {
+                    "id": "LimitsCPU",
+                    "selector": "containers[] .resources .limits .cpu",
+                    "reason": "Enforcing CPU limits prevents DOS via resource exhaustion",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/kubesec/02-privileged-with-restrictions-kubesec.json",
+                        "sha256": "aa92084cc337127ce43fa8965eeb89876ed7aa4b0bb5104c65bf8ba2e091a517",
+                        "json_pointer": "/results/0/scan/0/scoring/passed/0",
+                        "run_id": "3d791e4b0d224dba94a6d503e9861c19"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "LimitsMemory",
+                    "selector": "containers[] .resources .limits .memory",
+                    "reason": "Enforcing memory limits prevents DOS via resource exhaustion",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/kubesec/02-privileged-with-restrictions-kubesec.json",
+                        "sha256": "aa92084cc337127ce43fa8965eeb89876ed7aa4b0bb5104c65bf8ba2e091a517",
+                        "json_pointer": "/results/0/scan/0/scoring/passed/1",
+                        "run_id": "3d791e4b0d224dba94a6d503e9861c19"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "RequestsCPU",
+                    "selector": "containers[] .resources .requests .cpu",
+                    "reason": "Enforcing CPU requests aids a fair balancing of resources across the cluster",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/kubesec/02-privileged-with-restrictions-kubesec.json",
+                        "sha256": "aa92084cc337127ce43fa8965eeb89876ed7aa4b0bb5104c65bf8ba2e091a517",
+                        "json_pointer": "/results/0/scan/0/scoring/passed/2",
+                        "run_id": "3d791e4b0d224dba94a6d503e9861c19"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "RequestsMemory",
+                    "selector": "containers[] .resources .requests .memory",
+                    "reason": "Enforcing memory requests aids a fair balancing of resources across the cluster",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/kubesec/02-privileged-with-restrictions-kubesec.json",
+                        "sha256": "aa92084cc337127ce43fa8965eeb89876ed7aa4b0bb5104c65bf8ba2e091a517",
+                        "json_pointer": "/results/0/scan/0/scoring/passed/3",
+                        "run_id": "3d791e4b0d224dba94a6d503e9861c19"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "CapDropAny",
+                    "selector": "containers[] .securityContext .capabilities .drop",
+                    "reason": "Reducing kernel capabilities available to a container limits its attack surface",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/kubesec/02-privileged-with-restrictions-kubesec.json",
+                        "sha256": "aa92084cc337127ce43fa8965eeb89876ed7aa4b0bb5104c65bf8ba2e091a517",
+                        "json_pointer": "/results/0/scan/0/scoring/passed/4",
+                        "run_id": "3d791e4b0d224dba94a6d503e9861c19"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "CapDropAll",
+                    "selector": "containers[] .securityContext .capabilities .drop | index(\"ALL\")",
+                    "reason": "Drop all capabilities and add only those required to reduce syscall attack surface",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/kubesec/02-privileged-with-restrictions-kubesec.json",
+                        "sha256": "aa92084cc337127ce43fa8965eeb89876ed7aa4b0bb5104c65bf8ba2e091a517",
+                        "json_pointer": "/results/0/scan/0/scoring/passed/5",
+                        "run_id": "3d791e4b0d224dba94a6d503e9861c19"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ReadOnlyRootFilesystem",
+                    "selector": "containers[] .securityContext .readOnlyRootFilesystem == true",
+                    "reason": "An immutable root filesystem can prevent malicious binaries being added to PATH and increase attack cost",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/kubesec/02-privileged-with-restrictions-kubesec.json",
+                        "sha256": "aa92084cc337127ce43fa8965eeb89876ed7aa4b0bb5104c65bf8ba2e091a517",
+                        "json_pointer": "/results/0/scan/0/scoring/passed/6",
+                        "run_id": "3d791e4b0d224dba94a6d503e9861c19"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "RunAsNonRoot",
+                    "selector": "containers[] .securityContext .runAsNonRoot == true",
+                    "reason": "Force the running image to run as a non-root user to ensure least privilege",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/kubesec/02-privileged-with-restrictions-kubesec.json",
+                        "sha256": "aa92084cc337127ce43fa8965eeb89876ed7aa4b0bb5104c65bf8ba2e091a517",
+                        "json_pointer": "/results/0/scan/0/scoring/passed/7",
+                        "run_id": "3d791e4b0d224dba94a6d503e9861c19"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "RunAsUser",
+                    "selector": "containers[] .securityContext .runAsUser -gt 10000",
+                    "reason": "Run as a high-UID user to avoid conflicts with the host's user table",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/kubesec/02-privileged-with-restrictions-kubesec.json",
+                        "sha256": "aa92084cc337127ce43fa8965eeb89876ed7aa4b0bb5104c65bf8ba2e091a517",
+                        "json_pointer": "/results/0/scan/0/scoring/passed/8",
+                        "run_id": "3d791e4b0d224dba94a6d503e9861c19"
+                      }
+                    ]
+                  }
+                ],
+                "advise": [
+                  {
+                    "id": "ApparmorAny",
+                    "selector": ".metadata .annotations .\"container.apparmor.security.beta.kubernetes.io/nginx\"",
+                    "reason": "Well defined AppArmor policies may provide greater protection from unknown threats. WARNING: NOT PRODUCTION READY",
+                    "points": 3,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/kubesec/02-privileged-with-restrictions-kubesec.json",
+                        "sha256": "aa92084cc337127ce43fa8965eeb89876ed7aa4b0bb5104c65bf8ba2e091a517",
+                        "json_pointer": "/results/0/scan/0/scoring/advise/0",
+                        "run_id": "3d791e4b0d224dba94a6d503e9861c19"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ServiceAccountName",
+                    "selector": ".spec .serviceAccountName",
+                    "reason": "Service accounts restrict Kubernetes API access and should be configured with least privilege",
+                    "points": 3,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/kubesec/02-privileged-with-restrictions-kubesec.json",
+                        "sha256": "aa92084cc337127ce43fa8965eeb89876ed7aa4b0bb5104c65bf8ba2e091a517",
+                        "json_pointer": "/results/0/scan/0/scoring/advise/1",
+                        "run_id": "3d791e4b0d224dba94a6d503e9861c19"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "SeccompAny",
+                    "selector": ".metadata .annotations .\"container.seccomp.security.alpha.kubernetes.io/pod\"",
+                    "reason": "Seccomp profiles set minimum privilege and secure against unknown threats",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/kubesec/02-privileged-with-restrictions-kubesec.json",
+                        "sha256": "aa92084cc337127ce43fa8965eeb89876ed7aa4b0bb5104c65bf8ba2e091a517",
+                        "json_pointer": "/results/0/scan/0/scoring/advise/2",
+                        "run_id": "3d791e4b0d224dba94a6d503e9861c19"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "detected_at": "2026-11-15T14:28:21.482504+00:00",
+          "diagnostics_incomplete": false,
+          "execution_status": "success",
+          "status": "success_with_findings",
+          "payload_valid": true,
+          "security_summary": {
+            "critical": 1,
+            "advise": 3,
+            "passed": 9
+          }
+        }
+      ],
+      "detected_at": "2026-11-15T14:28:21.482923+00:00",
+      "status": "success",
+      "completed_count": 1,
+      "complete": true,
+      "successful_count": 1,
+      "partial_count": 0,
+      "failed_count": 0,
+      "execution_status": "success"
+    },
+    "trivy": {
+      "source_tool": "trivy",
+      "run_id": "3d791e4b0d224dba94a6d503e9861c19",
+      "scan_type": "kubernetes_manifest",
+      "target_object": "02-privileged-with-restrictions.yaml",
+      "target_path": "/home/hung/thesis/fixtures/security_review/02-privileged-with-restrictions.yaml",
+      "expected_files": [
+        {
+          "path": "/home/hung/thesis/fixtures/security_review/02-privileged-with-restrictions.yaml",
+          "relative_path": "02-privileged-with-restrictions.yaml",
+          "sha256": "28d8d642301573a6af29c6a0544c1103c18ae1916eb5496fbd941c9a86b40568"
+        }
+      ],
+      "metadata": {
+        "tool": {
+          "name": "trivy",
+          "executable": "/usr/local/bin/trivy",
+          "version": "Version: 0.75.0\nVulnerability DB:\n  Version: 2\n  UpdatedAt: 2026-11-15 07:02:44.492376642 +0000 UTC\n  NextUpdate: 2026-11-16 07:02:44.492376261 +0000 UTC\n  DownloadedAt: 2026-11-15 13:31:07.670949704 +0000 UTC\nJava DB:\n  Version: 1\n  UpdatedAt: 2026-10-04 01:44:08.185725365 +0000 UTC\n  NextUpdate: 2026-10-07 01:44:08.185724764 +0000 UTC\n  DownloadedAt: 2026-10-04 13:56:54.824317889 +0000 UTC\nCheck Bundle:\n  Digest: sha256:b591e9190cff4aa4e385b1a25bccfd9ecf178d3c77fd194e1410b7ce7e1df058\n  DownloadedAt: 2026-11-15 13:30:03.885695926 +0000 UTC",
+          "version_exit_code": 0
+        },
+        "cwd": "/home/hung/thesis",
+        "input_snapshot": "before_scan",
+        "policy_note": "Không cố định policy/cache; kết quả có thể khác khi policy thay đổi.",
+        "database_snapshot": {
+          "observed_at": "2026-11-15T14:28:21.765722+00:00",
+          "exit_code": 0,
+          "data": {
+            "Version": "0.75.0",
+            "VulnerabilityDB": {
+              "Version": 2,
+              "NextUpdate": "2026-11-16T07:02:44.492376261Z",
+              "UpdatedAt": "2026-11-15T07:02:44.492376642Z",
+              "DownloadedAt": "2026-11-15T13:31:07.670949704Z"
+            },
+            "JavaDB": {
+              "Version": 1,
+              "NextUpdate": "2026-10-07T01:44:08.185724764Z",
+              "UpdatedAt": "2026-10-04T01:44:08.185725365Z",
+              "DownloadedAt": "2026-10-04T13:56:54.824317889Z"
+            },
+            "CheckBundle": {
+              "Digest": "sha256:b591e9190cff4aa4e385b1a25bccfd9ecf178d3c77fd194e1410b7ce7e1df058",
+              "DownloadedAt": "2026-11-15T13:30:03.885695926Z"
+            }
+          }
+        },
+        "environment": {},
+        "configuration_files": [],
+        "configuration_note": "Danh sách cấu hình tham khảo, không phải toàn bộ cấu hình hiệu lực; không suy ra policy version từ phiên bản executable.",
+        "database_after": {
+          "observed_at": "2026-11-15T14:28:23.052200+00:00",
+          "exit_code": 0,
+          "data": {
+            "Version": "0.75.0",
+            "VulnerabilityDB": {
+              "Version": 2,
+              "NextUpdate": "2026-11-16T07:02:44.492376261Z",
+              "UpdatedAt": "2026-11-15T07:02:44.492376642Z",
+              "DownloadedAt": "2026-11-15T13:31:07.670949704Z"
+            },
+            "JavaDB": {
+              "Version": 1,
+              "NextUpdate": "2026-10-07T01:44:08.185724764Z",
+              "UpdatedAt": "2026-10-04T01:44:08.185725365Z",
+              "DownloadedAt": "2026-10-04T13:56:54.824317889Z"
+            },
+            "CheckBundle": {
+              "Digest": "sha256:b591e9190cff4aa4e385b1a25bccfd9ecf178d3c77fd194e1410b7ce7e1df058",
+              "DownloadedAt": "2026-11-15T13:30:03.885695926Z"
+            }
+          }
+        }
+      },
+      "command": [
+        "trivy",
+        "config",
+        "--format",
+        "json",
+        "/home/hung/thesis/fixtures/security_review/02-privileged-with-restrictions.yaml"
+      ],
+      "cwd": "/home/hung/thesis",
+      "started_at": "2026-11-15T14:28:21.765877+00:00",
+      "timeout_seconds": 300.0,
+      "exit_code": 0,
+      "finished_at": "2026-11-15T14:28:22.912079+00:00",
+      "duration_seconds": 1.146217,
+      "trivy_result": {
+        "SchemaVersion": 2,
+        "Trivy": {
+          "Version": "0.75.0"
+        },
+        "ReportID": "01a1df9b-f6f8-75fa-88b9-75eb7f595458",
+        "CreatedAt": "2026-11-15T21:28:22.904394062+07:00",
+        "ArtifactName": "/home/hung/thesis/fixtures/security_review/02-privileged-with-restrictions.yaml",
+        "ArtifactType": "filesystem",
+        "Results": [
+          {
+            "Target": "02-privileged-with-restrictions.yaml",
+            "Class": "config",
+            "Type": "kubernetes",
+            "MisconfSummary": {
+              "Successes": 97,
+              "Failures": 1
+            },
+            "Misconfigurations": [
+              {
+                "Type": "Kubernetes Security Check",
+                "ID": "KSV-0017",
+                "Title": "Privileged",
+                "Description": "Privileged containers share namespaces with the host system and do not offer any security. They should be used exclusively for system containers that require high privileges.",
+                "Message": "Container 'app' of Pod '02-privileged-with-restrictions' should set 'securityContext.privileged' to false",
+                "Namespace": "builtin.kubernetes.KSV017",
+                "Query": "data.builtin.kubernetes.KSV017.deny",
+                "Resolution": "Change 'containers[].securityContext.privileged' to 'false'.",
+                "Severity": "HIGH",
+                "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0017",
+                "References": [
+                  "https://kubernetes.io/docs/concepts/security/pod-security-standards/#baseline",
+                  "https://avd.aquasec.com/misconfig/ksv-0017"
+                ],
+                "Status": "FAIL",
+                "CauseMetadata": {
+                  "Provider": "Kubernetes",
+                  "Service": "general",
+                  "StartLine": 15,
+                  "EndLine": 39
+                },
+                "_raw_refs": [
+                  {
+                    "file": "/home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/trivy/02-privileged-with-restrictions-trivy.json",
+                    "sha256": "bd03a1ee7bf4046e1b6a9510c2dcc0e58ee83418e98a4d6aa57f194ab2444e7d",
+                    "json_pointer": "/trivy_result/Results/0/Misconfigurations/0",
+                    "run_id": "3d791e4b0d224dba94a6d503e9861c19"
+                  }
+                ],
+                "Occurrences": 1
+              }
+            ]
+          }
+        ]
+      },
+      "detected_at": "2026-11-15T14:28:22.912079+00:00",
+      "diagnostics_incomplete": false,
+      "execution_status": "success",
+      "status": "success",
+      "payload_valid": true,
+      "security_summary": {
+        "finding_count": 1,
+        "severity_counts": {
+          "CRITICAL": 0,
+          "HIGH": 1,
+          "MEDIUM": 0,
+          "LOW": 0,
+          "UNKNOWN": 0
+        }
+      },
+      "coverage": {
+        "expected_manifest_files": [
+          "02-privileged-with-restrictions.yaml"
+        ],
+        "reported_targets": [
+          "02-privileged-with-restrictions.yaml"
+        ],
+        "expected_without_target_evidence": [],
+        "additional_reported_targets": [],
+        "note": "Vắng target cần xác minh; không tự kết luận đã quét sạch hoặc bỏ sót."
+      }
+    },
+    "secret": {
+      "source_tool": "trivy",
+      "run_id": "3d791e4b0d224dba94a6d503e9861c19",
+      "scan_type": "kubernetes_manifest_secret",
+      "target_object": "02-privileged-with-restrictions.yaml",
+      "target_path": "/home/hung/thesis/fixtures/security_review/02-privileged-with-restrictions.yaml",
+      "expected_files": [
+        {
+          "path": "/home/hung/thesis/fixtures/security_review/02-privileged-with-restrictions.yaml",
+          "relative_path": "02-privileged-with-restrictions.yaml",
+          "sha256": "28d8d642301573a6af29c6a0544c1103c18ae1916eb5496fbd941c9a86b40568"
+        }
+      ],
+      "metadata": {
+        "tool": {
+          "name": "trivy",
+          "executable": "/usr/local/bin/trivy",
+          "version": "Version: 0.75.0\nVulnerability DB:\n  Version: 2\n  UpdatedAt: 2026-11-15 07:02:44.492376642 +0000 UTC\n  NextUpdate: 2026-11-16 07:02:44.492376261 +0000 UTC\n  DownloadedAt: 2026-11-15 13:31:07.670949704 +0000 UTC\nJava DB:\n  Version: 1\n  UpdatedAt: 2026-10-04 01:44:08.185725365 +0000 UTC\n  NextUpdate: 2026-10-07 01:44:08.185724764 +0000 UTC\n  DownloadedAt: 2026-10-04 13:56:54.824317889 +0000 UTC\nCheck Bundle:\n  Digest: sha256:b591e9190cff4aa4e385b1a25bccfd9ecf178d3c77fd194e1410b7ce7e1df058\n  DownloadedAt: 2026-11-15 13:30:03.885695926 +0000 UTC",
+          "version_exit_code": 0
+        },
+        "cwd": "/home/hung/thesis",
+        "input_snapshot": "before_scan",
+        "policy_note": "Không cố định policy/cache; kết quả có thể khác khi policy thay đổi.",
+        "database_snapshot": {
+          "observed_at": "2026-11-15T14:28:23.190440+00:00",
+          "exit_code": 0,
+          "data": {
+            "Version": "0.75.0",
+            "VulnerabilityDB": {
+              "Version": 2,
+              "NextUpdate": "2026-11-16T07:02:44.492376261Z",
+              "UpdatedAt": "2026-11-15T07:02:44.492376642Z",
+              "DownloadedAt": "2026-11-15T13:31:07.670949704Z"
+            },
+            "JavaDB": {
+              "Version": 1,
+              "NextUpdate": "2026-10-07T01:44:08.185724764Z",
+              "UpdatedAt": "2026-10-04T01:44:08.185725365Z",
+              "DownloadedAt": "2026-10-04T13:56:54.824317889Z"
+            },
+            "CheckBundle": {
+              "Digest": "sha256:b591e9190cff4aa4e385b1a25bccfd9ecf178d3c77fd194e1410b7ce7e1df058",
+              "DownloadedAt": "2026-11-15T13:30:03.885695926Z"
+            }
+          }
+        },
+        "environment": {},
+        "configuration_files": [],
+        "configuration_note": "Danh sách cấu hình tham khảo, không phải toàn bộ cấu hình hiệu lực; không suy ra policy version từ phiên bản executable.",
+        "database_after": {
+          "observed_at": "2026-11-15T14:28:23.464571+00:00",
+          "exit_code": 0,
+          "data": {
+            "Version": "0.75.0",
+            "VulnerabilityDB": {
+              "Version": 2,
+              "NextUpdate": "2026-11-16T07:02:44.492376261Z",
+              "UpdatedAt": "2026-11-15T07:02:44.492376642Z",
+              "DownloadedAt": "2026-11-15T13:31:07.670949704Z"
+            },
+            "JavaDB": {
+              "Version": 1,
+              "NextUpdate": "2026-10-07T01:44:08.185724764Z",
+              "UpdatedAt": "2026-10-04T01:44:08.185725365Z",
+              "DownloadedAt": "2026-10-04T13:56:54.824317889Z"
+            },
+            "CheckBundle": {
+              "Digest": "sha256:b591e9190cff4aa4e385b1a25bccfd9ecf178d3c77fd194e1410b7ce7e1df058",
+              "DownloadedAt": "2026-11-15T13:30:03.885695926Z"
+            }
+          }
+        }
+      },
+      "command": [
+        "trivy",
+        "fs",
+        "--scanners",
+        "secret",
+        "--format",
+        "json",
+        "/home/hung/thesis/fixtures/security_review/02-privileged-with-restrictions.yaml"
+      ],
+      "cwd": "/home/hung/thesis",
+      "started_at": "2026-11-15T14:28:23.190657+00:00",
+      "timeout_seconds": 300.0,
+      "exit_code": 0,
+      "finished_at": "2026-11-15T14:28:23.312833+00:00",
+      "duration_seconds": 0.122188,
+      "trivy_result": {
+        "SchemaVersion": 2,
+        "Trivy": {
+          "Version": "0.75.0"
+        },
+        "ReportID": "01a1df9b-f888-7e1a-ab78-54fb35cd134d",
+        "CreatedAt": "2026-11-15T21:28:23.304925949+07:00",
+        "ArtifactName": "/home/hung/thesis/fixtures/security_review/02-privileged-with-restrictions.yaml",
+        "ArtifactType": "filesystem"
+      },
+      "detected_at": "2026-11-15T14:28:23.312833+00:00",
+      "diagnostics_incomplete": false,
+      "execution_status": "success",
+      "status": "success",
+      "payload_valid": true,
+      "security_summary": {
+        "finding_count": 0,
+        "severity_counts": {
+          "CRITICAL": 0,
+          "HIGH": 0,
+          "MEDIUM": 0,
+          "LOW": 0,
+          "UNKNOWN": 0
+        }
+      },
+      "coverage": {
+        "expected_manifest_files": [
+          "02-privileged-with-restrictions.yaml"
+        ],
+        "reported_targets": [],
+        "expected_without_target_evidence": [
+          "02-privileged-with-restrictions.yaml"
+        ],
+        "additional_reported_targets": [],
+        "note": "Secret Results thường chỉ chứa file có finding; vắng target không chứng minh bỏ sót."
+      }
+    }
+  },
+  "warnings": [
+    "Secret Match/Code và diagnostics thô không được đưa vào artifact chuẩn hóa.",
+    "Nguồn YAML thiếu/hash đổi không được dùng để suy resource/container; xem unverified_manifest_contexts.",
+    "Đơn vị gộp gồm target, resource, check, scope Pod/Container, container và message; không gộp chỉ theo check ID."
+  ]
+}

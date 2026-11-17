@@ -1,0 +1,20 @@
+{
+  "schema": "output-stage/1",
+  "kind": "scan-trivy-k8s",
+  "started_at": "2026-11-15T14:00:02.419912+00:00",
+  "command": [
+    "/home/hung/thesis/scanners/cluster/scan_trivy_k8s.py",
+    "--context",
+    "kubernetes-admin@kubernetes",
+    "--result-dir",
+    "/home/hung/thesis/results/k8s/20261115-140001-823608Z-bf21c874/raw"
+  ],
+  "inputs": [],
+  "session_id": "20261115-140001-823608Z-bf21c874",
+  "run_id": "e495b017859b4741972319781a71d014",
+  "duration_seconds": 80.343607,
+  "finished_at": "2026-11-15T14:01:22.763567+00:00",
+  "exit_code": 0,
+  "status": "success",
+  "extra_output_dirs": []
+}

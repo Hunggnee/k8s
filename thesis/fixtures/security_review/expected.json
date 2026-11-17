@@ -1,0 +1,68 @@
+{
+  "schema": "manifest-experiment-expectations/1",
+  "basis": "Các thuộc tính khai báo độc lập với scanner; không đồng nhất cấu hình khai báo với cơ chế kernel thực thi.",
+  "cases": [
+    {
+      "file": "01-reference.yaml",
+      "expected_configuration_facts": [
+        "declared_unprivileged",
+        "declared_no_escalation",
+        "drop_all",
+        "declared_runtime_default"
+      ],
+      "scanner_expectations": "Đối chiếu rule/message/severity thực tế; không ấn định số finding hoặc score.",
+      "runtime_verification": "Chỉ xác minh trên VM/cluster khi được phê duyệt; không deploy trong kiểm duyệt mã."
+    },
+    {
+      "file": "02-privileged-with-restrictions.yaml",
+      "expected_configuration_facts": [
+        "declared_privileged",
+        "declared_no_escalation",
+        "drop_all",
+        "declared_runtime_default",
+        "restriction_effectiveness_requires_runtime_check"
+      ],
+      "scanner_expectations": "Đối chiếu rule/message/severity thực tế; không ấn định số finding hoặc score.",
+      "runtime_verification": "Chỉ xác minh trên VM/cluster khi được phê duyệt; không deploy trong kiểm duyệt mã."
+    },
+    {
+      "file": "03-sys-admin-no-escalation.yaml",
+      "expected_configuration_facts": [
+        "sys_admin_added",
+        "declared_no_escalation",
+        "capability_escalation_interaction_requires_runtime_check"
+      ],
+      "scanner_expectations": "Đối chiếu rule/message/severity thực tế; không ấn định số finding hoặc score.",
+      "runtime_verification": "Chỉ xác minh trên VM/cluster khi được phê duyệt; không deploy trong kiểm duyệt mã."
+    },
+    {
+      "file": "04-escalation-enabled.yaml",
+      "expected_configuration_facts": [
+        "declared_escalation",
+        "declared_unprivileged",
+        "declared_runtime_default"
+      ],
+      "scanner_expectations": "Đối chiếu rule/message/severity thực tế; không ấn định số finding hoặc score.",
+      "runtime_verification": "Chỉ xác minh trên VM/cluster khi được phê duyệt; không deploy trong kiểm duyệt mã."
+    },
+    {
+      "file": "05-no-declared-seccomp.yaml",
+      "expected_configuration_facts": [
+        "no_declared_seccomp",
+        "runtime_default_policy_unknown"
+      ],
+      "scanner_expectations": "Đối chiếu rule/message/severity thực tế; không ấn định số finding hoặc score.",
+      "runtime_verification": "Chỉ xác minh trên VM/cluster khi được phê duyệt; không deploy trong kiểm duyệt mã."
+    },
+    {
+      "file": "06-container-seccomp-override.yaml",
+      "expected_configuration_facts": [
+        "pod_runtime_default",
+        "sidecar_declared_unconfined",
+        "distinct_container_scope"
+      ],
+      "scanner_expectations": "Đối chiếu rule/message/severity thực tế; không ấn định số finding hoặc score.",
+      "runtime_verification": "Chỉ xác minh trên VM/cluster khi được phê duyệt; không deploy trong kiểm duyệt mã."
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "schema": "image-scan-metadata/1",
+  "run_id": "4062e911b7f647f1a4554b828540f677",
+  "requested_image": "alpine:latest",
+  "output_path": "/home/hung/thesis/results/image/20261115-064023-300666Z-a5e6cf5b/raw/trivy/alpine_latest.json",
+  "started_at": "2026-11-15T06:40:23.386294+00:00",
+  "cwd": "/home/hung/thesis",
+  "status": "success",
+  "scanner_exit_code": 0,
+  "wrapper_exit_code": 0,
+  "raw_output_updated": true,
+  "executable": "/usr/local/bin/trivy",
+  "configuration": {
+    "environment": {},
+    "configuration_fingerprints": [],
+    "note": "Cấu hình chọn lọc; không phải bản dump toàn bộ cấu hình hiệu lực."
+  },
+  "requested_options": {
+    "scanners": [
+      "vuln",
+      "secret"
+    ],
+    "severity": null,
+    "list_all_packages": true,
+    "skip_db_update": false,
+    "trivy_timeout_seconds": 900,
+    "process_timeout_seconds": 930
+  },
+  "database_note": "Snapshots trước/sau là quan sát metadata DB; không khẳng định DB bất biến trong lúc quét.",
+  "existing_output_present": false,
+  "tool_before": {
+    "observed_at": "2026-11-15T06:40:23.554177+00:00",
+    "data": {
+      "Version": "0.75.0",
+      "VulnerabilityDB": {
+        "Version": 2,
+        "NextUpdate": "2026-11-15T07:01:20.721668241Z",
+        "UpdatedAt": "2026-11-14T07:01:20.721668732Z",
+        "DownloadedAt": "2026-11-14T10:17:39.622349241Z"
+      },
+      "JavaDB": {
+        "Version": 1,
+        "NextUpdate": "2026-10-07T01:44:08.185724764Z",
+        "UpdatedAt": "2026-10-04T01:44:08.185725365Z",
+        "DownloadedAt": "2026-10-04T13:56:54.824317889Z"
+      },
+      "CheckBundle": {
+        "Digest": "sha256:b591e9190cff4aa4e385b1a25bccfd9ecf178d3c77fd194e1410b7ce7e1df058",
+        "DownloadedAt": "2026-11-14T10:18:18.662494335Z"
+      }
+    }
+  },
+  "command": [
+    "trivy",
+    "image",
+    "--format",
+    "json",
+    "--scanners",
+    "vuln,secret",
+    "--list-all-pkgs",
+    "--timeout",
+    "900s",
+    "--output",
+    "/home/hung/thesis/results/image/20261115-064023-300666Z-a5e6cf5b/raw/trivy/alpine_latest.json.4062e911b7f647f1a4554b828540f677.tmp",
+    "alpine:latest"
+  ],
+  "scan_started_at": "2026-11-15T06:40:23.554225+00:00",
+  "stdout": "",
+  "stderr": "2026-11-15T13:40:23+07:00\tINFO\t[vuln] Vulnerability scanning is enabled\n2026-11-15T13:40:23+07:00\tINFO\t[secret] Secret scanning is enabled\n2026-11-15T13:40:23+07:00\tINFO\t[secret] If your scanning is slow, please try '--scanners vuln' to disable secret scanning\n2026-11-15T13:40:23+07:00\tINFO\t[secret] Please see https://trivy.dev/docs/v0.75/guide/scanner/secret#recommendation for faster secret detection\n2026-11-15T13:40:23+07:00\tINFO\tDetected OS\tfamily=\"alpine\" version=\"3.24.2\"\n2026-11-15T13:40:23+07:00\tINFO\t[alpine] Detecting vulnerabilities...\tos_version=\"3.24\" repository=\"3.24\" pkg_num=16\n2026-11-15T13:40:23+07:00\tINFO\tNumber of language-specific files\tnum=0\n2026-11-15T13:40:23+07:00\tWARN\tUsing severities from other vendors for some vulnerabilities. Read https://trivy.dev/docs/v0.75/guide/scanner/vulnerability#severity-selection for details.\n",
+  "scan_finished_at": "2026-11-15T06:40:23.806240+00:00",
+  "scan_duration_seconds": 0.252027,
+  "tool_after": {
+    "observed_at": "2026-11-15T06:40:23.925702+00:00",
+    "data": {
+      "Version": "0.75.0",
+      "VulnerabilityDB": {
+        "Version": 2,
+        "NextUpdate": "2026-11-15T07:01:20.721668241Z",
+        "UpdatedAt": "2026-11-14T07:01:20.721668732Z",
+        "DownloadedAt": "2026-11-14T10:17:39.622349241Z"
+      },
+      "JavaDB": {
+        "Version": 1,
+        "NextUpdate": "2026-10-07T01:44:08.185724764Z",
+        "UpdatedAt": "2026-10-04T01:44:08.185725365Z",
+        "DownloadedAt": "2026-10-04T13:56:54.824317889Z"
+      },
+      "CheckBundle": {
+        "Digest": "sha256:b591e9190cff4aa4e385b1a25bccfd9ecf178d3c77fd194e1410b7ce7e1df058",
+        "DownloadedAt": "2026-11-14T10:18:18.662494335Z"
+      }
+    }
+  },
+  "payload_valid": true,
+  "summary": {
+    "vulnerability_records": 4,
+    "secret_records": 0,
+    "severity_counts": {
+      "CRITICAL": 0,
+      "HIGH": 3,
+      "LOW": 0,
+      "MEDIUM": 1,
+      "UNKNOWN": 0
+    },
+    "unique_advisory_ids": 3,
+    "unique_cve_ids": 3,
+    "unique_non_cve_ids": 0,
+    "missing_severity_source_records": 4,
+    "package_records": 16,
+    "reported_targets": [
+      {
+        "target": "alpine:latest (alpine 3.24.2)",
+        "class": "os-pkgs",
+        "type": "alpine",
+        "package_records": 16,
+        "vulnerability_records": 4,
+        "severity_counts": {
+          "CRITICAL": 0,
+          "HIGH": 3,
+          "LOW": 0,
+          "MEDIUM": 1,
+          "UNKNOWN": 0
+        },
+        "secret_records": 0
+      }
+    ],
+    "coverage_note": "Target/package được báo cáo không chứng minh đã bao phủ mọi binary hoặc mọi đường dẫn secret."
+  },
+  "coverage": {
+    "status": "reported",
+    "scope": "reported_image_targets",
+    "diagnostics_incomplete": false,
+    "note": "Reported targets/inventory không chứng minh đã kiểm tra mọi file/package."
+  },
+  "image_identity": {
+    "ImageID": "sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6",
+    "RepoDigests": [
+      "alpine@sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6"
+    ],
+    "RepoTags": [
+      "alpine:latest"
+    ],
+    "OS": {
+      "Family": "alpine",
+      "Name": "3.24.2"
+    }
+  },
+  "report_id": "01a1ddef-82f9-73cc-8fe8-7bf7b42eb600",
+  "report_created_at": "2026-11-15T13:40:23.801251635+07:00",
+  "output_sha256": "c9a6e591fbb70e5d6f232d63585d625b80cd4edfa234014a38db2670f8bd4651",
+  "finding_state": "has_findings",
+  "finished_at": "2026-11-15T06:40:23.927930+00:00",
+  "duration_seconds": 0.541662
+}

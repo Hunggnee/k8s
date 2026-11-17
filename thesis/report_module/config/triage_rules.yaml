@@ -5,14 +5,14 @@
 #   UPGRADE         Sửa bằng cách nâng component/image (CVE trong control plane, CoreDNS, flannel...)
 #   BY_DESIGN       Cố ý theo thiết kế (role mặc định, static pod kubeadm, quyền CNI/kube-proxy)
 #   NO_FIX          Chưa có bản vá (affected / fix_deferred / will_not_fix)
-#   NOT_APPLICABLE  Check không đúng ngữ cảnh (false positive với cụm kubeadm)
+#   NOT_APPLICABLE  Giả định khác ngữ cảnh; chưa xác nhận false positive/an toàn.
 #   REVIEW          Chưa có luật nào khớp -> cần người xem. Finding MỚI luôn rơi vào đây
 #                   (hoặc ACTIONABLE nếu thuộc workload người dùng), nên bộ lọc không giấu nhầm lỗi thật.
 #
 # Quy tắc:
 #   - Luật được xét TỪ TRÊN XUỐNG DƯỚI, luật đầu tiên khớp thắng. Đặt luật cụ thể trước luật chung.
 #   - Mọi điều kiện trong `match` phải cùng đúng (AND). Giá trị là danh sách thì chỉ cần khớp một phần tử (OR).
-#   - `expires` (YYYY-MM-DD) là tùy chọn. Hết hạn thì luật bị bỏ qua (finding quay lại REVIEW) và
+#   - `expires` (YYYY-MM-DD) là tùy chọn. Hết hạn thì xét luật tiếp theo rồi defaults và
 #     normalize_k8s.py in cảnh báo. Nên đặt expires cho mọi luật "chấp nhận rủi ro" để bị nhắc xem lại.
 #   - Không sửa JSON gốc của Trivy; luật chỉ tác động lên bản chuẩn hóa.
 #
@@ -26,6 +26,9 @@
 #   fixable (true/false), system_namespace (true/false)
 
 version: 1
+# Chỉ áp dụng cho Trivy Kubernetes. Nhãn BY_DESIGN/NOT_APPLICABLE luôn được
+# đánh dấu classification_status=needs_verification; phải kiểm chứng các giả định
+# về RBAC, nguồn static Pod, registry, ownership và file CA trên môi trường thật.
 
 settings:
   # Namespace do kubeadm/addon quản lý. Workload ở ngoài danh sách này coi là của người dùng.

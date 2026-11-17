@@ -29,13 +29,13 @@ Cấu trúc báo cáo:
   CSV đầy đủ: mọi đơn vị advisory, scope, severity và đường dẫn được cung cấp
 
 Ví dụ:
-  python report_module/generators/report_image.py --json results/image/raw/trivy/node_18.json
-  python report_module/generators/report_image.py --json results/image/normalized/node_18.normalized.json --no-pdf
-  python report_module/generators/report_image.py --json results/image/raw/trivy/node_18.json \\
-      --save-normalized results/image/normalized/node_18.normalized.json --detail-severity CRITICAL
+  python report_module/generators/report_image.py --json results/image/<session>/raw/trivy/node_18.json
+  python report_module/generators/report_image.py --json results/image/<session>/normalized/node_18.normalized.json --no-pdf
+  python report_module/generators/report_image.py --json results/image/<session>/raw/trivy/node_18.json \\
+      --save-normalized results/image/<session>/normalized/node_18.normalized.json --detail-severity CRITICAL
 
 Output mặc định (không có --output):
-  reports/image/image_report_<image>.html / .pdf / .csv
+  reports/image/<session>/image_report_<image>.html / .pdf / .csv
 
 Yêu cầu PDF: WeasyPrint (`pip install weasyprint`).
 Yêu cầu: report_module/normalize/normalize_image.py (thư mục normalize/ nằm cạnh generators/).
@@ -57,7 +57,20 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from report_module.paths import PROJECT_ROOT, REPORTS_DIR
+from report_module.sessions import (
+    session_entrypoint,
+    report_path,
+    output_directory as session_dir,
+    output_file as session_file,
+    ensure_new_files,
+    record_inputs,
+)
+from report_module.paths import PROJECT_ROOT
+from report_module.presentation import enhance_report, scan_status_html
+from report_module.provenance import object_array, raw_source, references_html, references_json, verify_references
+from report_module.contracts import validate_image_normalized
+from report_module.privacy import sanitized, redact_text, csv_safe
+from report_module.common import report_exit_code
 from report_module.common import render_pdf_atomic, provenance_html, read_scan_metadata, validate_hunter_payload
 
 try:
@@ -79,7 +92,7 @@ BIN_PREVIEW = 3  # số tên binary package hiển thị dưới tên source pac
 
 
 def esc(value: Any) -> str:
-    return html.escape("" if value is None else str(value))
+    return html.escape(redact_text("" if value is None else str(value)))
 
 
 def project_root() -> Path:
@@ -183,12 +196,13 @@ def load_normalized(path: Path) -> dict[str, Any]:
         raise ValueError(f"JSON phải có root là object: {path}")
 
     if data.get("schema") == SCHEMA:
-        for key in ("summary", "groups", "image"):
-            if key not in data:
-                raise ValueError(f"JSON chuẩn hóa thiếu khóa '{key}': hãy chạy lại normalize_image.py.")
+        validate_image_normalized(data)
+        data = sanitized(data)
+        data['evidence_verification'] = verify_references(data)
         return data
 
-    if isinstance(data.get("trivy_result"), dict):
+    wrapped = isinstance(data.get("trivy_result"), dict)
+    if wrapped:
         data = data["trivy_result"]
     if not ("SchemaVersion" in data or "Results" in data or "ArtifactName" in data):
         raise ValueError(
@@ -197,7 +211,14 @@ def load_normalized(path: Path) -> dict[str, Any]:
     artifact_type = data.get("ArtifactType")
     if artifact_type and artifact_type != "container_image":
         print(f"[WARN] ArtifactType = '{artifact_type}', không phải 'container_image'.", file=sys.stderr)
-    return normalize(data, scan_metadata=read_scan_metadata(path))
+    scan = read_scan_metadata(path)
+    source = raw_source(path, scan)
+    if wrapped:
+        source["prefix"] = ["trivy_result"]
+    out = normalize(data, scan_metadata=scan, source=source)
+    validate_image_normalized(out)
+    out["evidence_verification"] = verify_references(out)
+    return out
 
 
 # -----------------------------------------------------------------------------
@@ -247,6 +268,8 @@ def flat_rows(groups: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 "cvss3": c["cvss3"], "disputed": c["disputed"], "vendor": c["vendor"],
                 "status": c["status"], "fixed": c["fixed"], "title": c["title"],
                 "target": g.get("target", ""),
+                "occurrences": c.get('raw_record_count', len(c['occurrences']) if 'occurrences' in c else None),
+                "raw_refs": [e["raw_ref"] for e in c.get("occurrences") or [] if e.get("raw_ref")],
                 "pkg_paths": sorted({e["pkg_path"] for e in c.get("occurrences") or [] if e.get("pkg_path")}),
                 "file_paths": sorted({e["file_path"] for e in c.get("occurrences") or [] if e.get("file_path")}),
             })
@@ -296,7 +319,9 @@ def scan_provenance_section(norm: dict[str, Any]) -> str:
                   and scan.get("raw_output_updated") is True and scan.get("payload_valid") is True)
     state = ("Scan thành công, payload hợp lệ" if successful else
              ("Lần chạy ghi nhận lỗi" if verified and declared == "error" else "Chưa đủ bằng chứng xác nhận scan thành công"))
-    rows = [("Xác minh metadata", esc(labels.get(verification, "Chưa xác minh"))),
+    rows = [("Run ID lần quét", esc(norm.get("run_id") or "Chưa có bằng chứng")),
+            ("Run ID xử lý dữ liệu", esc((norm.get("normalization") or {}).get("processing_run_id") or "N/A")),
+            ("Xác minh metadata", esc(labels.get(verification, "Chưa xác minh"))),
             ("Trạng thái thực thi", esc(state)),
             ("SHA-256 JSON thô", f'<code>{esc(scan.get("output_sha256") or "N/A")}</code>')]
     if verified:
@@ -647,23 +672,35 @@ def detail_table(rows: list[dict[str, Any]], min_rank: int, limit: int, source_h
         cvss = f"<br><span class='small'>CVSS {esc(r['cvss3'])}</span>" if r["cvss3"] is not None else ""
         mark = "*" if r["disputed"] else ""
         extra = f" (+{len(r['binaries']) - 1})" if len(r["binaries"]) > 1 else ""
+        reference_rows = []
+        # One reference per full-width row: long evidence lists can paginate
+        # without shrinking a column or putting an oversized cell off-page.
+        for ref in r.get("raw_refs") or [None]:
+            reference = references_html([ref]) if ref is not None else references_html([])
+            reference_rows.append(
+                '<tr class="raw-reference-row"><td class="raw-reference" colspan="7">'
+                + '<span class="small">Tham chiếu raw · ' + esc(r["cve"]) + ':</span> '
+                + reference + "</td></tr>")
         body.append(
-            "<tr>"
+            '<tbody class="finding"><tr class="finding-summary">'
             f"<td class='center'>{idx}</td><td><b>{esc(r['cve'])}</b></td>"
             f"<td>{esc(r['src'])}<span class='small'>{extra}</span></td>"
             f"<td><code>{esc(r['installed'])}</code></td>"
             f"<td><code>{esc(r['fixed']) if r['fixed'] else '—'}</code></td>"
             f"<td>{sev_badge(r['severity'])}{mark}{cvss}</td>"
             f"<td>{esc(short_text(r['title'], 90))}</td></tr>"
+            + "".join(reference_rows) + "</tbody>"
         )
-    caption = f'<p class="section-note">Hiển thị {len(shown)}/{len(selected)} đơn vị advisory (mỗi target × source × phiên bản × advisory một dòng).'
+    caption = f'<p class="section-note">Hiển thị {len(shown)}/{len(selected)} đơn vị advisory (mỗi target × source × phiên bản × advisory một mục).'
     if len(selected) > len(shown):
         caption += f" Phần còn lại ({len(selected) - len(shown)}) có trong {esc(source_hint)}."
     caption += " Dấu <b>*</b>: các nguồn đánh giá lệch nhau từ 2 bậc trở lên (xem mục 7).</p>"
     table = (
-        '<table class="vuln-list"><thead><tr><th>#</th><th>Advisory ID</th><th>Source</th>'
+        '<table class="vuln-list"><colgroup>'
+        + "".join('<col style="width:' + str(width) + '%">' for width in (4, 18, 15, 12, 12, 11, 28))
+        + '</colgroup><thead><tr><th>#</th><th>Advisory ID</th><th>Source</th>'
         "<th>Installed</th><th>Fixed</th><th>Severity</th><th>Tiêu đề</th>"
-        "</tr></thead><tbody>" + "".join(body) + "</tbody></table>" + caption
+        "</tr></thead>" + "".join(body) + "</table>" + caption
     )
     return table, len(selected)
 
@@ -685,13 +722,14 @@ def secret_table(secrets: list[dict[str, Any]], limit: int) -> str:
         "<tr>"
         f"<td><code>{esc(s.get('target'))}</code></td><td><b>{esc(s.get('rule_id'))}</b></td>"
         f"<td>{sev_badge(norm_severity(s.get('severity')))}</td><td>{esc(s.get('title'))}</td>"
-        f"<td>{esc(s.get('category'))}</td><td>{esc(secret_line_info(s))}</td></tr>"
+        f"<td>{esc(s.get('category'))}</td><td>{esc(secret_line_info(s))}</td>"
+        f"<td>{references_html(s.get('raw_refs'))}</td></tr>"
         for s in ordered[:limit]
     ]
     caption = f'<p class="section-note">Hiển thị {limit}/{len(ordered)} secret.</p>' if len(ordered) > limit else ""
     return (
         "<table><thead><tr><th>File trong image</th><th>Rule ID</th><th>Severity</th>"
-        "<th>Secret type</th><th>Category</th><th>Line</th></tr></thead><tbody>"
+        "<th>Secret type</th><th>Category</th><th>Line</th><th>Tham chiếu raw</th></tr></thead><tbody>"
         + "".join(rows) + "</tbody></table>" + caption
     )
 
@@ -720,7 +758,7 @@ h3 { font-size: 14px; margin: 14px 0 6px; page-break-after: avoid; }
 .risk-banner.high-risk { background: #fff6e8; border-left-color: #d97706; }
 .risk-banner.medium-risk { background: #fffde7; border-left-color: #a67c00; }
 .risk-banner.low-risk, .risk-banner.ok { background: #eff9f0; border-left-color: #2e7d32; }
-table { width: 100%; border-collapse: collapse; margin: 6px 0 11px; page-break-inside: auto; }
+table { width: 100%; max-width: 100%; table-layout: fixed; border-collapse: collapse; margin: 6px 0 11px; page-break-inside: auto; }
 thead { display: table-header-group; }
 th, td { border: 1px solid #d0d0d0; padding: 4px 5px; vertical-align: top; white-space: normal; overflow-wrap: break-word; overflow-wrap: anywhere; }
 th { background: #f1f1f1; text-align: left; font-size: 9px; }
@@ -766,20 +804,31 @@ table.pkg-nofix th:nth-child(4), table.pkg-nofix td:nth-child(4) { width: 19%; }
 table.pkg-nofix th:nth-child(5), table.pkg-nofix td:nth-child(5) { width: 11%; }
 table.pkg-nofix th:nth-child(6), table.pkg-nofix td:nth-child(6) { width: 23%; }
 table.pkg-nofix th:nth-child(7), table.pkg-nofix td:nth-child(7) { width: 13%; }
-table.vuln-list th:nth-child(1), table.vuln-list td:nth-child(1) { width: 4%; }
-table.vuln-list th:nth-child(2), table.vuln-list td:nth-child(2) { width: 21%; }
-table.vuln-list th:nth-child(3), table.vuln-list td:nth-child(3) { width: 13%; }
-table.vuln-list th:nth-child(4), table.vuln-list td:nth-child(4) { width: 14%; }
-table.vuln-list th:nth-child(5), table.vuln-list td:nth-child(5) { width: 13%; }
-table.vuln-list th:nth-child(6), table.vuln-list td:nth-child(6) { width: 12%; }
-table.vuln-list th:nth-child(7), table.vuln-list td:nth-child(7) { width: 23%; }
-table.pkg-fix td:nth-child(1), table.pkg-nofix td:nth-child(1), table.vuln-list td:nth-child(1) { white-space: nowrap; }
+table.pkg-fix td:nth-child(1), table.pkg-nofix td:nth-child(1), table.vuln-list .finding-summary td:first-child { white-space: nowrap; }
 table.package-paths { table-layout: fixed; }
 table.package-paths th:nth-child(1) { width: 23%; }
 table.package-paths th:nth-child(2) { width: 47%; }
 table.package-paths th:nth-child(3) { width: 30%; }
 table.package-paths code, table.provenance code { white-space: normal; overflow-wrap: anywhere; word-break: break-all; }
-@media print { a { color: #222; text-decoration: none; } }
+table.vuln-list tbody.finding { page-break-inside: auto; break-inside: auto; }
+table.vuln-list .finding-summary { page-break-after: avoid; break-after: avoid; }
+table.vuln-list .raw-reference-row td {
+    width: auto; white-space: normal; padding: 3px 6px; background: #f8fafc;
+    border-top-style: dotted; overflow-wrap: anywhere; word-break: break-all;
+}
+table.vuln-list .raw-reference-row code { white-space: normal; overflow-wrap: anywhere; word-break: break-all; }
+@media screen {
+    body { max-width: 1120px; margin: 24px auto; padding: 0 18px; font-size: 13px; }
+    th, td { font-size: 12px; }
+    .small, .section-note, .meta { font-size: 11px; }
+    code { font-size: 11px; }
+    .badge { font-size: 10px; }
+    .note { font-size: 12px; }
+}
+@media print {
+    body { max-width: none; margin: 0; padding: 0; }
+    a { color: #222; text-decoration: none; }
+}
 """
 
 
@@ -816,6 +865,13 @@ def build_html(
     )
 
     warnings: list[str] = []
+    scan = norm.get('scan') or {}
+    if scan.get('status') != 'success' or scan.get('verification') != 'matched' or (scan.get('coverage') or {}).get('status') == 'unknown':
+        warnings.append('<b>Chưa xác minh lần quét thành công:</b> số finding hiện có không chứng minh scan sạch/đầy đủ.')
+        if not rows:
+            risk_text, risk_css = 'CHƯA ĐỦ BẰNG CHỨNG', 'medium-risk'
+    if (norm.get('evidence_verification') or {}).get('status') != 'verified':
+        warnings.append('<b>Evidence chưa được xác minh đầy đủ:</b> xem trạng thái tại từng raw reference; dữ liệu lịch sử có thể thiếu nguồn/hash.')
     eol = base.get("runtime_eol")
     if eol and eol.get("expired"):
         warnings.append(
@@ -886,8 +942,7 @@ Bảng chi tiết advisory chỉ liệt kê từ mức <b>{esc(detail_severity)}
 
 <h2>1. Thông tin image</h2>
 {image_info_table(norm)}
-<h3>Truy vết lần scan</h3>
-{scan_provenance_section(norm)}
+{scan_status_html(norm.get("scan"))}
 
 <h2>2. Tổng quan kết quả</h2>
 <div class="grid five">{severity_cards}</div>
@@ -925,11 +980,14 @@ khi có nhiều nhánh, cần chọn nhánh phù hợp và kiểm tra tương th
 
 <div class="appendix">
 <h2>Phụ lục A — Advisory từ mức {esc(detail_severity)} trở lên (phạm vi runtime)</h2>
-<p class="section-note">Mỗi (target, loại package, source, phiên bản source, advisory ID) một dòng. Một mã có thể xuất hiện ở nhiều phiên bản. Không kèm Description/References; đơn vị có FixedVersion được xếp trước trong cùng mức severity.</p>
+<p class="section-note">Mỗi (target, loại package, source, phiên bản source, advisory ID) một mục. Tham chiếu JSON gốc nằm ở hàng riêng dưới từng mục và được giữ đầy đủ. Một mã có thể xuất hiện ở nhiều phiên bản; đơn vị có FixedVersion được xếp trước trong cùng mức severity.</p>
 {detail_html}
 
 <h2>Phụ lục B — Đường dẫn package/file</h2>
 {package_path_section(norm)}
+
+<h2>Phụ lục C — Truy vết lần quét</h2>
+{scan_provenance_section(norm)}
 
 <h2>Ghi chú</h2>
 <ul>
@@ -951,11 +1009,6 @@ khi có nhiều nhánh, cần chọn nhánh phù hợp và kiểm tra tương th
 # -----------------------------------------------------------------------------
 
 
-def csv_safe(value: Any) -> str:
-    text = "" if value is None else str(value)
-    return "'" + text if text[:1] in {"=", "+", "-", "@"} else text
-
-
 def write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
     ordered = sorted(
         rows,
@@ -963,7 +1016,7 @@ def write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
     )
     header = ["scope", "vulnerability_id", "severity", "severity_source", "cvss_v3", "severity_disputed",
               "source_package", "binary_packages", "kind", "installed_source_version", "fixed_version",
-              "status", "title", "vendor_ratings", "target", "pkg_paths", "file_paths"]
+              "status", "title", "vendor_ratings", "target", "pkg_paths", "file_paths", "raw_references", "occurrences", "scan_run_id", "processing_run_id"]
     with path.open("w", encoding="utf-8-sig", newline="") as handle:
         writer = csv.writer(handle)
         writer.writerow(header)
@@ -974,11 +1027,13 @@ def write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
                 r["src"], " ".join(r["binaries"]), kind_label(r["kind"]), r["installed"], r["fixed"],
                 r["status"], r["title"], vendor_text(r["vendor"]), r.get("target", ""),
                 " | ".join(r.get("pkg_paths") or []), " | ".join(r.get("file_paths") or []),
+                references_json(r.get("raw_refs")),
+                r.get('occurrences'), r.get('scan_run_id'), r.get('processing_run_id'),
             )])
 
 
-def make_pdf(html_text: str, pdf_path: Path) -> bool:
-    return render_pdf_atomic(html_text, pdf_path)
+def make_pdf(html_text: str, pdf_path: Path, *, source_ids=None) -> bool:
+    return render_pdf_atomic(html_text, pdf_path, source_ids=source_ids)
 
 
 # -----------------------------------------------------------------------------
@@ -1018,9 +1073,11 @@ def parse_args() -> argparse.Namespace:
     return args
 
 
+@session_entrypoint("report-image")
 def main() -> int:
     args = parse_args()
     json_path = args.json.expanduser().resolve()
+    record_inputs(json_path, json_path.with_suffix(".meta.json"))
 
     try:
         norm = load_normalized(json_path)
@@ -1029,22 +1086,26 @@ def main() -> int:
         return 1
 
     if args.save_normalized is not None:
-        target = args.save_normalized.expanduser().resolve()
+        target = session_file(args.save_normalized)
+        ensure_new_files(target)
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(json.dumps(norm, indent=2, ensure_ascii=False), encoding="utf-8")
 
     rows = flat_rows(norm["groups"])
+    for row in rows:
+        row['scan_run_id'] = norm.get('run_id')
+        row['processing_run_id'] = (norm.get('normalization') or {}).get('processing_run_id')
     image_ref = str(norm["image"].get("reference") or norm.get("artifact") or json_path.stem)
 
     html_path: Path | None
     pdf_path: Path | None
-    csv_path: Path | None = args.csv.expanduser().resolve() if args.csv else None
+    csv_path: Path | None = session_file(args.csv) if args.csv else None
     if args.output is not None:
-        out = args.output.expanduser().resolve()
+        out = session_file(args.output)
         out.parent.mkdir(parents=True, exist_ok=True)
         html_path, pdf_path = (None, out) if out.suffix.lower() == ".pdf" else (out, None)
     else:
-        output_dir = (args.output_dir or REPORTS_DIR / "image").expanduser().resolve()
+        output_dir = session_dir(args.output_dir) if args.output_dir else report_path("image")
         output_dir.mkdir(parents=True, exist_ok=True)
         stem = f"image_report_{safe_stem(image_ref)}"
         html_path = output_dir / f"{stem}.html"
@@ -1054,6 +1115,7 @@ def main() -> int:
     if csv_path is not None:
         csv_path.parent.mkdir(parents=True, exist_ok=True)
 
+    ensure_new_files(html_path, pdf_path, csv_path, pdf_path.with_suffix(".pdf.meta.json") if pdf_path else None)
     html_text = build_html(
         norm, rows,
         source_name=json_path.name,
@@ -1062,10 +1124,13 @@ def main() -> int:
         max_findings=args.max_findings,
         top_packages=args.top_packages,
     )
-    if html_path is not None:
-        html_path.write_text(html_text, encoding="utf-8")
     if csv_path is not None:
         write_csv(csv_path, rows)
+    html_text = enhance_report(html_text, family="image", output_path=html_path or pdf_path,
+                               input_paths=[json_path, target if args.save_normalized else None],
+                               artifact_paths=[csv_path])
+    if html_path is not None:
+        html_path.write_text(html_text, encoding="utf-8")
 
     s = norm["summary"]
     rt, raw = s["runtime_scope"], s["raw_findings"]
@@ -1090,12 +1155,13 @@ def main() -> int:
         if pdf_path is not None:
             print("PDF output    : SKIPPED (--no-pdf)")
         print("=" * 68)
-        return 0
+        return report_exit_code(norm.get("scan"))
 
-    pdf_ok = make_pdf(html_text, pdf_path)
+    pdf_ok = make_pdf(html_text, pdf_path, source_ids={'scan_run_id': norm.get('run_id'),
+                      'processing_run_id': (norm.get('normalization') or {}).get('processing_run_id')})
     print(f"PDF output    : {pdf_path if pdf_ok else 'FAILED'}")
     print("=" * 68)
-    return 0 if pdf_ok else 1
+    return report_exit_code(norm.get("scan")) if pdf_ok else 1
 
 
 if __name__ == "__main__":

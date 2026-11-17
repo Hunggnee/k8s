@@ -1,0 +1,259 @@
+{
+  "source_tool": "trivy",
+  "run_id": "3d791e4b0d224dba94a6d503e9861c19",
+  "scan_type": "kubernetes_manifest",
+  "target_object": "02-privileged-with-restrictions.yaml",
+  "target_path": "/home/hung/thesis/fixtures/security_review/02-privileged-with-restrictions.yaml",
+  "expected_files": [
+    {
+      "path": "/home/hung/thesis/fixtures/security_review/02-privileged-with-restrictions.yaml",
+      "relative_path": "02-privileged-with-restrictions.yaml",
+      "sha256": "28d8d642301573a6af29c6a0544c1103c18ae1916eb5496fbd941c9a86b40568"
+    }
+  ],
+  "metadata": {
+    "tool": {
+      "name": "trivy",
+      "executable": "/usr/local/bin/trivy",
+      "version": "Version: 0.75.0\nVulnerability DB:\n  Version: 2\n  UpdatedAt: 2026-11-15 07:02:44.492376642 +0000 UTC\n  NextUpdate: 2026-11-16 07:02:44.492376261 +0000 UTC\n  DownloadedAt: 2026-11-15 13:31:07.670949704 +0000 UTC\nJava DB:\n  Version: 1\n  UpdatedAt: 2026-10-04 01:44:08.185725365 +0000 UTC\n  NextUpdate: 2026-10-07 01:44:08.185724764 +0000 UTC\n  DownloadedAt: 2026-10-04 13:56:54.824317889 +0000 UTC\nCheck Bundle:\n  Digest: sha256:b591e9190cff4aa4e385b1a25bccfd9ecf178d3c77fd194e1410b7ce7e1df058\n  DownloadedAt: 2026-11-15 13:30:03.885695926 +0000 UTC",
+      "version_exit_code": 0
+    },
+    "cwd": "/home/hung/thesis",
+    "input_snapshot": "before_scan",
+    "policy_note": "Không cố định policy/cache; kết quả có thể khác khi policy thay đổi.",
+    "database_snapshot": {
+      "observed_at": "2026-11-15T14:28:21.765722+00:00",
+      "exit_code": 0,
+      "data": {
+        "Version": "0.75.0",
+        "VulnerabilityDB": {
+          "Version": 2,
+          "NextUpdate": "2026-11-16T07:02:44.492376261Z",
+          "UpdatedAt": "2026-11-15T07:02:44.492376642Z",
+          "DownloadedAt": "2026-11-15T13:31:07.670949704Z"
+        },
+        "JavaDB": {
+          "Version": 1,
+          "NextUpdate": "2026-10-07T01:44:08.185724764Z",
+          "UpdatedAt": "2026-10-04T01:44:08.185725365Z",
+          "DownloadedAt": "2026-10-04T13:56:54.824317889Z"
+        },
+        "CheckBundle": {
+          "Digest": "sha256:b591e9190cff4aa4e385b1a25bccfd9ecf178d3c77fd194e1410b7ce7e1df058",
+          "DownloadedAt": "2026-11-15T13:30:03.885695926Z"
+        }
+      }
+    },
+    "environment": {},
+    "configuration_files": [],
+    "configuration_note": "Danh sách cấu hình tham khảo, không phải toàn bộ cấu hình hiệu lực; không suy ra policy version từ phiên bản executable.",
+    "database_after": {
+      "observed_at": "2026-11-15T14:28:23.052200+00:00",
+      "exit_code": 0,
+      "data": {
+        "Version": "0.75.0",
+        "VulnerabilityDB": {
+          "Version": 2,
+          "NextUpdate": "2026-11-16T07:02:44.492376261Z",
+          "UpdatedAt": "2026-11-15T07:02:44.492376642Z",
+          "DownloadedAt": "2026-11-15T13:31:07.670949704Z"
+        },
+        "JavaDB": {
+          "Version": 1,
+          "NextUpdate": "2026-10-07T01:44:08.185724764Z",
+          "UpdatedAt": "2026-10-04T01:44:08.185725365Z",
+          "DownloadedAt": "2026-10-04T13:56:54.824317889Z"
+        },
+        "CheckBundle": {
+          "Digest": "sha256:b591e9190cff4aa4e385b1a25bccfd9ecf178d3c77fd194e1410b7ce7e1df058",
+          "DownloadedAt": "2026-11-15T13:30:03.885695926Z"
+        }
+      }
+    }
+  },
+  "command": [
+    "trivy",
+    "config",
+    "--format",
+    "json",
+    "/home/hung/thesis/fixtures/security_review/02-privileged-with-restrictions.yaml"
+  ],
+  "cwd": "/home/hung/thesis",
+  "started_at": "2026-11-15T14:28:21.765877+00:00",
+  "timeout_seconds": 300.0,
+  "exit_code": 0,
+  "stderr": "2026-11-15T21:28:21+07:00\tINFO\t[misconfig] Misconfiguration scanning is enabled\n2026-11-15T21:28:21+07:00\tINFO\t[checks-client] Using existing checks from cache\tpath=\"/home/hung/.cache/trivy/policy/content\"\n2026-11-15T21:28:22+07:00\tINFO\tDetected config files\tnum=1\n\n📣 \u001b[34mNotices:\u001b[0m\n  - Version 0.76.2 of Trivy is now available, current version is 0.75.0\n\nTo suppress version checks, run Trivy scans with the --skip-version-check flag\n\n",
+  "finished_at": "2026-11-15T14:28:22.912079+00:00",
+  "duration_seconds": 1.146217,
+  "trivy_result": {
+    "SchemaVersion": 2,
+    "Trivy": {
+      "Version": "0.75.0"
+    },
+    "ReportID": "01a1df9b-f6f8-75fa-88b9-75eb7f595458",
+    "CreatedAt": "2026-11-15T21:28:22.904394062+07:00",
+    "ArtifactName": "/home/hung/thesis/fixtures/security_review/02-privileged-with-restrictions.yaml",
+    "ArtifactType": "filesystem",
+    "Results": [
+      {
+        "Target": "02-privileged-with-restrictions.yaml",
+        "Class": "config",
+        "Type": "kubernetes",
+        "MisconfSummary": {
+          "Successes": 97,
+          "Failures": 1
+        },
+        "Misconfigurations": [
+          {
+            "Type": "Kubernetes Security Check",
+            "ID": "KSV-0017",
+            "Title": "Privileged",
+            "Description": "Privileged containers share namespaces with the host system and do not offer any security. They should be used exclusively for system containers that require high privileges.",
+            "Message": "Container 'app' of Pod '02-privileged-with-restrictions' should set 'securityContext.privileged' to false",
+            "Namespace": "builtin.kubernetes.KSV017",
+            "Query": "data.builtin.kubernetes.KSV017.deny",
+            "Resolution": "Change 'containers[].securityContext.privileged' to 'false'.",
+            "Severity": "HIGH",
+            "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0017",
+            "References": [
+              "https://kubernetes.io/docs/concepts/security/pod-security-standards/#baseline",
+              "https://avd.aquasec.com/misconfig/ksv-0017"
+            ],
+            "Status": "FAIL",
+            "CauseMetadata": {
+              "Provider": "Kubernetes",
+              "Service": "general",
+              "StartLine": 15,
+              "EndLine": 39,
+              "Code": {
+                "Lines": [
+                  {
+                    "Number": 15,
+                    "Content": "  - name: app",
+                    "IsCause": true,
+                    "Annotation": "",
+                    "Truncated": false,
+                    "Highlighted": "  - \u001b[38;5;33mname\u001b[0m: app",
+                    "FirstCause": true,
+                    "LastCause": false
+                  },
+                  {
+                    "Number": 16,
+                    "Content": "    image: busybox:1.36.1",
+                    "IsCause": true,
+                    "Annotation": "",
+                    "Truncated": false,
+                    "Highlighted": "    \u001b[38;5;33mimage\u001b[0m: busybox:1.36.1",
+                    "FirstCause": false,
+                    "LastCause": false
+                  },
+                  {
+                    "Number": 17,
+                    "Content": "    command:",
+                    "IsCause": true,
+                    "Annotation": "",
+                    "Truncated": false,
+                    "Highlighted": "    \u001b[38;5;33mcommand\u001b[0m:",
+                    "FirstCause": false,
+                    "LastCause": false
+                  },
+                  {
+                    "Number": 18,
+                    "Content": "    - sh",
+                    "IsCause": true,
+                    "Annotation": "",
+                    "Truncated": false,
+                    "Highlighted": "    - sh",
+                    "FirstCause": false,
+                    "LastCause": false
+                  },
+                  {
+                    "Number": 19,
+                    "Content": "    - -c",
+                    "IsCause": true,
+                    "Annotation": "",
+                    "Truncated": false,
+                    "Highlighted": "    - -c",
+                    "FirstCause": false,
+                    "LastCause": false
+                  },
+                  {
+                    "Number": 20,
+                    "Content": "    - sleep 3600",
+                    "IsCause": true,
+                    "Annotation": "",
+                    "Truncated": false,
+                    "Highlighted": "    - sleep 3600",
+                    "FirstCause": false,
+                    "LastCause": false
+                  },
+                  {
+                    "Number": 21,
+                    "Content": "    securityContext:",
+                    "IsCause": true,
+                    "Annotation": "",
+                    "Truncated": false,
+                    "Highlighted": "    \u001b[38;5;33msecurityContext\u001b[0m:",
+                    "FirstCause": false,
+                    "LastCause": false
+                  },
+                  {
+                    "Number": 22,
+                    "Content": "      runAsNonRoot: true",
+                    "IsCause": true,
+                    "Annotation": "",
+                    "Truncated": false,
+                    "Highlighted": "      \u001b[38;5;33mrunAsNonRoot\u001b[0m: \u001b[38;5;166mtrue",
+                    "FirstCause": false,
+                    "LastCause": false
+                  },
+                  {
+                    "Number": 23,
+                    "Content": "      runAsUser: 10001",
+                    "IsCause": true,
+                    "Annotation": "",
+                    "Truncated": false,
+                    "Highlighted": "\u001b[0m      \u001b[38;5;33mrunAsUser\u001b[0m: \u001b[38;5;37m10001",
+                    "FirstCause": false,
+                    "LastCause": true
+                  },
+                  {
+                    "Number": 24,
+                    "Content": "",
+                    "IsCause": false,
+                    "Annotation": "",
+                    "Truncated": true,
+                    "FirstCause": false,
+                    "LastCause": false
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "detected_at": "2026-11-15T14:28:22.912079+00:00",
+  "diagnostics_incomplete": false,
+  "execution_status": "success",
+  "status": "success",
+  "payload_valid": true,
+  "security_summary": {
+    "finding_count": 1,
+    "severity_counts": {
+      "HIGH": 1
+    }
+  },
+  "coverage": {
+    "expected_manifest_files": [
+      "02-privileged-with-restrictions.yaml"
+    ],
+    "reported_targets": [
+      "02-privileged-with-restrictions.yaml"
+    ],
+    "expected_without_target_evidence": [],
+    "additional_reported_targets": [],
+    "note": "Vắng target cần xác minh; không tự kết luận đã quét sạch hoặc bỏ sót."
+  }
+}

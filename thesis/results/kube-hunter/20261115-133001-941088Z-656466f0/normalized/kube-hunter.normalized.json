@@ -1,0 +1,278 @@
+{
+  "schema": "kube-hunter-normalized/1",
+  "session_id": "20261115-133001-941088Z-656466f0",
+  "processing_run_id": "96e5cfd249444b16a8099387805c7a0d",
+  "generated_at": "2026-11-15T13:32:07.564497+00:00",
+  "source_files": [
+    {
+      "path": "/home/hung/thesis/results/kube-hunter/20261115-133001-941088Z-656466f0/raw/kube-hunter-master.json",
+      "available": true,
+      "sha256": "297bbee0934ca8e32992388ff3d0977497975fb276566a5166ad7928b9001a52",
+      "metadata_path": "/home/hung/thesis/results/kube-hunter/20261115-133001-941088Z-656466f0/raw/kube-hunter-master.meta.json",
+      "metadata_sha256": "e92d54006c72e1e271dc0c253aa9cfa97289c31b8fdd7ab101f32e47cd0ea361"
+    },
+    {
+      "path": "/home/hung/thesis/results/kube-hunter/20261115-133001-941088Z-656466f0/raw/kube-hunter-worker.json",
+      "available": true,
+      "sha256": "958b58e58f9e72e6f5b6c69a0fd6fe34fedba7acfcaf43d4ce58e5840c1611ee",
+      "metadata_path": "/home/hung/thesis/results/kube-hunter/20261115-133001-941088Z-656466f0/raw/kube-hunter-worker.meta.json",
+      "metadata_sha256": "4917da0195b5ac46d4ec43f937a65cd1276cdafdf475eb2039ba5625ba516614"
+    }
+  ],
+  "targets": [
+    {
+      "role": "Master",
+      "address": "192.168.10.20",
+      "file": "kube-hunter-master.json",
+      "mtime": "15/11/2026 20:32:06",
+      "missing": false,
+      "scan": {
+        "schema": "hunter-scan-metadata/1",
+        "run_id": "21e5dc7af4a543a4a37da2ab8c316d0a",
+        "started_at": "2026-11-15T13:32:05.815093+00:00",
+        "status": "success",
+        "requested_ip": "192.168.10.20",
+        "label": "master",
+        "command": [
+          "kube-hunter",
+          "--remote",
+          "192.168.10.20",
+          "--log",
+          "WARNING",
+          "--report",
+          "json"
+        ],
+        "timeout_seconds": 900,
+        "executable": "/home/hung/thesis-env/bin/kube-hunter",
+        "scanner_exit_code": 0,
+        "raw_output_updated": true,
+        "log_path": "/home/hung/thesis/results/kube-hunter/20261115-133001-941088Z-656466f0/raw/kube-hunter-master.scan.log",
+        "coverage": {
+          "status": "observed",
+          "diagnostics_incomplete": false,
+          "scope": "remote_observations",
+          "requested_ip": "192.168.10.20",
+          "nodes": 1,
+          "services": 3,
+          "note": "Kết quả remote, không xác minh mọi cổng hoặc cấu hình bên trong node."
+        },
+        "tool": {
+          "version": "0.6.8",
+          "source": "python_distribution",
+          "python_executable": "/home/hung/thesis-env/bin/python3",
+          "observed_at": "2026-11-15T13:32:05.831558+00:00"
+        },
+        "payload_valid": true,
+        "output_sha256": "297bbee0934ca8e32992388ff3d0977497975fb276566a5166ad7928b9001a52",
+        "vulnerability_count": 1,
+        "finished_at": "2026-11-15T13:32:06.891855+00:00",
+        "duration_seconds": 1.076795,
+        "wrapper_exit_code": 0,
+        "attempt_status": "success",
+        "verification": "matched"
+      },
+      "nodes": [
+        {
+          "type": "Node/Master",
+          "location": "192.168.10.20",
+          "_raw_refs": [
+            {
+              "file": "/home/hung/thesis/results/kube-hunter/20261115-133001-941088Z-656466f0/raw/kube-hunter-master.json",
+              "sha256": "297bbee0934ca8e32992388ff3d0977497975fb276566a5166ad7928b9001a52",
+              "json_pointer": "/nodes/0",
+              "run_id": "21e5dc7af4a543a4a37da2ab8c316d0a",
+              "run_id_verification": "verified",
+              "verification": "verified"
+            }
+          ]
+        }
+      ],
+      "services": [
+        {
+          "service": "Etcd",
+          "location": "192.168.10.20:2379",
+          "_raw_refs": [
+            {
+              "file": "/home/hung/thesis/results/kube-hunter/20261115-133001-941088Z-656466f0/raw/kube-hunter-master.json",
+              "sha256": "297bbee0934ca8e32992388ff3d0977497975fb276566a5166ad7928b9001a52",
+              "json_pointer": "/services/0",
+              "run_id": "21e5dc7af4a543a4a37da2ab8c316d0a",
+              "run_id_verification": "verified",
+              "verification": "verified"
+            }
+          ]
+        },
+        {
+          "service": "Kubelet API",
+          "location": "192.168.10.20:10250",
+          "_raw_refs": [
+            {
+              "file": "/home/hung/thesis/results/kube-hunter/20261115-133001-941088Z-656466f0/raw/kube-hunter-master.json",
+              "sha256": "297bbee0934ca8e32992388ff3d0977497975fb276566a5166ad7928b9001a52",
+              "json_pointer": "/services/1",
+              "run_id": "21e5dc7af4a543a4a37da2ab8c316d0a",
+              "run_id_verification": "verified",
+              "verification": "verified"
+            }
+          ]
+        },
+        {
+          "service": "API Server",
+          "location": "192.168.10.20:6443",
+          "_raw_refs": [
+            {
+              "file": "/home/hung/thesis/results/kube-hunter/20261115-133001-941088Z-656466f0/raw/kube-hunter-master.json",
+              "sha256": "297bbee0934ca8e32992388ff3d0977497975fb276566a5166ad7928b9001a52",
+              "json_pointer": "/services/2",
+              "run_id": "21e5dc7af4a543a4a37da2ab8c316d0a",
+              "run_id_verification": "verified",
+              "verification": "verified"
+            }
+          ]
+        }
+      ],
+      "vulns": [
+        {
+          "role": "Master",
+          "address": "192.168.10.20",
+          "location": "192.168.10.20:6443",
+          "vid": "KHV002",
+          "category": "Initial Access // Exposed sensitive interfaces",
+          "severity": "HIGH",
+          "name": "K8s Version Disclosure",
+          "description": "The kubernetes version could be obtained from the /version endpoint",
+          "evidence": "v1.36.6",
+          "avd": "https://avd.aquasec.com/kube-hunter/khv002/",
+          "hunter": "Api Version Hunter",
+          "raw_refs": [
+            {
+              "file": "/home/hung/thesis/results/kube-hunter/20261115-133001-941088Z-656466f0/raw/kube-hunter-master.json",
+              "sha256": "297bbee0934ca8e32992388ff3d0977497975fb276566a5166ad7928b9001a52",
+              "json_pointer": "/vulnerabilities/0",
+              "run_id": "21e5dc7af4a543a4a37da2ab8c316d0a",
+              "run_id_verification": "verified",
+              "verification": "verified"
+            }
+          ],
+          "raw_references": "[{\"file\":\"/home/hung/thesis/results/kube-hunter/20261115-133001-941088Z-656466f0/raw/kube-hunter-master.json\",\"sha256\":\"297bbee0934ca8e32992388ff3d0977497975fb276566a5166ad7928b9001a52\",\"json_pointer\":\"/vulnerabilities/0\",\"run_id\":\"21e5dc7af4a543a4a37da2ab8c316d0a\"}]",
+          "scan_run_id": "21e5dc7af4a543a4a37da2ab8c316d0a"
+        }
+      ],
+      "evidence_verification": {
+        "status": "verified",
+        "references": {
+          "verified": 5
+        },
+        "note": "Hash kiểm tra tính nhất quán, không xác thực nguồn scanner."
+      }
+    },
+    {
+      "role": "Worker",
+      "address": "192.168.10.30",
+      "file": "kube-hunter-worker.json",
+      "mtime": "15/11/2026 20:32:07",
+      "missing": false,
+      "scan": {
+        "schema": "hunter-scan-metadata/1",
+        "run_id": "21e5dc7af4a543a4a37da2ab8c316d0a",
+        "started_at": "2026-11-15T13:32:06.897076+00:00",
+        "status": "success",
+        "requested_ip": "192.168.10.30",
+        "label": "worker",
+        "command": [
+          "kube-hunter",
+          "--remote",
+          "192.168.10.30",
+          "--log",
+          "WARNING",
+          "--report",
+          "json"
+        ],
+        "timeout_seconds": 900,
+        "executable": "/home/hung/thesis-env/bin/kube-hunter",
+        "scanner_exit_code": 0,
+        "raw_output_updated": true,
+        "log_path": "/home/hung/thesis/results/kube-hunter/20261115-133001-941088Z-656466f0/raw/kube-hunter-worker.scan.log",
+        "coverage": {
+          "status": "observed",
+          "diagnostics_incomplete": false,
+          "scope": "remote_observations",
+          "requested_ip": "192.168.10.30",
+          "nodes": 1,
+          "services": 1,
+          "note": "Kết quả remote, không xác minh mọi cổng hoặc cấu hình bên trong node."
+        },
+        "tool": {
+          "version": "0.6.8",
+          "source": "python_distribution",
+          "python_executable": "/home/hung/thesis-env/bin/python3",
+          "observed_at": "2026-11-15T13:32:06.898164+00:00"
+        },
+        "payload_valid": true,
+        "output_sha256": "958b58e58f9e72e6f5b6c69a0fd6fe34fedba7acfcaf43d4ce58e5840c1611ee",
+        "vulnerability_count": 0,
+        "finished_at": "2026-11-15T13:32:07.490111+00:00",
+        "duration_seconds": 0.59308,
+        "wrapper_exit_code": 0,
+        "attempt_status": "success",
+        "verification": "matched"
+      },
+      "nodes": [
+        {
+          "type": "Node/Master",
+          "location": "192.168.10.30",
+          "_raw_refs": [
+            {
+              "file": "/home/hung/thesis/results/kube-hunter/20261115-133001-941088Z-656466f0/raw/kube-hunter-worker.json",
+              "sha256": "958b58e58f9e72e6f5b6c69a0fd6fe34fedba7acfcaf43d4ce58e5840c1611ee",
+              "json_pointer": "/nodes/0",
+              "run_id": "21e5dc7af4a543a4a37da2ab8c316d0a",
+              "run_id_verification": "verified",
+              "verification": "verified"
+            }
+          ]
+        }
+      ],
+      "services": [
+        {
+          "service": "Kubelet API",
+          "location": "192.168.10.30:10250",
+          "_raw_refs": [
+            {
+              "file": "/home/hung/thesis/results/kube-hunter/20261115-133001-941088Z-656466f0/raw/kube-hunter-worker.json",
+              "sha256": "958b58e58f9e72e6f5b6c69a0fd6fe34fedba7acfcaf43d4ce58e5840c1611ee",
+              "json_pointer": "/services/0",
+              "run_id": "21e5dc7af4a543a4a37da2ab8c316d0a",
+              "run_id_verification": "verified",
+              "verification": "verified"
+            }
+          ]
+        }
+      ],
+      "vulns": [],
+      "evidence_verification": {
+        "status": "verified",
+        "references": {
+          "verified": 2
+        },
+        "note": "Hash kiểm tra tính nhất quán, không xác thực nguồn scanner."
+      }
+    }
+  ],
+  "status": "success",
+  "coverage": {
+    "status": "observed",
+    "scope": "remote_observations"
+  },
+  "scan_run_ids": [
+    "21e5dc7af4a543a4a37da2ab8c316d0a"
+  ],
+  "summary": {
+    "targets": 2,
+    "missing_targets": 0,
+    "nodes": 2,
+    "services": 4,
+    "vulnerabilities": 1
+  },
+  "coverage_note": "Remote observations only; a missing target or no reported findings does not prove safety."
+}

@@ -2,11 +2,12 @@
 """
 normalize_k8s.py - Chuẩn hóa output `trivy k8s --format json`.
 
-Đầu vào : results/cluster/raw/trivy/trivy-k8s.json (JSON gốc, KHÔNG bị sửa)
+Đầu vào : results/k8s/<session>/raw/trivy-k8s.json (JSON gốc, KHÔNG bị sửa)
           + report_module/config/triage_rules.yaml
-Đầu ra mặc định: results/cluster/normalized/trivy-k8s.normalized.json, gồm
-  - misconfigs       : gộp theo (resource, check, container); số dòng manifest KHÔNG nằm trong khóa
-  - vulnerabilities  : gộp theo (resource, CVE, package, version); bỏ Target/đường dẫn binary
+Đầu ra mặc định: results/k8s/<session>/normalized/trivy-k8s.normalized.json, gồm
+  - misconfigs       : owner/check/container/scope/target/message, giữ evidence từng dòng
+  - vulnerabilities  : owner/target/container/class/type/advisory/package/version;
+                       thiếu container thì giữ ranh giới Results, không đoán phạm vi
   - root_causes      : gộp theo (package, version) -> "nâng cái gì lên bao nhiêu" + resource bị ảnh hưởng
   - secrets          : chỉ metadata, KHÔNG có giá trị secret
   - nodes            : số check CIS đạt/lỗi từ NodeInfo, không cộng policy manifest Node
@@ -16,7 +17,7 @@ Mỗi finding có `key` (đọc được) và `fingerprint` (hash ngắn) ổn �
 để dùng cho diff/lịch sử. Mỗi finding có `disposition`, `rule`, `reason` lấy từ triage_rules.yaml.
 
 Cách chạy:
-  python3 report_module/normalize/normalize_k8s.py                                  # tự tìm results/cluster/raw/trivy/trivy-k8s.json
+  python3 report_module/normalize/normalize_k8s.py                                  # tự tìm results/k8s/<session>/raw/trivy-k8s.json
   python3 report_module/normalize/normalize_k8s.py --json trivy-k8s.json --output normalized.json
   python3 report_module/normalize/normalize_k8s.py --validate                       # chỉ kiểm tra file luật
 
@@ -32,6 +33,7 @@ import hashlib
 import json
 import re
 import sys
+import time
 from collections import Counter, defaultdict
 from datetime import date, datetime
 from functools import cmp_to_key
@@ -39,16 +41,25 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from report_module.common import read_scan_metadata
+from report_module.sessions import (
+    session_entrypoint,
+    result_path,
+    output_file as session_file,
+    latest_result_dir,
+    ensure_new_files,
+    record_inputs,
+)
+from report_module.common import read_scan_metadata, processing_run_id
+from report_module.provenance import raw_reference, raw_source, validate_k8s_payload
+from report_module.contracts import mapping, strings, misconfiguration_id
+from report_module.privacy import sanitized, secret_values
 from report_module.image_cluster_comparison import cluster_units
-from report_module.paths import CONFIG_DIR, RESULTS_DIR
+from report_module.paths import CONFIG_DIR
 from packaging.version import Version, InvalidVersion
 
 SCHEMA_VERSION = 1
 RULES_NAME = "triage_rules.yaml"
 DEFAULT_RULES = CONFIG_DIR / RULES_NAME
-DEFAULT_OUTPUT_DIR = RESULTS_DIR / "cluster" / "normalized"
-DEFAULT_JSON_PATH = RESULTS_DIR / "cluster" / "raw" / "trivy" / "trivy-k8s.json"
 
 SEVERITY_ORDER = ["CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN"]
 SEVERITY_RANK = {"CRITICAL": 4, "HIGH": 3, "MEDIUM": 2, "LOW": 1, "UNKNOWN": 0}
@@ -122,13 +133,10 @@ def resource_owner(resource: dict[str, Any]) -> str:
     return f"{kind}/{ns}/{name}" if ns else f"{kind}/{name}"
 
 
-def iter_results(report: dict[str, Any]):
-    for resource in report.get("Resources") or []:
-        if not isinstance(resource, dict):
-            continue
-        for result in resource.get("Results") or []:
-            if isinstance(result, dict):
-                yield resource, result
+def iter_results(report: dict[str, Any], *, with_indexes=False):
+    for resource_index, resource in enumerate(report.get("Resources") or []):
+        for result_index, result in enumerate(resource.get("Results") or []):
+            yield (resource, result, resource_index, result_index) if with_indexes else (resource, result)
 
 
 def load_trivy_k8s(path: Path) -> dict[str, Any]:
@@ -140,7 +148,7 @@ def load_trivy_k8s(path: Path) -> dict[str, Any]:
         raise ValueError(f"JSON không hợp lệ: {path} ({exc})") from exc
     if not isinstance(data, dict) or "Resources" not in data:
         raise ValueError(f"Không phải output `trivy k8s` (thiếu 'Resources'): {path}")
-    return data
+    return validate_k8s_payload(data)
 
 
 # -----------------------------------------------------------------------------
@@ -297,6 +305,8 @@ def _compile_match(rule_id: str, match: Any, allowed: set[str], section: str) ->
                 f"[{section}] luật '{rule_id}': điều kiện '{key}' không hợp lệ. Cho phép: {', '.join(sorted(allowed))}"
             )
         if key in REGEX_FIELD:
+            if not isinstance(raw, str) or not raw:
+                raise RulesError('Điều kiện regex phải là string không rỗng')
             try:
                 compiled[key] = re.compile(str(raw))
             except re.error as exc:
@@ -306,6 +316,8 @@ def _compile_match(rule_id: str, match: Any, allowed: set[str], section: str) ->
                 raise RulesError(f"[{section}] luật '{rule_id}': '{key}' phải là true/false")
             compiled[key] = raw
         else:
+            if not _as_list(raw) or not all(isinstance(value, str) for value in _as_list(raw)):
+                raise RulesError('Điều kiện match phải là string hoặc array string không rỗng')
             values = [str(v) for v in _as_list(raw)]
             if key in UPPER_KEYS:
                 values = [v.upper() for v in values]
@@ -325,12 +337,14 @@ def _compile_rules(raw_rules: Any, allowed: set[str], section: str, seen_ids: se
         if not isinstance(raw, dict):
             raise RulesError(f"[{section}] phần tử #{index} phải là object")
         rule_id = str(raw.get("id") or "").strip()
-        if not rule_id:
+        if not isinstance(raw.get('id'), str) or not rule_id:
             raise RulesError(f"[{section}] phần tử #{index} thiếu `id`")
         if rule_id in seen_ids:
             raise RulesError(f"id luật bị trùng: '{rule_id}'")
         seen_ids.add(rule_id)
         disposition = str(raw.get("disposition") or "").upper()
+        if not isinstance(raw.get('reason'), str) or not raw['reason'].strip():
+            raise RulesError('Luật cần reason string không rỗng')
         if disposition not in DISPOSITIONS:
             raise RulesError(f"[{section}] luật '{rule_id}': disposition '{disposition}' không hợp lệ ({', '.join(DISPOSITIONS)})")
         expires = raw.get("expires")
@@ -367,8 +381,16 @@ def load_rules(path: Path) -> dict[str, Any]:
     if not isinstance(doc, dict):
         raise RulesError("File luật phải có root là object")
 
+    if type(doc.get('version')) is not int or doc['version'] != 1:
+        raise RulesError('File luật cần version integer=1')
+    for key in ('settings', 'defaults'):
+        if key in doc and not isinstance(doc[key], dict):
+            raise RulesError(key + ' phải là object')
+
     settings = doc.get("settings") or {}
-    system_ns = [str(x) for x in (settings.get("system_namespaces") or ["kube-system"])]
+    system_ns = settings.get('system_namespaces', ['kube-system'])
+    if not isinstance(system_ns, list) or not all(isinstance(x, str) and x for x in system_ns):
+        raise RulesError('settings.system_namespaces phải là array string')
 
     defaults = {
         "misconfig": {
@@ -380,6 +402,8 @@ def load_rules(path: Path) -> dict[str, Any]:
     for section, values in (doc.get("defaults") or {}).items():
         if section not in defaults:
             raise RulesError(f"defaults.{section} không hợp lệ (misconfig|vulnerability)")
+        if not isinstance(values, dict):
+            raise RulesError('defaults.' + section + ' phải là object')
         for key, value in (values or {}).items():
             if key not in defaults[section]:
                 raise RulesError(f"defaults.{section}.{key} không hợp lệ")
@@ -390,6 +414,8 @@ def load_rules(path: Path) -> dict[str, Any]:
     seen: set[str] = set()
     return {
         "path": str(path),
+        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "snapshot": path.read_text(encoding='utf-8'),
         "system_namespaces": system_ns,
         "defaults": defaults,
         "misconfig": _compile_rules(doc.get("misconfig_rules"), MISCONF_MATCH_KEYS, "misconfig_rules", seen),
@@ -417,13 +443,20 @@ def _rule_matches(match: dict[str, Any], ctx: dict[str, Any]) -> bool:
 
 
 def _apply_rules(rules: list[dict[str, Any]], ctx: dict[str, Any], today: date, hits: Counter) -> dict[str, Any] | None:
-    for rule in rules:
-        if rule["expires"] is not None and rule["expires"] < today:
-            continue
-        if _rule_matches(rule["match"], ctx):
-            hits[rule["id"]] += 1
-            return rule
+    matched = [rule for rule in rules if not (rule['expires'] is not None and rule['expires'] < today)
+               and _rule_matches(rule['match'], ctx)]
+    if matched:
+        hits[matched[0]['id']] += 1
+        return {**matched[0], 'matched_rule_ids': [rule['id'] for rule in matched]}
     return None
+
+
+def classification_evidence(row, rule):
+    """A name/namespace match establishes a rule decision, never actual safety."""
+    row['classification_status'] = ('needs_verification' if row['disposition'] in ('BY_DESIGN', 'NOT_APPLICABLE')
+                                    else 'rule_based')
+    row['matched_rules'] = rule.get('matched_rule_ids', []) if rule else []
+    row['rule_expires'] = rule['expires'].isoformat() if rule and rule.get('expires') else None
 
 
 # -----------------------------------------------------------------------------
@@ -451,22 +484,27 @@ def _line_range(cause: dict[str, Any]) -> str:
     return str(start) if end in (None, start) else f"{start}-{end}"
 
 
-def normalize_misconfigs(report: dict[str, Any], rules: dict[str, Any], today: date, hits: Counter) -> tuple[list[dict[str, Any]], int]:
+def normalize_misconfigs(report: dict[str, Any], rules: dict[str, Any], today: date, hits: Counter, *, source=None) -> tuple[list[dict[str, Any]], int]:
     raw_count = 0
     buckets: dict[tuple[str, str, str], dict[str, Any]] = {}
     system_ns = set(rules["system_namespaces"])
-    for resource, result in iter_results(report):
-        for item in result.get("Misconfigurations") or []:
+    for resource, result, resource_index, result_index in iter_results(report, with_indexes=True):
+        for finding_index, item in enumerate(result.get("Misconfigurations") or []):
             if not isinstance(item, dict) or str(item.get("Status") or "FAIL").upper() != "FAIL":
                 continue
             raw_count += 1
             owner = resource_owner(resource)
-            check = str(item.get("ID") or item.get("AVDID") or "")
+            check = misconfiguration_id(item)
             message = str(item.get("Message") or "")
             container = _container_of(message)
             cause = item.get("CauseMetadata") if isinstance(item.get("CauseMetadata"), dict) else {}
             lines = _line_range(cause)
-            bucket = buckets.get((owner, check, container))
+            container = (result.get('ContainerName') or result.get('Container')
+                         or cause.get('Container') or container)
+            scope = 'container' if container or re.search(r'\bcontainer\b', message, re.I) else 'pod' if re.search(r'\bpod\b', message, re.I) else 'resource'
+            target = str(result.get('Target') or '')
+            bucket_key = (owner, check, container, scope, target, ' '.join(message.split()))
+            bucket = buckets.get(bucket_key)
             if bucket is None:
                 kind = str(resource.get("Kind") or "")
                 bucket = {
@@ -481,21 +519,31 @@ def normalize_misconfigs(report: dict[str, Any], rules: dict[str, Any], today: d
                     "name": str(resource.get("Name") or ""),
                     "group": kind_group(kind),
                     "container": container,
+                    "scope": scope, "target": target,
                     "messages": [],
                     "lines": [],
-                    "occurrences": 0,
+                    "occurrences": 0, "raw_refs": [], "evidence": [], "severity_sources": [],
                 }
-                buckets[(owner, check, container)] = bucket
+                buckets[bucket_key] = bucket
             bucket["occurrences"] += 1
-            if message and message not in bucket["messages"] and len(bucket["messages"]) < 5:
+            bucket["raw_refs"].append(raw_reference(source, "Resources", resource_index, "Results", result_index,
+                                                    "Misconfigurations", finding_index))
+            bucket['evidence'].append({'raw_ref': bucket['raw_refs'][-1], 'target': target, 'container': container,
+                                       'message': message, 'severity': norm_severity(item.get('Severity')),
+                                       'severity_source': item.get('SeveritySource'), 'cause': cause})
+            severity_source = item.get('SeveritySource')
+            if severity_source and severity_source not in bucket['severity_sources']:
+                bucket['severity_sources'].append(severity_source)
+            if message and message not in bucket["messages"]:
                 bucket["messages"].append(message)
             if lines and lines not in bucket["lines"]:
                 bucket["lines"].append(lines)
             bucket["severity"] = max_sev([bucket["severity"], norm_severity(item.get("Severity"))])
 
     rows: list[dict[str, Any]] = []
-    for (owner, check, container), row in buckets.items():
-        key = f"misconf|{owner}|{check}|{container}"
+    for bucket_key, row in buckets.items():
+        owner, check, container = bucket_key[:3]
+        key = 'misconf|' + json.dumps(bucket_key, ensure_ascii=False, separators=(',', ':'))
         row["key"] = key
         row["fingerprint"] = fingerprint(key)
         row["lines"].sort(key=lambda s: [int(x) for x in re.findall(r"\d+", s)])
@@ -522,16 +570,17 @@ def normalize_misconfigs(report: dict[str, Any], rules: dict[str, Any], today: d
             else:
                 disp, why = d["user_namespace"], "Mặc định: tài nguyên của người dùng."
             row.update(disposition=disp, rule="default", reason=why)
+        classification_evidence(row, rule)
         rows.append(row)
     rows.sort(key=lambda r: (-SEVERITY_RANK[r["severity"]], r["check"], r["owner"], r["container"]))
     return rows, raw_count
 
 
-def normalize_vulnerabilities(report: dict[str, Any], rules: dict[str, Any], today: date, hits: Counter) -> tuple[list[dict[str, Any]], int]:
+def normalize_vulnerabilities(report: dict[str, Any], rules: dict[str, Any], today: date, hits: Counter, *, source=None) -> tuple[list[dict[str, Any]], int]:
     raw_count = 0
     buckets: dict[tuple[str, str, str, str], dict[str, Any]] = {}
     system_ns = set(rules["system_namespaces"])
-    for resource, result in iter_results(report):
+    for resource, result, resource_index, result_index in iter_results(report, with_indexes=True):
         cls = str(result.get("Class") or "")
         rtype = str(result.get("Type") or "")
         if cls == "os-pkgs":
@@ -542,14 +591,19 @@ def normalize_vulnerabilities(report: dict[str, Any], rules: dict[str, Any], tod
             pkg_kind = rtype or cls or "app"
         owner = resource_owner(resource)
         target = str(result.get("Target") or "")
-        for vuln in result.get("Vulnerabilities") or []:
+        container = str(result.get('ContainerName') or result.get('Container') or resource.get('ContainerName') or resource.get('Container') or '')
+        for finding_index, vuln in enumerate(result.get("Vulnerabilities") or []):
             if not isinstance(vuln, dict) or not vuln.get("VulnerabilityID"):
                 continue
             raw_count += 1
             cve = str(vuln["VulnerabilityID"])
             pkg = str(vuln.get("PkgName") or "")
             installed = str(vuln.get("InstalledVersion") or "")
-            bucket_key = (owner, cve, pkg, installed)
+            # Different targets/containers/package ecosystems are independent
+            # affected locations. If target/container is absent, do not invent it.
+            unknown_scope = f'{resource_index}:{result_index}' if not container else ''
+            unknown_version = str(finding_index) if not installed else ''
+            bucket_key = (owner, target, container, cls, rtype, cve, pkg, installed, unknown_scope, unknown_version)
             bucket = buckets.get(bucket_key)
             fixed = str(vuln.get("FixedVersion") or "").strip()
             if bucket is None:
@@ -569,10 +623,22 @@ def normalize_vulnerabilities(report: dict[str, Any], rules: dict[str, Any], tod
                     "pkg_kind": pkg_kind,
                     "pkg_type": rtype,
                     "targets": [],
-                    "occurrences": 0,
+                    "container": container, "target": target,
+                    "result_scope": unknown_scope,
+                    "occurrences": 0, "raw_refs": [], "evidence": [], "severity_sources": [], "statuses": [],
                 }
                 buckets[bucket_key] = bucket
             bucket["occurrences"] += 1
+            bucket["raw_refs"].append(raw_reference(source, "Resources", resource_index, "Results", result_index,
+                                                    "Vulnerabilities", finding_index))
+            bucket['evidence'].append({'raw_ref': bucket['raw_refs'][-1], 'owner': owner, 'target': target,
+                'container': container, 'package': pkg, 'installed': installed, 'fixed': fixed,
+                'pkg_path': vuln.get('PkgPath'), 'file_path': vuln.get('FilePath'),
+                'severity': norm_severity(vuln.get('Severity')), 'severity_source': vuln.get('SeveritySource'),
+                'status': vuln.get('Status'), 'cvss': vuln.get('CVSS'), 'data_source': vuln.get('DataSource')})
+            for field, value in (('severity_sources', vuln.get('SeveritySource')), ('statuses', vuln.get('Status'))):
+                if value and value not in bucket[field]:
+                    bucket[field].append(value)
             if fixed and fixed not in bucket["fixed_versions"]:
                 bucket["fixed_versions"].append(fixed)
             if target and target not in bucket["targets"]:
@@ -580,13 +646,17 @@ def normalize_vulnerabilities(report: dict[str, Any], rules: dict[str, Any], tod
             bucket["severity"] = max_sev([bucket["severity"], norm_severity(vuln.get("Severity"))])
 
     rows: list[dict[str, Any]] = []
-    for (owner, cve, pkg, installed), row in buckets.items():
+    for bucket_key, row in buckets.items():
+        owner, cve, pkg, installed = row['owner'], row['cve'], row['pkg'], row['installed']
+        if len(row['statuses']) > 1:
+            row['status'] = 'mixed'
         row["fixed_versions"].sort()
         row["fixed"] = ", ".join(row["fixed_versions"])
         row["fixable"] = bool(row["fixed_versions"])
+        row['partially_fixable'] = row['fixable'] and any(not item['fixed'] for item in row['evidence'])
         row["targets"].sort()
         row["binaries"] = len(row["targets"])
-        key = f"vuln|{owner}|{cve}|{pkg}|{installed}"
+        key = 'vuln|' + json.dumps(bucket_key, ensure_ascii=False, separators=(',', ':'))
         row["key"] = key
         row["fingerprint"] = fingerprint(key)
         is_system = row["namespace"] in system_ns or row["resource_kind"] in {"ControlPlaneComponents", "NodeComponents"}
@@ -607,6 +677,7 @@ def normalize_vulnerabilities(report: dict[str, Any], rules: dict[str, Any], tod
             else:
                 disp, why = d["fixable_user"], "Mặc định: có bản vá, thuộc workload người dùng."
             row.update(disposition=disp, rule="default", reason=why)
+        classification_evidence(row, rule)
         rows.append(row)
     rows.sort(key=lambda r: (-SEVERITY_RANK[r["severity"]], r["pkg"], r["cve"], r["owner"]))
     return rows, raw_count
@@ -646,6 +717,7 @@ def build_root_causes(vulns: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 "fix_display": fix["display"],
                 "fix_requires_review": fix["review"],
                 "owners": sorted({r["owner"] for r in items}),
+                "raw_refs": [ref for row in items for ref in row.get("raw_refs", [])],
                 "disposition": disposition,
                 "disposition_counts": dict(Counter(r["disposition"] for r in items)),
             }
@@ -654,27 +726,31 @@ def build_root_causes(vulns: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return out
 
 
-def normalize_secrets(report: dict[str, Any]) -> list[dict[str, Any]]:
+def normalize_secrets(report: dict[str, Any], *, source=None) -> list[dict[str, Any]]:
     """Chỉ giữ metadata. Giá trị/đoạn khớp của secret KHÔNG được đưa vào."""
     rows: dict[str, dict[str, Any]] = {}
-    for resource, result in iter_results(report):
+    for resource, result, resource_index, result_index in iter_results(report, with_indexes=True):
         owner = resource_owner(resource)
         target = str(result.get("Target") or "")
-        for item in result.get("Secrets") or []:
+        for finding_index, item in enumerate(result.get("Secrets") or []):
             if not isinstance(item, dict):
                 continue
             rule_id = str(item.get("RuleID") or "")
-            key = f"secret|{owner}|{target}|{rule_id}"
+            key = 'secret|' + json.dumps([owner, target, rule_id, item.get('StartLine'), item.get('EndLine')], separators=(',', ':'))
             row = rows.setdefault(
                 key,
                 {
                     "key": key, "fingerprint": fingerprint(key), "owner": owner, "target": target,
                     "rule_id": rule_id, "category": str(item.get("Category") or ""),
                     "title": str(item.get("Title") or ""), "severity": norm_severity(item.get("Severity")),
-                    "occurrences": 0,
+                    "start": item.get('StartLine'), "end": item.get('EndLine'),
+                    "occurrences": 0, "raw_refs": [],
                 },
             )
             row["occurrences"] += 1
+            row['severity'] = max_sev([row['severity'], norm_severity(item.get('Severity'))])
+            row["raw_refs"].append(raw_reference(source, "Resources", resource_index, "Results", result_index,
+                                                 "Secrets", finding_index))
     return sorted(rows.values(), key=lambda r: (-SEVERITY_RANK[r["severity"]], r["owner"], r["rule_id"]))
 
 
@@ -686,8 +762,10 @@ def collect_nodes(report: dict[str, Any]) -> list[dict[str, Any]]:
         if str(resource.get("Kind") or "") != "NodeInfo":
             continue
         summary = result.get("MisconfSummary")
-        if not isinstance(summary, dict) or not {"Successes", "Failures"}.intersection(summary):
+        if not isinstance(summary, dict) or not {"Successes", "Failures"}.issubset(summary):
             continue  # Có NodeInfo nhưng thiếu số liệu không được tính là collector thành công.
+        if summary['Successes'] + summary['Failures'] == 0:
+            continue
         name = str(resource.get("Name") or "?")
         entry = nodes.setdefault(name, {"passed": 0, "failed": 0})
         entry["passed"] += int(summary.get("Successes") or 0)
@@ -702,13 +780,15 @@ def _disposition_table(rows: list[dict[str, Any]]) -> dict[str, dict[str, int]]:
     return {d: {**v, "TOTAL": sum(v.values())} for d, v in table.items()}
 
 
-def normalize(report: dict[str, Any], rules: dict[str, Any], today: date | None = None, source: str = "") -> dict[str, Any]:
+def normalize(report: dict[str, Any], rules: dict[str, Any], today: date | None = None, source: str = "", *, raw_source_info=None) -> dict[str, Any]:
+    started = time.monotonic()
+    validate_k8s_payload(report)
     today = today or date.today()
     hits: Counter = Counter()
-    misconfigs, raw_misconf = normalize_misconfigs(report, rules, today, hits)
-    vulns, raw_vuln = normalize_vulnerabilities(report, rules, today, hits)
+    misconfigs, raw_misconf = normalize_misconfigs(report, rules, today, hits, source=raw_source_info)
+    vulns, raw_vuln = normalize_vulnerabilities(report, rules, today, hits, source=raw_source_info)
     root_causes = build_root_causes(vulns)
-    secrets = normalize_secrets(report)
+    secrets = normalize_secrets(report, source=raw_source_info)
     nodes = collect_nodes(report)
 
     warnings: list[str] = []
@@ -744,19 +824,35 @@ def normalize(report: dict[str, Any], rules: dict[str, Any], today: date | None 
             if r["fixable_cve_count"] and (r["severity_counts"]["CRITICAL"] or r["severity_counts"]["HIGH"])
         ),
         "secrets": len(secrets),
-        "node_coverage": {"expected": expected_nodes, "collected": collected_nodes, "missing": missing_nodes},
+        "node_coverage": {"status": 'partial' if missing_nodes else 'reported' if collected_nodes else 'unknown',
+                          "expected": expected_nodes, "collected": collected_nodes, "missing": missing_nodes},
         "misconfig_by_disposition": _disposition_table(misconfigs),
         "vulnerability_by_disposition": _disposition_table(vulns),
         "root_cause_by_disposition": dict(Counter(r["disposition"] for r in root_causes)),
     }
-    return {
+    if not collected_nodes:
+        warnings.append('Không có NodeInfo hợp lệ: chưa kiểm chứng cấu hình host, không coi là 0 lỗi node.')
+    if any(row['classification_status'] == 'needs_verification' for row in misconfigs + vulns):
+        warnings.append('BY_DESIGN/NOT_APPLICABLE là nhãn theo giả định luật, chưa xác minh cấu hình/RBAC thực tế; không xác nhận an toàn/false positive.')
+    return sanitized({
         "comparison_schema": "image-advisory-units/1",
-        "comparison_units": cluster_units(report),
+        "comparison_units": cluster_units(report, source=raw_source_info),
         "schema": SCHEMA_VERSION,
+        "normalization_version": 2,
+        "run_id": (raw_source_info or {}).get('run_id'),
+        "processing_run_id": processing_run_id(),
+        "processing_duration_seconds": round(time.monotonic() - started, 6),
+        "source_file": (raw_source_info or {}).get('file'),
+        "resource_inventory": [{'kind': r.get('Kind'), 'namespace': r.get('Namespace'), 'name': r.get('Name'),
+                                'targets': sorted({str(x.get('Target') or '') for x in r.get('Results') or []})}
+                               for r in report.get('Resources') or []],
+        "dedupe_contract": {'vulnerability': ['owner', 'target', 'container', 'class', 'type', 'advisory', 'package', 'version'],
+                            'misconfiguration': ['owner', 'check', 'container', 'scope', 'target', 'message']},
         "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
         "cluster": str(report.get("ClusterName") or ""),
         "source": source,
         "rules_file": rules["path"],
+        "rules_sha256": rules.get('sha256'), "rules_snapshot": rules.get('snapshot'), "triage_assessed_on": today.isoformat(),
         "summary": summary,
         "nodes": nodes,
         "misconfigs": misconfigs,
@@ -766,7 +862,7 @@ def normalize(report: dict[str, Any], rules: dict[str, Any], today: date | None 
         "rule_hits": dict(hits),
         "unused_rules": unused,
         "warnings": warnings,
-    }
+    }, secret_values(report))
 
 
 # -----------------------------------------------------------------------------
@@ -775,7 +871,8 @@ def normalize(report: dict[str, Any], rules: dict[str, Any], today: date | None 
 
 
 def _find_default_json() -> Path | None:
-    return DEFAULT_JSON_PATH if DEFAULT_JSON_PATH.is_file() else None
+    path = latest_result_dir("k8s", "raw") / "trivy-k8s.json"
+    return path if path.is_file() else None
 
 
 def _print_summary(data: dict[str, Any]) -> None:
@@ -807,15 +904,16 @@ def _print_summary(data: dict[str, Any]) -> None:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Chuẩn hóa output trivy k8s (gộp trùng, khóa ổn định, gắn nhãn xử lý).")
-    parser.add_argument("--json", type=Path, help="Đường dẫn trivy-k8s.json (mặc định: results/cluster/raw/trivy/trivy-k8s.json)")
+    parser.add_argument("--json", type=Path, help="Đường dẫn trivy-k8s.json (mặc định: results/k8s/<session>/raw/trivy-k8s.json)")
     parser.add_argument("--rules", type=Path, default=DEFAULT_RULES, help="File luật YAML (mặc định: report_module/config/triage_rules.yaml)")
-    parser.add_argument("--output", type=Path, help="File JSON chuẩn hóa (mặc định: <project>/results/cluster/normalized/<tên-input>.normalized.json)")
+    parser.add_argument("--output", type=Path, help="File JSON chuẩn hóa (mặc định: <project>/results/k8s/<session>/normalized/<tên-input>.normalized.json)")
     parser.add_argument("--today", help="Ngày giả định YYYY-MM-DD (để thử luật hết hạn)")
     parser.add_argument("--validate", action="store_true", help="Chỉ kiểm tra file luật rồi thoát")
     parser.add_argument("--quiet", action="store_true", help="Không in bảng tóm tắt")
     return parser.parse_args()
 
 
+@session_entrypoint("normalize-trivy-k8s")
 def main() -> int:
     args = parse_args()
     try:
@@ -839,14 +937,18 @@ def main() -> int:
         print(f"Lỗi: {exc}", file=sys.stderr)
         return 2
 
-    data = normalize(report, rules, today=today, source=json_path.name)
-    data["scan"] = read_scan_metadata(json_path)
+    scan = read_scan_metadata(json_path)
+    data = normalize(report, rules, today=today, source=json_path.name,
+                     raw_source_info=raw_source(json_path, scan))
+    data["scan"] = scan
     coverage = data["scan"].get("coverage") or {}
     if data["scan"].get("verification") == "matched" and coverage.get("status") != "complete":
         data["warnings"].append("Scanner báo coverage " + str(coverage.get("status", "unknown")) + ": " + ", ".join(coverage.get("missing_nodes") or []))
     data["source_sha256"] = hashlib.sha256(json_path.read_bytes()).hexdigest()
     data["rules_sha256"] = hashlib.sha256(args.rules.read_bytes()).hexdigest()
-    output = args.output or DEFAULT_OUTPUT_DIR / (json_path.stem + ".normalized.json")
+    record_inputs(json_path, args.rules, json_path.with_suffix(".meta.json"))
+    output = session_file(args.output) if args.output else result_path("k8s", "normalized", json_path.stem + ".normalized.json")
+    ensure_new_files(output)
     output.parent.mkdir(parents=True, exist_ok=True)
     tmp = output.with_suffix(output.suffix + ".tmp")
     tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")

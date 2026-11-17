@@ -1,0 +1,26 @@
+{
+  "schema": "output-stage/1",
+  "kind": "report-trivy-k8s",
+  "started_at": "2026-11-15T14:01:24.214062+00:00",
+  "command": [
+    "/home/hung/thesis/report_module/generators/report_k8s.py",
+    "--json",
+    "/home/hung/thesis/results/k8s/20261115-140001-823608Z-bf21c874/normalized/trivy-k8s.normalized.json",
+    "--output-dir",
+    "/home/hung/thesis/reports/k8s/20261115-140001-823608Z-bf21c874"
+  ],
+  "inputs": [
+    {
+      "path": "/home/hung/thesis/results/k8s/20261115-140001-823608Z-bf21c874/normalized/trivy-k8s.normalized.json",
+      "sha256": "21e8ccd2689bb0b633cfe96197a7e1be39b972a5e488f2f62d7e20086686ba84",
+      "bytes": 4240359
+    }
+  ],
+  "session_id": "20261115-140001-823608Z-bf21c874",
+  "run_id": "e495b017859b4741972319781a71d014",
+  "duration_seconds": 8.242424,
+  "finished_at": "2026-11-15T14:01:32.456531+00:00",
+  "exit_code": 0,
+  "status": "success",
+  "extra_output_dirs": []
+}

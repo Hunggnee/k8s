@@ -1,0 +1,173 @@
+{
+  "schema": "output-session/2",
+  "session_id": "20261115-063858-929954Z-308b35bf",
+  "run_id": "8819afe4415943aab4556b1e47fdc172",
+  "kind": "image",
+  "timezone": "UTC",
+  "started_at": "2026-11-15T06:38:58.929999+00:00",
+  "finished_at": "2026-11-15T06:39:50.190105+00:00",
+  "status": "success",
+  "exit_code": 0,
+  "command": [
+    "/home/hung/thesis/scripts/run_image.sh",
+    "ubuntu:14.04"
+  ],
+  "results_dir": "/home/hung/thesis/results/image/20261115-063858-929954Z-308b35bf",
+  "reports_dir": "/home/hung/thesis/reports/image/20261115-063858-929954Z-308b35bf",
+  "families": [
+    "image"
+  ],
+  "results_dirs": {
+    "image": "/home/hung/thesis/results/image/20261115-063858-929954Z-308b35bf"
+  },
+  "reports_dirs": {
+    "image": "/home/hung/thesis/reports/image/20261115-063858-929954Z-308b35bf"
+  },
+  "output_roots": [
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/image/20261115-063858-929954Z-308b35bf"
+    },
+    {
+      "area": "reports",
+      "path": "/home/hung/thesis/reports/image/20261115-063858-929954Z-308b35bf"
+    }
+  ],
+  "stages": [
+    {
+      "schema": "output-stage/1",
+      "kind": "scan-image",
+      "started_at": "2026-11-15T06:38:59.043974+00:00",
+      "command": [
+        "/home/hung/thesis/scanners/scan_image.py",
+        "ubuntu:14.04",
+        "--result-dir",
+        "/home/hung/thesis/results/image/20261115-063858-929954Z-308b35bf/raw/trivy"
+      ],
+      "inputs": [],
+      "session_id": "20261115-063858-929954Z-308b35bf",
+      "run_id": "8819afe4415943aab4556b1e47fdc172",
+      "duration_seconds": 49.360174,
+      "finished_at": "2026-11-15T06:39:48.404187+00:00",
+      "exit_code": 0,
+      "status": "success",
+      "extra_output_dirs": []
+    },
+    {
+      "schema": "output-stage/1",
+      "kind": "report-image",
+      "started_at": "2026-11-15T06:39:48.511654+00:00",
+      "command": [
+        "/home/hung/thesis/report_module/generators/report_image.py",
+        "--json",
+        "/home/hung/thesis/results/image/20261115-063858-929954Z-308b35bf/raw/trivy/ubuntu_14.04.json",
+        "--save-normalized",
+        "/home/hung/thesis/results/image/20261115-063858-929954Z-308b35bf/normalized/ubuntu_14.04.normalized.json",
+        "--output-dir",
+        "/home/hung/thesis/reports/image/20261115-063858-929954Z-308b35bf"
+      ],
+      "inputs": [
+        {
+          "path": "/home/hung/thesis/results/image/20261115-063858-929954Z-308b35bf/raw/trivy/ubuntu_14.04.json",
+          "sha256": "a6bf7580b136d62c4690bf1d6782771fd8e9ae14fa838cf4bd33bfed829cb236",
+          "bytes": 745789
+        },
+        {
+          "path": "/home/hung/thesis/results/image/20261115-063858-929954Z-308b35bf/raw/trivy/ubuntu_14.04.meta.json",
+          "sha256": "8c9b942e982e81d5a81f35cfcdc319c335b5f24a2c206460bafdb6bc01be4cc7",
+          "bytes": 6216
+        }
+      ],
+      "session_id": "20261115-063858-929954Z-308b35bf",
+      "run_id": "8819afe4415943aab4556b1e47fdc172",
+      "duration_seconds": 1.604994,
+      "finished_at": "2026-11-15T06:39:50.116680+00:00",
+      "exit_code": 0,
+      "status": "success",
+      "extra_output_dirs": []
+    }
+  ],
+  "artifacts": [
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/image/20261115-063858-929954Z-308b35bf/normalized/ubuntu_14.04.normalized.json",
+      "relative_path": "normalized/ubuntu_14.04.normalized.json",
+      "sha256": "50f72e456e75e1706e37cd486fe9dda2a32898e07baf1e1e55abeb8f633cf5d6",
+      "bytes": 748724
+    },
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/image/20261115-063858-929954Z-308b35bf/raw/trivy/ubuntu_14.04.json",
+      "relative_path": "raw/trivy/ubuntu_14.04.json",
+      "sha256": "a6bf7580b136d62c4690bf1d6782771fd8e9ae14fa838cf4bd33bfed829cb236",
+      "bytes": 745789
+    },
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/image/20261115-063858-929954Z-308b35bf/raw/trivy/ubuntu_14.04.meta.json",
+      "relative_path": "raw/trivy/ubuntu_14.04.meta.json",
+      "sha256": "8c9b942e982e81d5a81f35cfcdc319c335b5f24a2c206460bafdb6bc01be4cc7",
+      "bytes": 6216
+    },
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/image/20261115-063858-929954Z-308b35bf/stages/200369895d974aa08d952695f43ea9f0.meta.json",
+      "relative_path": "stages/200369895d974aa08d952695f43ea9f0.meta.json",
+      "sha256": "99d2d2e720f45d44a8cc165209f277e4ef7648a22f70d3de7cbe835dd8fdd8a2",
+      "bytes": 1271
+    },
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/image/20261115-063858-929954Z-308b35bf/stages/a6bd598f53c842539fe1dbbb410a6926.meta.json",
+      "relative_path": "stages/a6bd598f53c842539fe1dbbb410a6926.meta.json",
+      "sha256": "c0158112c7a8149e9a2fb695241915230b5e0f627046ecac11b126c169e069d7",
+      "bytes": 568
+    },
+    {
+      "area": "reports",
+      "path": "/home/hung/thesis/reports/image/20261115-063858-929954Z-308b35bf/image_report_ubuntu_14.04.csv",
+      "relative_path": "image_report_ubuntu_14.04.csv",
+      "sha256": "b62d0a9ea6b67dde4b62111844bcf27955e51d5ad2fd518156ec1c6580e9e2b9",
+      "bytes": 266
+    },
+    {
+      "area": "reports",
+      "path": "/home/hung/thesis/reports/image/20261115-063858-929954Z-308b35bf/image_report_ubuntu_14.04.html",
+      "relative_path": "image_report_ubuntu_14.04.html",
+      "sha256": "c7f5e73968ae4ddad59ca637c711f29f3ca709128166c7009cef2a9d2f2b1810",
+      "bytes": 20169
+    },
+    {
+      "area": "reports",
+      "path": "/home/hung/thesis/reports/image/20261115-063858-929954Z-308b35bf/image_report_ubuntu_14.04.pdf",
+      "relative_path": "image_report_ubuntu_14.04.pdf",
+      "sha256": "abfc015398a5e85ae447f92420096a708d48e4ecae9356c9f4e0c859cb42995b",
+      "bytes": 48379
+    },
+    {
+      "area": "reports",
+      "path": "/home/hung/thesis/reports/image/20261115-063858-929954Z-308b35bf/image_report_ubuntu_14.04.pdf.meta.json",
+      "relative_path": "image_report_ubuntu_14.04.pdf.meta.json",
+      "sha256": "a57271fbce89e1fcdedfc3ac1747b189524e2cbccc051bd2cb3da8e78c00ec70",
+      "bytes": 808
+    }
+  ],
+  "checksum_note": "SHA256SUMS excludes session manifests/checksums and unfinished .tmp files; empty means no artifacts in this root.",
+  "duration_seconds": 51.260106,
+  "context": {
+    "image": {
+      "target": "ubuntu:14.04",
+      "scope": "single-image",
+      "summary": "0 advisory; 0 Critical/High; 0 secret",
+      "coverage": "reported",
+      "scan_status": "success",
+      "source_session_id": ""
+    }
+  },
+  "target": "ubuntu:14.04",
+  "scope": "single-image",
+  "summary": "0 advisory; 0 Critical/High; 0 secret",
+  "coverage": "reported",
+  "scan_status": "success",
+  "source_session_id": ""
+}

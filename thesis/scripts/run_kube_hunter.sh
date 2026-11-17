@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 set -u
+SESSION_COMMAND=("$0" "$@")
 
 # ================================================================
 # Kubernetes Cluster Pipeline (kube-hunter)
-#   1. Quét bằng kube-hunter   -> results/cluster/raw/kube-hunter/*.json
-#   2. Tạo báo cáo PDF từ JSON -> reports/cluster/kube-hunter/
+#   1. Quét bằng kube-hunter   -> results/kube-hunter/<session>/raw/*.json
+#   2. Tạo báo cáo PDF từ JSON -> reports/kube-hunter/<session>/
 # Pipeline này độc lập với run_k8s.sh.
 #
 #   ./run_kube_hunter.sh                       quét master + worker mặc định, PDF gồm cả hai
@@ -19,8 +20,6 @@ PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 SCANNER="$PROJECT_ROOT/scanners/cluster/scan_kube_hunter.py"
 REPORTER="$PROJECT_ROOT/report_module/generators/report_kube_hunter.py"
-RESULT_DIR="$PROJECT_ROOT/results/cluster/raw/kube-hunter"
-OUTPUT_DIR="$PROJECT_ROOT/reports/cluster/kube-hunter"
 
 usage() {
     echo "Usage: $0 [--ip IP] [--output NAME]"
@@ -30,7 +29,7 @@ usage() {
     echo "                  Bỏ trống: quét master và worker mặc định (xem DEFAULT_TARGETS"
     echo "                  trong scan_kube_hunter.py) và tạo PDF từ cả hai kết quả."
     echo "  --output NAME   Tên file JSON kết quả (chỉ dùng cùng --ip)."
-    echo "                  Chỉ có tên thì lưu trong results/cluster/raw/kube-hunter/;"
+    echo "                  Chỉ có tên thì lưu trong results/kube-hunter/<session>/raw/;"
     echo "                  tự thêm đuôi .json nếu thiếu. Mặc định: kube-hunter-<ip>.json"
     echo
     echo "Examples:"
@@ -68,7 +67,7 @@ if [[ -n "$IP" && ( "$IP" == -* || "$IP" =~ [[:space:]] ) ]]; then
     exit 1
 fi
 
-if [[ -n "$OUT_NAME" && ( "$OUT_NAME" == -* || "$OUT_NAME" =~ [[:space:]] ) ]]; then
+if [[ -n "$OUT_NAME" && "$OUT_NAME" == -* ]]; then
     echo "[ERROR] Tên file output không hợp lệ: '$OUT_NAME'"
     exit 1
 fi
@@ -78,7 +77,10 @@ if ! command -v python3 >/dev/null 2>&1; then
     exit 1
 fi
 
-export THESIS_RUN_ID="${THESIS_RUN_ID:-$(python3 -c 'import uuid; print(uuid.uuid4().hex)')}"
+source "$PROJECT_ROOT/scripts/session.sh"
+session_start "$PROJECT_ROOT" "kube-hunter" || exit 1
+RESULT_DIR="$THESIS_RESULTS_DIR/raw"
+OUTPUT_DIR="$THESIS_REPORTS_DIR"
 
 if [[ ! -f "$SCANNER" ]]; then
     echo "[ERROR] Không tìm thấy scanner: $SCANNER"
@@ -97,7 +99,7 @@ mkdir -p "$RESULT_DIR" "$OUTPUT_DIR"
 # ----------------------------------------------------------------
 JSON_FILE=""
 SCAN_ARGS=(--result-dir "$RESULT_DIR")
-REPORT_ARGS=()
+REPORT_ARGS=(--input-dir "$RESULT_DIR")
 
 if [[ -n "$IP" ]]; then
     if [[ -z "$OUT_NAME" ]]; then
@@ -107,7 +109,7 @@ if [[ -n "$IP" ]]; then
     [[ "$OUT_NAME" == *.json ]] || OUT_NAME="${OUT_NAME}.json"
 
     if [[ "$OUT_NAME" == */* ]]; then
-        JSON_FILE="$OUT_NAME"           # đường dẫn do người dùng chỉ định
+        JSON_FILE="$(python3 "$SESSION_HELPER" file "$OUT_NAME")" || exit 1
     else
         JSON_FILE="$RESULT_DIR/$OUT_NAME"
     fi
@@ -187,7 +189,7 @@ printf '%s\n' '>>> [2/2] GENERATE KUBE-HUNTER REPORT'
 python3 "$REPORTER" --output-dir "$OUTPUT_DIR" ${REPORT_ARGS[@]+"${REPORT_ARGS[@]}"}
 REPORT_EXIT=$?
 
-if [[ $REPORT_EXIT -ne 0 ]]; then
+if [[ $REPORT_EXIT -ne 0 && $REPORT_EXIT -ne 3 ]]; then
     echo "[ERROR] report_kube_hunter.py thất bại, exit code: $REPORT_EXIT"
     exit "$REPORT_EXIT"
 fi
@@ -203,4 +205,5 @@ fi
 printf 'Output: %s\n' "$OUTPUT_DIR"
 printf '%s\n' '======================================================================'
 
-exit 0
+if [[ $REPORT_EXIT -eq 3 ]]; then exit 3; fi
+exit "$SCAN_EXIT"

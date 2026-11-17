@@ -1,0 +1,809 @@
+{
+  "schema": "manifest-normalized/1",
+  "run_id": "41df2dd043c94201abd89759b919b91f",
+  "processing_run_id": "41df2dd043c94201abd89759b919b91f",
+  "scan_run_id": "6008f59cee784847b146b8d89bdd86db",
+  "generated_at": "2026-11-15T14:28:47.336926+00:00",
+  "processing_duration_seconds": 0.016921,
+  "source_files": [
+    {
+      "path": "/home/hung/thesis/results/manifest/20261115-142844-242072Z-0fef3753/raw/kubesec/06-container-seccomp-override-kubesec.json",
+      "sha256": "71d8fc4f2e18eb9bf425ef3226927778a6408818217224091e1cf59c586dcfe1"
+    },
+    {
+      "path": "/home/hung/thesis/results/manifest/20261115-142844-242072Z-0fef3753/raw/trivy/06-container-seccomp-override-trivy.json",
+      "sha256": "34d768de7f3494afba5fdcff1b71b565d8970fbfa83442ec926a2aa9fc919915"
+    },
+    {
+      "path": "/home/hung/thesis/results/manifest/20261115-142844-242072Z-0fef3753/raw/trivy/06-container-seccomp-override-trivy-secret.json",
+      "sha256": "711b33f7abf60596a5b150ba81d736b7327060f7cd0001c73eca52e4e7b274fa"
+    }
+  ],
+  "summary": {
+    "raw_misconfig_fail": 2,
+    "misconfig_after_dedupe": 2,
+    "raw_secret_records": 0,
+    "secret_after_dedupe": 0,
+    "config_severity": {
+      "CRITICAL": 0,
+      "HIGH": 0,
+      "MEDIUM": 1,
+      "LOW": 1,
+      "UNKNOWN": 0
+    },
+    "secret_severity": {
+      "CRITICAL": 0,
+      "HIGH": 0,
+      "MEDIUM": 0,
+      "LOW": 0,
+      "UNKNOWN": 0
+    }
+  },
+  "executions": {
+    "kubesec": {
+      "status": "success",
+      "execution_status": "success",
+      "exit_code": null,
+      "payload_valid": null,
+      "complete": true,
+      "resources": [
+        {
+          "target_object": "06-container-seccomp-override.yaml",
+          "status": "success",
+          "exit_code": 0,
+          "payload_valid": true
+        }
+      ]
+    },
+    "trivy": {
+      "status": "success",
+      "execution_status": "success",
+      "exit_code": 0,
+      "payload_valid": true,
+      "complete": null
+    },
+    "secret": {
+      "status": "success",
+      "execution_status": "success",
+      "exit_code": 0,
+      "payload_valid": true,
+      "complete": null
+    }
+  },
+  "unverified_manifest_contexts": [],
+  "coverage": {
+    "config": {
+      "expected_manifest_files": [
+        "06-container-seccomp-override.yaml"
+      ],
+      "reported_targets": [
+        "06-container-seccomp-override.yaml"
+      ],
+      "expected_without_target_evidence": [],
+      "additional_reported_targets": [],
+      "note": "Vắng target cần xác minh; không tự kết luận đã quét sạch hoặc bỏ sót."
+    },
+    "secret": {
+      "expected_manifest_files": [
+        "06-container-seccomp-override.yaml"
+      ],
+      "reported_targets": [],
+      "expected_without_target_evidence": [
+        "06-container-seccomp-override.yaml"
+      ],
+      "additional_reported_targets": [],
+      "note": "Secret Results thường chỉ chứa file có finding; vắng target không chứng minh bỏ sót."
+    }
+  },
+  "misconfigs": [
+    {
+      "fingerprint": "967977975c1832563773",
+      "target": "06-container-seccomp-override.yaml",
+      "check": "KSV-0104",
+      "resource": "Pod/security-lab/06-container-seccomp-override",
+      "scope": "container",
+      "container": "sidecar",
+      "message": "container \"sidecar\" of pod \"06-container-seccomp-override\" in \"security-lab\" namespace should specify a seccomp profile",
+      "severity": "MEDIUM",
+      "occurrences": [
+        {
+          "target": "06-container-seccomp-override.yaml",
+          "scope": "container",
+          "start": 40,
+          "end": 64,
+          "severity": "MEDIUM",
+          "message": "container \"sidecar\" of pod \"06-container-seccomp-override\" in \"security-lab\" namespace should specify a seccomp profile",
+          "raw_ref": {
+            "file": "/home/hung/thesis/results/manifest/20261115-142844-242072Z-0fef3753/raw/trivy/06-container-seccomp-override-trivy.json",
+            "sha256": "34d768de7f3494afba5fdcff1b71b565d8970fbfa83442ec926a2aa9fc919915",
+            "json_pointer": "/trivy_result/Results/0/Misconfigurations/1",
+            "run_id": "6008f59cee784847b146b8d89bdd86db"
+          }
+        }
+      ],
+      "raw_refs": [
+        {
+          "file": "/home/hung/thesis/results/manifest/20261115-142844-242072Z-0fef3753/raw/trivy/06-container-seccomp-override-trivy.json",
+          "sha256": "34d768de7f3494afba5fdcff1b71b565d8970fbfa83442ec926a2aa9fc919915",
+          "json_pointer": "/trivy_result/Results/0/Misconfigurations/1",
+          "run_id": "6008f59cee784847b146b8d89bdd86db"
+        }
+      ],
+      "finding": {
+        "Type": "Kubernetes Security Check",
+        "ID": "KSV-0104",
+        "Title": "Seccomp policies disabled",
+        "Description": "A program inside the container can bypass Seccomp protection policies.",
+        "Message": "container \"sidecar\" of pod \"06-container-seccomp-override\" in \"security-lab\" namespace should specify a seccomp profile",
+        "Namespace": "builtin.kubernetes.KSV104",
+        "Query": "data.builtin.kubernetes.KSV104.deny",
+        "Resolution": "Specify seccomp either by annotation or by seccomp profile type having allowed values as per pod security standards",
+        "Severity": "MEDIUM",
+        "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0104",
+        "References": [
+          "https://kubernetes.io/docs/concepts/security/pod-security-standards/#baseline",
+          "https://avd.aquasec.com/misconfig/ksv-0104"
+        ],
+        "Status": "FAIL",
+        "CauseMetadata": {
+          "Provider": "Kubernetes",
+          "Service": "general",
+          "StartLine": 40,
+          "EndLine": 64
+        },
+        "_raw_refs": [
+          {
+            "file": "/home/hung/thesis/results/manifest/20261115-142844-242072Z-0fef3753/raw/trivy/06-container-seccomp-override-trivy.json",
+            "sha256": "34d768de7f3494afba5fdcff1b71b565d8970fbfa83442ec926a2aa9fc919915",
+            "json_pointer": "/trivy_result/Results/0/Misconfigurations/1",
+            "run_id": "6008f59cee784847b146b8d89bdd86db"
+          }
+        ],
+        "Occurrences": 1
+      }
+    },
+    {
+      "fingerprint": "7259323243512b632aaa",
+      "target": "06-container-seccomp-override.yaml",
+      "check": "KSV-0030",
+      "resource": "Pod/security-lab/06-container-seccomp-override",
+      "scope": "container",
+      "container": "sidecar",
+      "message": "Either Pod or Container should set 'securityContext.seccompProfile.type' to 'RuntimeDefault'",
+      "severity": "LOW",
+      "occurrences": [
+        {
+          "target": "06-container-seccomp-override.yaml",
+          "scope": "container",
+          "start": 40,
+          "end": 64,
+          "severity": "LOW",
+          "message": "Either Pod or Container should set 'securityContext.seccompProfile.type' to 'RuntimeDefault'",
+          "raw_ref": {
+            "file": "/home/hung/thesis/results/manifest/20261115-142844-242072Z-0fef3753/raw/trivy/06-container-seccomp-override-trivy.json",
+            "sha256": "34d768de7f3494afba5fdcff1b71b565d8970fbfa83442ec926a2aa9fc919915",
+            "json_pointer": "/trivy_result/Results/0/Misconfigurations/0",
+            "run_id": "6008f59cee784847b146b8d89bdd86db"
+          }
+        }
+      ],
+      "raw_refs": [
+        {
+          "file": "/home/hung/thesis/results/manifest/20261115-142844-242072Z-0fef3753/raw/trivy/06-container-seccomp-override-trivy.json",
+          "sha256": "34d768de7f3494afba5fdcff1b71b565d8970fbfa83442ec926a2aa9fc919915",
+          "json_pointer": "/trivy_result/Results/0/Misconfigurations/0",
+          "run_id": "6008f59cee784847b146b8d89bdd86db"
+        }
+      ],
+      "finding": {
+        "Type": "Kubernetes Security Check",
+        "ID": "KSV-0030",
+        "Title": "Runtime/Default Seccomp profile not set",
+        "Description": "According to pod security standard 'Seccomp', the RuntimeDefault seccomp profile must be required, or allow specific additional profiles.",
+        "Message": "Either Pod or Container should set 'securityContext.seccompProfile.type' to 'RuntimeDefault'",
+        "Namespace": "builtin.kubernetes.KSV030",
+        "Query": "data.builtin.kubernetes.KSV030.deny",
+        "Resolution": "Set 'spec.securityContext.seccompProfile.type', 'spec.containers[*].securityContext.seccompProfile' and 'spec.initContainers[*].securityContext.seccompProfile' to 'RuntimeDefault' or undefined.",
+        "Severity": "LOW",
+        "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0030",
+        "References": [
+          "https://kubernetes.io/docs/concepts/security/pod-security-standards/#restricted",
+          "https://avd.aquasec.com/misconfig/ksv-0030"
+        ],
+        "Status": "FAIL",
+        "CauseMetadata": {
+          "Provider": "Kubernetes",
+          "Service": "general",
+          "StartLine": 40,
+          "EndLine": 64
+        },
+        "_raw_refs": [
+          {
+            "file": "/home/hung/thesis/results/manifest/20261115-142844-242072Z-0fef3753/raw/trivy/06-container-seccomp-override-trivy.json",
+            "sha256": "34d768de7f3494afba5fdcff1b71b565d8970fbfa83442ec926a2aa9fc919915",
+            "json_pointer": "/trivy_result/Results/0/Misconfigurations/0",
+            "run_id": "6008f59cee784847b146b8d89bdd86db"
+          }
+        ],
+        "Occurrences": 1
+      }
+    }
+  ],
+  "secrets": [],
+  "report_inputs": {
+    "kubesec": {
+      "source_tool": "kubesec",
+      "scan_type": "kubernetes_manifest",
+      "run_id": "6008f59cee784847b146b8d89bdd86db",
+      "target_directory": "/home/hung/thesis/fixtures/security_review",
+      "manifest_count": 1,
+      "expected_files": [
+        {
+          "path": "/home/hung/thesis/fixtures/security_review/06-container-seccomp-override.yaml",
+          "relative_path": "06-container-seccomp-override.yaml",
+          "sha256": "8a8ba35a2cf895ecd792dc7a0f840b33958fdf525a58dbdc18dadc9f37c154f5"
+        }
+      ],
+      "metadata": {
+        "tool": {
+          "name": "kubesec",
+          "executable": "/usr/local/bin/kubesec",
+          "version": "version unknown\ngit commit unknown\nbuild date unknown",
+          "version_exit_code": 0
+        },
+        "cwd": "/home/hung/thesis",
+        "input_snapshot": "before_scan",
+        "policy_note": "Không cố định policy/cache; kết quả có thể khác khi policy thay đổi."
+      },
+      "results": [
+        {
+          "source_tool": "kubesec",
+          "target_object": "06-container-seccomp-override.yaml",
+          "target_path": "/home/hung/thesis/fixtures/security_review/06-container-seccomp-override.yaml",
+          "command": [
+            "kubesec",
+            "scan",
+            "/home/hung/thesis/fixtures/security_review/06-container-seccomp-override.yaml"
+          ],
+          "cwd": "/home/hung/thesis",
+          "started_at": "2026-11-15T14:28:44.355806+00:00",
+          "timeout_seconds": 300.0,
+          "exit_code": 0,
+          "finished_at": "2026-11-15T14:28:45.092790+00:00",
+          "duration_seconds": 0.73701,
+          "scan": [
+            {
+              "object": "Pod/06-container-seccomp-override.security-lab",
+              "valid": true,
+              "fileName": "/home/hung/thesis/fixtures/security_review/06-container-seccomp-override.yaml",
+              "message": "Passed with a score of 9 points",
+              "score": 9,
+              "scoring": {
+                "passed": [
+                  {
+                    "id": "LimitsCPU",
+                    "selector": "containers[] .resources .limits .cpu",
+                    "reason": "Enforcing CPU limits prevents DOS via resource exhaustion",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261115-142844-242072Z-0fef3753/raw/kubesec/06-container-seccomp-override-kubesec.json",
+                        "sha256": "71d8fc4f2e18eb9bf425ef3226927778a6408818217224091e1cf59c586dcfe1",
+                        "json_pointer": "/results/0/scan/0/scoring/passed/0",
+                        "run_id": "6008f59cee784847b146b8d89bdd86db"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "LimitsMemory",
+                    "selector": "containers[] .resources .limits .memory",
+                    "reason": "Enforcing memory limits prevents DOS via resource exhaustion",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261115-142844-242072Z-0fef3753/raw/kubesec/06-container-seccomp-override-kubesec.json",
+                        "sha256": "71d8fc4f2e18eb9bf425ef3226927778a6408818217224091e1cf59c586dcfe1",
+                        "json_pointer": "/results/0/scan/0/scoring/passed/1",
+                        "run_id": "6008f59cee784847b146b8d89bdd86db"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "RequestsCPU",
+                    "selector": "containers[] .resources .requests .cpu",
+                    "reason": "Enforcing CPU requests aids a fair balancing of resources across the cluster",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261115-142844-242072Z-0fef3753/raw/kubesec/06-container-seccomp-override-kubesec.json",
+                        "sha256": "71d8fc4f2e18eb9bf425ef3226927778a6408818217224091e1cf59c586dcfe1",
+                        "json_pointer": "/results/0/scan/0/scoring/passed/2",
+                        "run_id": "6008f59cee784847b146b8d89bdd86db"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "RequestsMemory",
+                    "selector": "containers[] .resources .requests .memory",
+                    "reason": "Enforcing memory requests aids a fair balancing of resources across the cluster",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261115-142844-242072Z-0fef3753/raw/kubesec/06-container-seccomp-override-kubesec.json",
+                        "sha256": "71d8fc4f2e18eb9bf425ef3226927778a6408818217224091e1cf59c586dcfe1",
+                        "json_pointer": "/results/0/scan/0/scoring/passed/3",
+                        "run_id": "6008f59cee784847b146b8d89bdd86db"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "CapDropAny",
+                    "selector": "containers[] .securityContext .capabilities .drop",
+                    "reason": "Reducing kernel capabilities available to a container limits its attack surface",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261115-142844-242072Z-0fef3753/raw/kubesec/06-container-seccomp-override-kubesec.json",
+                        "sha256": "71d8fc4f2e18eb9bf425ef3226927778a6408818217224091e1cf59c586dcfe1",
+                        "json_pointer": "/results/0/scan/0/scoring/passed/4",
+                        "run_id": "6008f59cee784847b146b8d89bdd86db"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "CapDropAll",
+                    "selector": "containers[] .securityContext .capabilities .drop | index(\"ALL\")",
+                    "reason": "Drop all capabilities and add only those required to reduce syscall attack surface",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261115-142844-242072Z-0fef3753/raw/kubesec/06-container-seccomp-override-kubesec.json",
+                        "sha256": "71d8fc4f2e18eb9bf425ef3226927778a6408818217224091e1cf59c586dcfe1",
+                        "json_pointer": "/results/0/scan/0/scoring/passed/5",
+                        "run_id": "6008f59cee784847b146b8d89bdd86db"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ReadOnlyRootFilesystem",
+                    "selector": "containers[] .securityContext .readOnlyRootFilesystem == true",
+                    "reason": "An immutable root filesystem can prevent malicious binaries being added to PATH and increase attack cost",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261115-142844-242072Z-0fef3753/raw/kubesec/06-container-seccomp-override-kubesec.json",
+                        "sha256": "71d8fc4f2e18eb9bf425ef3226927778a6408818217224091e1cf59c586dcfe1",
+                        "json_pointer": "/results/0/scan/0/scoring/passed/6",
+                        "run_id": "6008f59cee784847b146b8d89bdd86db"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "RunAsNonRoot",
+                    "selector": "containers[] .securityContext .runAsNonRoot == true",
+                    "reason": "Force the running image to run as a non-root user to ensure least privilege",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261115-142844-242072Z-0fef3753/raw/kubesec/06-container-seccomp-override-kubesec.json",
+                        "sha256": "71d8fc4f2e18eb9bf425ef3226927778a6408818217224091e1cf59c586dcfe1",
+                        "json_pointer": "/results/0/scan/0/scoring/passed/7",
+                        "run_id": "6008f59cee784847b146b8d89bdd86db"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "RunAsUser",
+                    "selector": "containers[] .securityContext .runAsUser -gt 10000",
+                    "reason": "Run as a high-UID user to avoid conflicts with the host's user table",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261115-142844-242072Z-0fef3753/raw/kubesec/06-container-seccomp-override-kubesec.json",
+                        "sha256": "71d8fc4f2e18eb9bf425ef3226927778a6408818217224091e1cf59c586dcfe1",
+                        "json_pointer": "/results/0/scan/0/scoring/passed/8",
+                        "run_id": "6008f59cee784847b146b8d89bdd86db"
+                      }
+                    ]
+                  }
+                ],
+                "advise": [
+                  {
+                    "id": "ApparmorAny",
+                    "selector": ".metadata .annotations .\"container.apparmor.security.beta.kubernetes.io/nginx\"",
+                    "reason": "Well defined AppArmor policies may provide greater protection from unknown threats. WARNING: NOT PRODUCTION READY",
+                    "points": 3,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261115-142844-242072Z-0fef3753/raw/kubesec/06-container-seccomp-override-kubesec.json",
+                        "sha256": "71d8fc4f2e18eb9bf425ef3226927778a6408818217224091e1cf59c586dcfe1",
+                        "json_pointer": "/results/0/scan/0/scoring/advise/0",
+                        "run_id": "6008f59cee784847b146b8d89bdd86db"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ServiceAccountName",
+                    "selector": ".spec .serviceAccountName",
+                    "reason": "Service accounts restrict Kubernetes API access and should be configured with least privilege",
+                    "points": 3,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261115-142844-242072Z-0fef3753/raw/kubesec/06-container-seccomp-override-kubesec.json",
+                        "sha256": "71d8fc4f2e18eb9bf425ef3226927778a6408818217224091e1cf59c586dcfe1",
+                        "json_pointer": "/results/0/scan/0/scoring/advise/1",
+                        "run_id": "6008f59cee784847b146b8d89bdd86db"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "SeccompAny",
+                    "selector": ".metadata .annotations .\"container.seccomp.security.alpha.kubernetes.io/pod\"",
+                    "reason": "Seccomp profiles set minimum privilege and secure against unknown threats",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261115-142844-242072Z-0fef3753/raw/kubesec/06-container-seccomp-override-kubesec.json",
+                        "sha256": "71d8fc4f2e18eb9bf425ef3226927778a6408818217224091e1cf59c586dcfe1",
+                        "json_pointer": "/results/0/scan/0/scoring/advise/2",
+                        "run_id": "6008f59cee784847b146b8d89bdd86db"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "detected_at": "2026-11-15T14:28:45.092790+00:00",
+          "diagnostics_incomplete": false,
+          "execution_status": "success",
+          "status": "success",
+          "payload_valid": true,
+          "security_summary": {
+            "critical": 0,
+            "advise": 3,
+            "passed": 9
+          }
+        }
+      ],
+      "detected_at": "2026-11-15T14:28:45.093788+00:00",
+      "status": "success",
+      "completed_count": 1,
+      "complete": true,
+      "successful_count": 1,
+      "partial_count": 0,
+      "failed_count": 0,
+      "execution_status": "success"
+    },
+    "trivy": {
+      "source_tool": "trivy",
+      "run_id": "6008f59cee784847b146b8d89bdd86db",
+      "scan_type": "kubernetes_manifest",
+      "target_object": "06-container-seccomp-override.yaml",
+      "target_path": "/home/hung/thesis/fixtures/security_review/06-container-seccomp-override.yaml",
+      "expected_files": [
+        {
+          "path": "/home/hung/thesis/fixtures/security_review/06-container-seccomp-override.yaml",
+          "relative_path": "06-container-seccomp-override.yaml",
+          "sha256": "8a8ba35a2cf895ecd792dc7a0f840b33958fdf525a58dbdc18dadc9f37c154f5"
+        }
+      ],
+      "metadata": {
+        "tool": {
+          "name": "trivy",
+          "executable": "/usr/local/bin/trivy",
+          "version": "Version: 0.75.0\nVulnerability DB:\n  Version: 2\n  UpdatedAt: 2026-11-15 07:02:44.492376642 +0000 UTC\n  NextUpdate: 2026-11-16 07:02:44.492376261 +0000 UTC\n  DownloadedAt: 2026-11-15 13:31:07.670949704 +0000 UTC\nJava DB:\n  Version: 1\n  UpdatedAt: 2026-10-04 01:44:08.185725365 +0000 UTC\n  NextUpdate: 2026-10-07 01:44:08.185724764 +0000 UTC\n  DownloadedAt: 2026-10-04 13:56:54.824317889 +0000 UTC\nCheck Bundle:\n  Digest: sha256:b591e9190cff4aa4e385b1a25bccfd9ecf178d3c77fd194e1410b7ce7e1df058\n  DownloadedAt: 2026-11-15 13:30:03.885695926 +0000 UTC",
+          "version_exit_code": 0
+        },
+        "cwd": "/home/hung/thesis",
+        "input_snapshot": "before_scan",
+        "policy_note": "Không cố định policy/cache; kết quả có thể khác khi policy thay đổi.",
+        "database_snapshot": {
+          "observed_at": "2026-11-15T14:28:45.448827+00:00",
+          "exit_code": 0,
+          "data": {
+            "Version": "0.75.0",
+            "VulnerabilityDB": {
+              "Version": 2,
+              "NextUpdate": "2026-11-16T07:02:44.492376261Z",
+              "UpdatedAt": "2026-11-15T07:02:44.492376642Z",
+              "DownloadedAt": "2026-11-15T13:31:07.670949704Z"
+            },
+            "JavaDB": {
+              "Version": 1,
+              "NextUpdate": "2026-10-07T01:44:08.185724764Z",
+              "UpdatedAt": "2026-10-04T01:44:08.185725365Z",
+              "DownloadedAt": "2026-10-04T13:56:54.824317889Z"
+            },
+            "CheckBundle": {
+              "Digest": "sha256:b591e9190cff4aa4e385b1a25bccfd9ecf178d3c77fd194e1410b7ce7e1df058",
+              "DownloadedAt": "2026-11-15T13:30:03.885695926Z"
+            }
+          }
+        },
+        "environment": {},
+        "configuration_files": [],
+        "configuration_note": "Danh sách cấu hình tham khảo, không phải toàn bộ cấu hình hiệu lực; không suy ra policy version từ phiên bản executable.",
+        "database_after": {
+          "observed_at": "2026-11-15T14:28:46.784281+00:00",
+          "exit_code": 0,
+          "data": {
+            "Version": "0.75.0",
+            "VulnerabilityDB": {
+              "Version": 2,
+              "NextUpdate": "2026-11-16T07:02:44.492376261Z",
+              "UpdatedAt": "2026-11-15T07:02:44.492376642Z",
+              "DownloadedAt": "2026-11-15T13:31:07.670949704Z"
+            },
+            "JavaDB": {
+              "Version": 1,
+              "NextUpdate": "2026-10-07T01:44:08.185724764Z",
+              "UpdatedAt": "2026-10-04T01:44:08.185725365Z",
+              "DownloadedAt": "2026-10-04T13:56:54.824317889Z"
+            },
+            "CheckBundle": {
+              "Digest": "sha256:b591e9190cff4aa4e385b1a25bccfd9ecf178d3c77fd194e1410b7ce7e1df058",
+              "DownloadedAt": "2026-11-15T13:30:03.885695926Z"
+            }
+          }
+        }
+      },
+      "command": [
+        "trivy",
+        "config",
+        "--format",
+        "json",
+        "/home/hung/thesis/fixtures/security_review/06-container-seccomp-override.yaml"
+      ],
+      "cwd": "/home/hung/thesis",
+      "started_at": "2026-11-15T14:28:45.448973+00:00",
+      "timeout_seconds": 300.0,
+      "exit_code": 0,
+      "finished_at": "2026-11-15T14:28:46.632280+00:00",
+      "duration_seconds": 1.18332,
+      "trivy_result": {
+        "SchemaVersion": 2,
+        "Trivy": {
+          "Version": "0.75.0"
+        },
+        "ReportID": "01a1df9c-539a-7497-a2fa-02a0a035cfbc",
+        "CreatedAt": "2026-11-15T21:28:46.618302715+07:00",
+        "ArtifactName": "/home/hung/thesis/fixtures/security_review/06-container-seccomp-override.yaml",
+        "ArtifactType": "filesystem",
+        "Results": [
+          {
+            "Target": "06-container-seccomp-override.yaml",
+            "Class": "config",
+            "Type": "kubernetes",
+            "MisconfSummary": {
+              "Successes": 96,
+              "Failures": 2
+            },
+            "Misconfigurations": [
+              {
+                "Type": "Kubernetes Security Check",
+                "ID": "KSV-0030",
+                "Title": "Runtime/Default Seccomp profile not set",
+                "Description": "According to pod security standard 'Seccomp', the RuntimeDefault seccomp profile must be required, or allow specific additional profiles.",
+                "Message": "Either Pod or Container should set 'securityContext.seccompProfile.type' to 'RuntimeDefault'",
+                "Namespace": "builtin.kubernetes.KSV030",
+                "Query": "data.builtin.kubernetes.KSV030.deny",
+                "Resolution": "Set 'spec.securityContext.seccompProfile.type', 'spec.containers[*].securityContext.seccompProfile' and 'spec.initContainers[*].securityContext.seccompProfile' to 'RuntimeDefault' or undefined.",
+                "Severity": "LOW",
+                "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0030",
+                "References": [
+                  "https://kubernetes.io/docs/concepts/security/pod-security-standards/#restricted",
+                  "https://avd.aquasec.com/misconfig/ksv-0030"
+                ],
+                "Status": "FAIL",
+                "CauseMetadata": {
+                  "Provider": "Kubernetes",
+                  "Service": "general",
+                  "StartLine": 40,
+                  "EndLine": 64
+                },
+                "_raw_refs": [
+                  {
+                    "file": "/home/hung/thesis/results/manifest/20261115-142844-242072Z-0fef3753/raw/trivy/06-container-seccomp-override-trivy.json",
+                    "sha256": "34d768de7f3494afba5fdcff1b71b565d8970fbfa83442ec926a2aa9fc919915",
+                    "json_pointer": "/trivy_result/Results/0/Misconfigurations/0",
+                    "run_id": "6008f59cee784847b146b8d89bdd86db"
+                  }
+                ],
+                "Occurrences": 1
+              },
+              {
+                "Type": "Kubernetes Security Check",
+                "ID": "KSV-0104",
+                "Title": "Seccomp policies disabled",
+                "Description": "A program inside the container can bypass Seccomp protection policies.",
+                "Message": "container \"sidecar\" of pod \"06-container-seccomp-override\" in \"security-lab\" namespace should specify a seccomp profile",
+                "Namespace": "builtin.kubernetes.KSV104",
+                "Query": "data.builtin.kubernetes.KSV104.deny",
+                "Resolution": "Specify seccomp either by annotation or by seccomp profile type having allowed values as per pod security standards",
+                "Severity": "MEDIUM",
+                "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0104",
+                "References": [
+                  "https://kubernetes.io/docs/concepts/security/pod-security-standards/#baseline",
+                  "https://avd.aquasec.com/misconfig/ksv-0104"
+                ],
+                "Status": "FAIL",
+                "CauseMetadata": {
+                  "Provider": "Kubernetes",
+                  "Service": "general",
+                  "StartLine": 40,
+                  "EndLine": 64
+                },
+                "_raw_refs": [
+                  {
+                    "file": "/home/hung/thesis/results/manifest/20261115-142844-242072Z-0fef3753/raw/trivy/06-container-seccomp-override-trivy.json",
+                    "sha256": "34d768de7f3494afba5fdcff1b71b565d8970fbfa83442ec926a2aa9fc919915",
+                    "json_pointer": "/trivy_result/Results/0/Misconfigurations/1",
+                    "run_id": "6008f59cee784847b146b8d89bdd86db"
+                  }
+                ],
+                "Occurrences": 1
+              }
+            ]
+          }
+        ]
+      },
+      "detected_at": "2026-11-15T14:28:46.632280+00:00",
+      "diagnostics_incomplete": false,
+      "execution_status": "success",
+      "status": "success",
+      "payload_valid": true,
+      "security_summary": {
+        "finding_count": 2,
+        "severity_counts": {
+          "CRITICAL": 0,
+          "HIGH": 0,
+          "MEDIUM": 1,
+          "LOW": 1,
+          "UNKNOWN": 0
+        }
+      },
+      "coverage": {
+        "expected_manifest_files": [
+          "06-container-seccomp-override.yaml"
+        ],
+        "reported_targets": [
+          "06-container-seccomp-override.yaml"
+        ],
+        "expected_without_target_evidence": [],
+        "additional_reported_targets": [],
+        "note": "Vắng target cần xác minh; không tự kết luận đã quét sạch hoặc bỏ sót."
+      }
+    },
+    "secret": {
+      "source_tool": "trivy",
+      "run_id": "6008f59cee784847b146b8d89bdd86db",
+      "scan_type": "kubernetes_manifest_secret",
+      "target_object": "06-container-seccomp-override.yaml",
+      "target_path": "/home/hung/thesis/fixtures/security_review/06-container-seccomp-override.yaml",
+      "expected_files": [
+        {
+          "path": "/home/hung/thesis/fixtures/security_review/06-container-seccomp-override.yaml",
+          "relative_path": "06-container-seccomp-override.yaml",
+          "sha256": "8a8ba35a2cf895ecd792dc7a0f840b33958fdf525a58dbdc18dadc9f37c154f5"
+        }
+      ],
+      "metadata": {
+        "tool": {
+          "name": "trivy",
+          "executable": "/usr/local/bin/trivy",
+          "version": "Version: 0.75.0\nVulnerability DB:\n  Version: 2\n  UpdatedAt: 2026-11-15 07:02:44.492376642 +0000 UTC\n  NextUpdate: 2026-11-16 07:02:44.492376261 +0000 UTC\n  DownloadedAt: 2026-11-15 13:31:07.670949704 +0000 UTC\nJava DB:\n  Version: 1\n  UpdatedAt: 2026-10-04 01:44:08.185725365 +0000 UTC\n  NextUpdate: 2026-10-07 01:44:08.185724764 +0000 UTC\n  DownloadedAt: 2026-10-04 13:56:54.824317889 +0000 UTC\nCheck Bundle:\n  Digest: sha256:b591e9190cff4aa4e385b1a25bccfd9ecf178d3c77fd194e1410b7ce7e1df058\n  DownloadedAt: 2026-11-15 13:30:03.885695926 +0000 UTC",
+          "version_exit_code": 0
+        },
+        "cwd": "/home/hung/thesis",
+        "input_snapshot": "before_scan",
+        "policy_note": "Không cố định policy/cache; kết quả có thể khác khi policy thay đổi.",
+        "database_snapshot": {
+          "observed_at": "2026-11-15T14:28:46.952465+00:00",
+          "exit_code": 0,
+          "data": {
+            "Version": "0.75.0",
+            "VulnerabilityDB": {
+              "Version": 2,
+              "NextUpdate": "2026-11-16T07:02:44.492376261Z",
+              "UpdatedAt": "2026-11-15T07:02:44.492376642Z",
+              "DownloadedAt": "2026-11-15T13:31:07.670949704Z"
+            },
+            "JavaDB": {
+              "Version": 1,
+              "NextUpdate": "2026-10-07T01:44:08.185724764Z",
+              "UpdatedAt": "2026-10-04T01:44:08.185725365Z",
+              "DownloadedAt": "2026-10-04T13:56:54.824317889Z"
+            },
+            "CheckBundle": {
+              "Digest": "sha256:b591e9190cff4aa4e385b1a25bccfd9ecf178d3c77fd194e1410b7ce7e1df058",
+              "DownloadedAt": "2026-11-15T13:30:03.885695926Z"
+            }
+          }
+        },
+        "environment": {},
+        "configuration_files": [],
+        "configuration_note": "Danh sách cấu hình tham khảo, không phải toàn bộ cấu hình hiệu lực; không suy ra policy version từ phiên bản executable.",
+        "database_after": {
+          "observed_at": "2026-11-15T14:28:47.207852+00:00",
+          "exit_code": 0,
+          "data": {
+            "Version": "0.75.0",
+            "VulnerabilityDB": {
+              "Version": 2,
+              "NextUpdate": "2026-11-16T07:02:44.492376261Z",
+              "UpdatedAt": "2026-11-15T07:02:44.492376642Z",
+              "DownloadedAt": "2026-11-15T13:31:07.670949704Z"
+            },
+            "JavaDB": {
+              "Version": 1,
+              "NextUpdate": "2026-10-07T01:44:08.185724764Z",
+              "UpdatedAt": "2026-10-04T01:44:08.185725365Z",
+              "DownloadedAt": "2026-10-04T13:56:54.824317889Z"
+            },
+            "CheckBundle": {
+              "Digest": "sha256:b591e9190cff4aa4e385b1a25bccfd9ecf178d3c77fd194e1410b7ce7e1df058",
+              "DownloadedAt": "2026-11-15T13:30:03.885695926Z"
+            }
+          }
+        }
+      },
+      "command": [
+        "trivy",
+        "fs",
+        "--scanners",
+        "secret",
+        "--format",
+        "json",
+        "/home/hung/thesis/fixtures/security_review/06-container-seccomp-override.yaml"
+      ],
+      "cwd": "/home/hung/thesis",
+      "started_at": "2026-11-15T14:28:46.952616+00:00",
+      "timeout_seconds": 300.0,
+      "exit_code": 0,
+      "finished_at": "2026-11-15T14:28:47.090231+00:00",
+      "duration_seconds": 0.137692,
+      "trivy_result": {
+        "SchemaVersion": 2,
+        "Trivy": {
+          "Version": "0.75.0"
+        },
+        "ReportID": "01a1df9c-5560-78cb-b1be-12b74e5b135f",
+        "CreatedAt": "2026-11-15T21:28:47.072577985+07:00",
+        "ArtifactName": "/home/hung/thesis/fixtures/security_review/06-container-seccomp-override.yaml",
+        "ArtifactType": "filesystem"
+      },
+      "detected_at": "2026-11-15T14:28:47.090231+00:00",
+      "diagnostics_incomplete": false,
+      "execution_status": "success",
+      "status": "success",
+      "payload_valid": true,
+      "security_summary": {
+        "finding_count": 0,
+        "severity_counts": {
+          "CRITICAL": 0,
+          "HIGH": 0,
+          "MEDIUM": 0,
+          "LOW": 0,
+          "UNKNOWN": 0
+        }
+      },
+      "coverage": {
+        "expected_manifest_files": [
+          "06-container-seccomp-override.yaml"
+        ],
+        "reported_targets": [],
+        "expected_without_target_evidence": [
+          "06-container-seccomp-override.yaml"
+        ],
+        "additional_reported_targets": [],
+        "note": "Secret Results thường chỉ chứa file có finding; vắng target không chứng minh bỏ sót."
+      }
+    }
+  },
+  "warnings": [
+    "Secret Match/Code và diagnostics thô không được đưa vào artifact chuẩn hóa.",
+    "Nguồn YAML thiếu/hash đổi không được dùng để suy resource/container; xem unverified_manifest_contexts.",
+    "Đơn vị gộp gồm target, resource, check, scope Pod/Container, container và message; không gộp chỉ theo check ID."
+  ]
+}

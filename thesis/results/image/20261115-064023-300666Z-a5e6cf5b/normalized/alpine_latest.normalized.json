@@ -1,0 +1,1456 @@
+{
+  "comparison_schema": "image-advisory-units/1",
+  "comparison_units": [
+    {
+      "key": "[\"sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6\",\"amd64\",\"linux\",\"os-pkgs\",\"alpine\",\"os:alpine\",\"musl\",\"1.2.6-r2\",\"CVE-2026-107891\"]",
+      "fingerprint": "92fd406f5324b1c45b02",
+      "image": {
+        "digest": "sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6",
+        "image_id": "sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6",
+        "reference": "alpine:latest",
+        "architecture": "amd64",
+        "os": "linux",
+        "verification": "repo_digest"
+      },
+      "kind": "os-pkgs",
+      "type": "alpine",
+      "target": "os:alpine",
+      "source_package": "musl",
+      "source_version": "1.2.6-r2",
+      "advisory_id": "CVE-2026-107891",
+      "severity": "HIGH",
+      "owners": [
+        "image"
+      ],
+      "binary_packages": [
+        "musl",
+        "musl-utils"
+      ],
+      "occurrences": [
+        {
+          "raw_ref": {
+            "file": "/home/hung/thesis/results/image/20261115-064023-300666Z-a5e6cf5b/raw/trivy/alpine_latest.json",
+            "sha256": "c9a6e591fbb70e5d6f232d63585d625b80cd4edfa234014a38db2670f8bd4651",
+            "json_pointer": "/Results/0/Vulnerabilities/0",
+            "run_id": "4062e911b7f647f1a4554b828540f677",
+            "run_id_verification": "verified",
+            "verification": "verified"
+          },
+          "owner": "image",
+          "package": "musl",
+          "installed": "1.2.6-r2",
+          "fixed": "1.2.6-r3",
+          "severity": "HIGH",
+          "path": null,
+          "target": "alpine:latest (alpine 3.24.2)"
+        },
+        {
+          "raw_ref": {
+            "file": "/home/hung/thesis/results/image/20261115-064023-300666Z-a5e6cf5b/raw/trivy/alpine_latest.json",
+            "sha256": "c9a6e591fbb70e5d6f232d63585d625b80cd4edfa234014a38db2670f8bd4651",
+            "json_pointer": "/Results/0/Vulnerabilities/1",
+            "run_id": "4062e911b7f647f1a4554b828540f677",
+            "run_id_verification": "verified",
+            "verification": "verified"
+          },
+          "owner": "image",
+          "package": "musl-utils",
+          "installed": "1.2.6-r2",
+          "fixed": "1.2.6-r3",
+          "severity": "HIGH",
+          "path": null,
+          "target": "alpine:latest (alpine 3.24.2)"
+        }
+      ],
+      "raw_refs": [
+        {
+          "file": "/home/hung/thesis/results/image/20261115-064023-300666Z-a5e6cf5b/raw/trivy/alpine_latest.json",
+          "sha256": "c9a6e591fbb70e5d6f232d63585d625b80cd4edfa234014a38db2670f8bd4651",
+          "json_pointer": "/Results/0/Vulnerabilities/0",
+          "run_id": "4062e911b7f647f1a4554b828540f677",
+          "run_id_verification": "verified",
+          "verification": "verified"
+        },
+        {
+          "file": "/home/hung/thesis/results/image/20261115-064023-300666Z-a5e6cf5b/raw/trivy/alpine_latest.json",
+          "sha256": "c9a6e591fbb70e5d6f232d63585d625b80cd4edfa234014a38db2670f8bd4651",
+          "json_pointer": "/Results/0/Vulnerabilities/1",
+          "run_id": "4062e911b7f647f1a4554b828540f677",
+          "run_id_verification": "verified",
+          "verification": "verified"
+        }
+      ]
+    },
+    {
+      "key": "[\"sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6\",\"amd64\",\"linux\",\"os-pkgs\",\"alpine\",\"os:alpine\",\"zlib\",\"1.3.2-r0\",\"CVE-2026-4738\"]",
+      "fingerprint": "69137fc1d6307c172dfc",
+      "image": {
+        "digest": "sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6",
+        "image_id": "sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6",
+        "reference": "alpine:latest",
+        "architecture": "amd64",
+        "os": "linux",
+        "verification": "repo_digest"
+      },
+      "kind": "os-pkgs",
+      "type": "alpine",
+      "target": "os:alpine",
+      "source_package": "zlib",
+      "source_version": "1.3.2-r0",
+      "advisory_id": "CVE-2026-4738",
+      "severity": "MEDIUM",
+      "owners": [
+        "image"
+      ],
+      "binary_packages": [
+        "zlib"
+      ],
+      "occurrences": [
+        {
+          "raw_ref": {
+            "file": "/home/hung/thesis/results/image/20261115-064023-300666Z-a5e6cf5b/raw/trivy/alpine_latest.json",
+            "sha256": "c9a6e591fbb70e5d6f232d63585d625b80cd4edfa234014a38db2670f8bd4651",
+            "json_pointer": "/Results/0/Vulnerabilities/3",
+            "run_id": "4062e911b7f647f1a4554b828540f677",
+            "run_id_verification": "verified",
+            "verification": "verified"
+          },
+          "owner": "image",
+          "package": "zlib",
+          "installed": "1.3.2-r0",
+          "fixed": "1.4-r0",
+          "severity": "MEDIUM",
+          "path": null,
+          "target": "alpine:latest (alpine 3.24.2)"
+        }
+      ],
+      "raw_refs": [
+        {
+          "file": "/home/hung/thesis/results/image/20261115-064023-300666Z-a5e6cf5b/raw/trivy/alpine_latest.json",
+          "sha256": "c9a6e591fbb70e5d6f232d63585d625b80cd4edfa234014a38db2670f8bd4651",
+          "json_pointer": "/Results/0/Vulnerabilities/3",
+          "run_id": "4062e911b7f647f1a4554b828540f677",
+          "run_id_verification": "verified",
+          "verification": "verified"
+        }
+      ]
+    },
+    {
+      "key": "[\"sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6\",\"amd64\",\"linux\",\"os-pkgs\",\"alpine\",\"os:alpine\",\"zlib\",\"1.3.2-r0\",\"CVE-2026-85091\"]",
+      "fingerprint": "0f050bf88fa1a26c967b",
+      "image": {
+        "digest": "sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6",
+        "image_id": "sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6",
+        "reference": "alpine:latest",
+        "architecture": "amd64",
+        "os": "linux",
+        "verification": "repo_digest"
+      },
+      "kind": "os-pkgs",
+      "type": "alpine",
+      "target": "os:alpine",
+      "source_package": "zlib",
+      "source_version": "1.3.2-r0",
+      "advisory_id": "CVE-2026-85091",
+      "severity": "HIGH",
+      "owners": [
+        "image"
+      ],
+      "binary_packages": [
+        "zlib"
+      ],
+      "occurrences": [
+        {
+          "raw_ref": {
+            "file": "/home/hung/thesis/results/image/20261115-064023-300666Z-a5e6cf5b/raw/trivy/alpine_latest.json",
+            "sha256": "c9a6e591fbb70e5d6f232d63585d625b80cd4edfa234014a38db2670f8bd4651",
+            "json_pointer": "/Results/0/Vulnerabilities/2",
+            "run_id": "4062e911b7f647f1a4554b828540f677",
+            "run_id_verification": "verified",
+            "verification": "verified"
+          },
+          "owner": "image",
+          "package": "zlib",
+          "installed": "1.3.2-r0",
+          "fixed": "1.3.2-r1",
+          "severity": "HIGH",
+          "path": null,
+          "target": "alpine:latest (alpine 3.24.2)"
+        }
+      ],
+      "raw_refs": [
+        {
+          "file": "/home/hung/thesis/results/image/20261115-064023-300666Z-a5e6cf5b/raw/trivy/alpine_latest.json",
+          "sha256": "c9a6e591fbb70e5d6f232d63585d625b80cd4edfa234014a38db2670f8bd4651",
+          "json_pointer": "/Results/0/Vulnerabilities/2",
+          "run_id": "4062e911b7f647f1a4554b828540f677",
+          "run_id_verification": "verified",
+          "verification": "verified"
+        }
+      ]
+    }
+  ],
+  "schema": "trivy-normalized/1",
+  "normalization_version": 4,
+  "run_id": "4062e911b7f647f1a4554b828540f677",
+  "source_file": "/home/hung/thesis/results/image/20261115-064023-300666Z-a5e6cf5b/raw/trivy/alpine_latest.json",
+  "source_sha256": "c9a6e591fbb70e5d6f232d63585d625b80cd4edfa234014a38db2670f8bd4651",
+  "artifact": "alpine:latest",
+  "trivy": "0.75.0",
+  "image": {
+    "reference": "alpine:latest",
+    "tags": [
+      "alpine:latest"
+    ],
+    "digests": [
+      "alpine@sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6"
+    ],
+    "image_id": "sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6",
+    "os_family": "alpine",
+    "os_name": "3.24.2",
+    "os_eosl": null,
+    "size": 8704000,
+    "layers": 1,
+    "architecture": "amd64",
+    "created": "2026-09-17T20:37:20.889221879Z",
+    "scanned_at": "2026-11-15T13:40:23.801251635+07:00"
+  },
+  "secrets": [],
+  "package_inventory": [
+    {
+      "target": "alpine:latest (alpine 3.24.2)",
+      "class": "os-pkgs",
+      "type": "alpine",
+      "packages": [
+        {
+          "ID": "alpine-baselayout@3.7.2-r1",
+          "Name": "alpine-baselayout",
+          "Identifier": {
+            "PURL": "pkg:apk/alpine/alpine-baselayout@3.7.2-r1?arch=x86_64&distro=3.24.2",
+            "UID": "1b9c543300f8073e"
+          },
+          "Version": "3.7.2-r1",
+          "Arch": "x86_64",
+          "SrcName": "alpine-baselayout",
+          "SrcVersion": "3.7.2-r1",
+          "Licenses": [
+            "GPL-2.0-only"
+          ],
+          "Maintainer": "Natanael Copa <ncopa@alpinelinux.org>",
+          "DependsOn": [
+            "alpine-baselayout-data@3.7.2-r1",
+            "busybox-binsh@1.37.0-r31"
+          ],
+          "Layer": {
+            "Digest": "sha256:e2de96513ba9eb53b431787ec8a65cdde380ac4772a3e4c4b714dcfde2a102b5",
+            "DiffID": "sha256:74d97c428c51a828f9051a7a40a53ff1fc99e54fc30323ce36760701b0b7f711"
+          },
+          "Digest": "sha1:f0fcfdc2f4da058af6473bc45c4eab62916225b2",
+          "InstalledFiles": [
+            "etc/motd",
+            "etc/crontabs/root",
+            "etc/modprobe.d/aliases.conf",
+            "etc/modprobe.d/blacklist.conf",
+            "etc/modprobe.d/i386.conf",
+            "etc/profile.d/20locale.sh",
+            "etc/profile.d/README",
+            "etc/profile.d/color_prompt.sh.disabled",
+            "usr/lib/sysctl.d/00-alpine.conf",
+            "var/lock",
+            "var/run",
+            "var/spool/mail",
+            "var/spool/cron/crontabs"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "alpine-baselayout-data@3.7.2-r1",
+          "Name": "alpine-baselayout-data",
+          "Identifier": {
+            "PURL": "pkg:apk/alpine/alpine-baselayout-data@3.7.2-r1?arch=x86_64&distro=3.24.2",
+            "UID": "fcc3cd90122d8aa7"
+          },
+          "Version": "3.7.2-r1",
+          "Arch": "x86_64",
+          "SrcName": "alpine-baselayout",
+          "SrcVersion": "3.7.2-r1",
+          "Licenses": [
+            "GPL-2.0-only"
+          ],
+          "Maintainer": "Natanael Copa <ncopa@alpinelinux.org>",
+          "Layer": {
+            "Digest": "sha256:e2de96513ba9eb53b431787ec8a65cdde380ac4772a3e4c4b714dcfde2a102b5",
+            "DiffID": "sha256:74d97c428c51a828f9051a7a40a53ff1fc99e54fc30323ce36760701b0b7f711"
+          },
+          "Digest": "sha1:c6f9bded17d844b6f1b0bb5766d2c35c0d5c8508",
+          "InstalledFiles": [
+            "etc/fstab",
+            "etc/group",
+            "etc/hostname",
+            "etc/hosts",
+            "etc/inittab",
+            "etc/modules",
+            "etc/mtab",
+            "etc/nsswitch.conf",
+            "etc/passwd",
+            "etc/profile",
+            "etc/protocols",
+            "etc/services",
+            "etc/shadow",
+            "etc/shells",
+            "etc/sysctl.conf"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "alpine-keys@2.6-r0",
+          "Name": "alpine-keys",
+          "Identifier": {
+            "PURL": "pkg:apk/alpine/alpine-keys@2.6-r0?arch=x86_64&distro=3.24.2",
+            "UID": "cb1f6c8fa74713e0"
+          },
+          "Version": "2.6-r0",
+          "Arch": "x86_64",
+          "SrcName": "alpine-keys",
+          "SrcVersion": "2.6-r0",
+          "Licenses": [
+            "MIT"
+          ],
+          "Maintainer": "Natanael Copa <ncopa@alpinelinux.org>",
+          "Layer": {
+            "Digest": "sha256:e2de96513ba9eb53b431787ec8a65cdde380ac4772a3e4c4b714dcfde2a102b5",
+            "DiffID": "sha256:74d97c428c51a828f9051a7a40a53ff1fc99e54fc30323ce36760701b0b7f711"
+          },
+          "Digest": "sha1:d8d6b80e53c059a77e4915da78ba964f3ffea240",
+          "InstalledFiles": [
+            "etc/apk/keys/alpine-devel@lists.alpinelinux.org-4a6a0840.rsa.pub",
+            "etc/apk/keys/alpine-devel@lists.alpinelinux.org-5261cecb.rsa.pub",
+            "etc/apk/keys/alpine-devel@lists.alpinelinux.org-6165ee59.rsa.pub",
+            "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-4a6a0840.rsa.pub",
+            "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-5243ef4b.rsa.pub",
+            "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-524d27bb.rsa.pub",
+            "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-5261cecb.rsa.pub",
+            "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-58199dcc.rsa.pub",
+            "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-58cbb476.rsa.pub",
+            "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-58e4f17d.rsa.pub",
+            "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-5e69ca50.rsa.pub",
+            "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-60ac2099.rsa.pub",
+            "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-6165ee59.rsa.pub",
+            "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-61666e3f.rsa.pub",
+            "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-616a9724.rsa.pub",
+            "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-616abc23.rsa.pub",
+            "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-616ac3bc.rsa.pub",
+            "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-616adfeb.rsa.pub",
+            "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-616ae350.rsa.pub",
+            "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-616db30d.rsa.pub",
+            "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-66ba20fe.rsa.pub",
+            "usr/share/apk/keys/aarch64/alpine-devel@lists.alpinelinux.org-58199dcc.rsa.pub",
+            "usr/share/apk/keys/aarch64/alpine-devel@lists.alpinelinux.org-616ae350.rsa.pub",
+            "usr/share/apk/keys/armhf/alpine-devel@lists.alpinelinux.org-524d27bb.rsa.pub",
+            "usr/share/apk/keys/armhf/alpine-devel@lists.alpinelinux.org-616a9724.rsa.pub",
+            "usr/share/apk/keys/armv7/alpine-devel@lists.alpinelinux.org-524d27bb.rsa.pub",
+            "usr/share/apk/keys/armv7/alpine-devel@lists.alpinelinux.org-616adfeb.rsa.pub",
+            "usr/share/apk/keys/loongarch64/alpine-devel@lists.alpinelinux.org-66ba20fe.rsa.pub",
+            "usr/share/apk/keys/mips64/alpine-devel@lists.alpinelinux.org-5e69ca50.rsa.pub",
+            "usr/share/apk/keys/ppc64le/alpine-devel@lists.alpinelinux.org-58cbb476.rsa.pub",
+            "usr/share/apk/keys/ppc64le/alpine-devel@lists.alpinelinux.org-616abc23.rsa.pub",
+            "usr/share/apk/keys/riscv64/alpine-devel@lists.alpinelinux.org-60ac2099.rsa.pub",
+            "usr/share/apk/keys/riscv64/alpine-devel@lists.alpinelinux.org-616db30d.rsa.pub",
+            "usr/share/apk/keys/s390x/alpine-devel@lists.alpinelinux.org-58e4f17d.rsa.pub",
+            "usr/share/apk/keys/s390x/alpine-devel@lists.alpinelinux.org-616ac3bc.rsa.pub",
+            "usr/share/apk/keys/x86/alpine-devel@lists.alpinelinux.org-4a6a0840.rsa.pub",
+            "usr/share/apk/keys/x86/alpine-devel@lists.alpinelinux.org-5243ef4b.rsa.pub",
+            "usr/share/apk/keys/x86/alpine-devel@lists.alpinelinux.org-61666e3f.rsa.pub",
+            "usr/share/apk/keys/x86_64/alpine-devel@lists.alpinelinux.org-4a6a0840.rsa.pub",
+            "usr/share/apk/keys/x86_64/alpine-devel@lists.alpinelinux.org-5261cecb.rsa.pub",
+            "usr/share/apk/keys/x86_64/alpine-devel@lists.alpinelinux.org-6165ee59.rsa.pub"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "alpine-release@3.24.2-r0",
+          "Name": "alpine-release",
+          "Identifier": {
+            "PURL": "pkg:apk/alpine/alpine-release@3.24.2-r0?arch=x86_64&distro=3.24.2",
+            "UID": "c8c46806ee8e6495"
+          },
+          "Version": "3.24.2-r0",
+          "Arch": "x86_64",
+          "SrcName": "alpine-base",
+          "SrcVersion": "3.24.2-r0",
+          "Licenses": [
+            "MIT"
+          ],
+          "Maintainer": "Natanael Copa <ncopa@alpinelinux.org>",
+          "DependsOn": [
+            "alpine-keys@2.6-r0"
+          ],
+          "Layer": {
+            "Digest": "sha256:e2de96513ba9eb53b431787ec8a65cdde380ac4772a3e4c4b714dcfde2a102b5",
+            "DiffID": "sha256:74d97c428c51a828f9051a7a40a53ff1fc99e54fc30323ce36760701b0b7f711"
+          },
+          "Digest": "sha1:6fd1be469ca235e9c62f1b73fa3e5bffafdeb6b5",
+          "InstalledFiles": [
+            "etc/alpine-release",
+            "etc/issue",
+            "etc/os-release",
+            "etc/secfixes.d/alpine",
+            "usr/lib/os-release"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "apk-tools@3.0.8-r0",
+          "Name": "apk-tools",
+          "Identifier": {
+            "PURL": "pkg:apk/alpine/apk-tools@3.0.8-r0?arch=x86_64&distro=3.24.2",
+            "UID": "b263128765588ada"
+          },
+          "Version": "3.0.8-r0",
+          "Arch": "x86_64",
+          "SrcName": "apk-tools",
+          "SrcVersion": "3.0.8-r0",
+          "Licenses": [
+            "GPL-2.0-only"
+          ],
+          "Maintainer": "Natanael Copa <ncopa@alpinelinux.org>",
+          "DependsOn": [
+            "ca-certificates-bundle@20260909-r0",
+            "libapk@3.0.8-r0",
+            "libcrypto3@3.5.8-r0",
+            "musl@1.2.6-r2",
+            "zlib@1.3.2-r0"
+          ],
+          "Layer": {
+            "Digest": "sha256:e2de96513ba9eb53b431787ec8a65cdde380ac4772a3e4c4b714dcfde2a102b5",
+            "DiffID": "sha256:74d97c428c51a828f9051a7a40a53ff1fc99e54fc30323ce36760701b0b7f711"
+          },
+          "Digest": "sha1:786130a8f2d3ac69fc316118757b7e8151b8b8c3",
+          "InstalledFiles": [
+            "sbin/apk"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "busybox@1.37.0-r31",
+          "Name": "busybox",
+          "Identifier": {
+            "PURL": "pkg:apk/alpine/busybox@1.37.0-r31?arch=x86_64&distro=3.24.2",
+            "UID": "771020c43c8440bf"
+          },
+          "Version": "1.37.0-r31",
+          "Arch": "x86_64",
+          "SrcName": "busybox",
+          "SrcVersion": "1.37.0-r31",
+          "Licenses": [
+            "GPL-2.0-only"
+          ],
+          "Maintainer": "Sören Tempel <soeren+alpine@soeren-tempel.net>",
+          "DependsOn": [
+            "musl@1.2.6-r2"
+          ],
+          "Layer": {
+            "Digest": "sha256:e2de96513ba9eb53b431787ec8a65cdde380ac4772a3e4c4b714dcfde2a102b5",
+            "DiffID": "sha256:74d97c428c51a828f9051a7a40a53ff1fc99e54fc30323ce36760701b0b7f711"
+          },
+          "Digest": "sha1:b5405ebc02f7dd8be95b6265c54b243d5456ab8f",
+          "InstalledFiles": [
+            "bin/busybox",
+            "etc/securetty",
+            "etc/busybox-paths.d/busybox",
+            "etc/logrotate.d/acpid",
+            "etc/network/if-up.d/dad",
+            "etc/udhcpc/udhcpc.conf",
+            "usr/share/udhcpc/default.script"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "busybox-binsh@1.37.0-r31",
+          "Name": "busybox-binsh",
+          "Identifier": {
+            "PURL": "pkg:apk/alpine/busybox-binsh@1.37.0-r31?arch=x86_64&distro=3.24.2",
+            "UID": "1ec8a3d5d2b63297"
+          },
+          "Version": "1.37.0-r31",
+          "Arch": "x86_64",
+          "SrcName": "busybox",
+          "SrcVersion": "1.37.0-r31",
+          "Licenses": [
+            "GPL-2.0-only"
+          ],
+          "Maintainer": "Sören Tempel <soeren+alpine@soeren-tempel.net>",
+          "DependsOn": [
+            "busybox@1.37.0-r31"
+          ],
+          "Layer": {
+            "Digest": "sha256:e2de96513ba9eb53b431787ec8a65cdde380ac4772a3e4c4b714dcfde2a102b5",
+            "DiffID": "sha256:74d97c428c51a828f9051a7a40a53ff1fc99e54fc30323ce36760701b0b7f711"
+          },
+          "Digest": "sha1:5cbd14acc6f1804c5bac6c77dc2c492f010b0fc7",
+          "InstalledFiles": [
+            "bin/sh"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "ca-certificates-bundle@20260909-r0",
+          "Name": "ca-certificates-bundle",
+          "Identifier": {
+            "PURL": "pkg:apk/alpine/ca-certificates-bundle@20260909-r0?arch=x86_64&distro=3.24.2",
+            "UID": "4769f08c913e6b6c"
+          },
+          "Version": "20260909-r0",
+          "Arch": "x86_64",
+          "SrcName": "ca-certificates",
+          "SrcVersion": "20260909-r0",
+          "Licenses": [
+            "MPL-2.0",
+            "MIT"
+          ],
+          "Maintainer": "Natanael Copa <ncopa@alpinelinux.org>",
+          "Layer": {
+            "Digest": "sha256:e2de96513ba9eb53b431787ec8a65cdde380ac4772a3e4c4b714dcfde2a102b5",
+            "DiffID": "sha256:74d97c428c51a828f9051a7a40a53ff1fc99e54fc30323ce36760701b0b7f711"
+          },
+          "Digest": "sha1:791237cee877988893a354b5f6c9c44f35d4edb9",
+          "InstalledFiles": [
+            "etc/ssl/cert.pem",
+            "etc/ssl/certs/ca-certificates.crt",
+            "etc/ssl1.1/cert.pem",
+            "etc/ssl1.1/certs"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "libapk@3.0.8-r0",
+          "Name": "libapk",
+          "Identifier": {
+            "PURL": "pkg:apk/alpine/libapk@3.0.8-r0?arch=x86_64&distro=3.24.2",
+            "UID": "3bc45fb01b4ba719"
+          },
+          "Version": "3.0.8-r0",
+          "Arch": "x86_64",
+          "SrcName": "apk-tools",
+          "SrcVersion": "3.0.8-r0",
+          "Licenses": [
+            "GPL-2.0-only"
+          ],
+          "Maintainer": "Natanael Copa <ncopa@alpinelinux.org>",
+          "DependsOn": [
+            "libcrypto3@3.5.8-r0",
+            "libssl3@3.5.8-r0",
+            "musl@1.2.6-r2",
+            "zlib@1.3.2-r0"
+          ],
+          "Layer": {
+            "Digest": "sha256:e2de96513ba9eb53b431787ec8a65cdde380ac4772a3e4c4b714dcfde2a102b5",
+            "DiffID": "sha256:74d97c428c51a828f9051a7a40a53ff1fc99e54fc30323ce36760701b0b7f711"
+          },
+          "Digest": "sha1:b93ce9573c1d0db3eea7ce32841ad0857abc4a54",
+          "InstalledFiles": [
+            "usr/lib/libapk.so.3.0.0"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "libcrypto3@3.5.8-r0",
+          "Name": "libcrypto3",
+          "Identifier": {
+            "PURL": "pkg:apk/alpine/libcrypto3@3.5.8-r0?arch=x86_64&distro=3.24.2",
+            "UID": "4299bba2ba9c96aa"
+          },
+          "Version": "3.5.8-r0",
+          "Arch": "x86_64",
+          "SrcName": "openssl",
+          "SrcVersion": "3.5.8-r0",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "Maintainer": "Natanael Copa <ncopa@alpinelinux.org>",
+          "DependsOn": [
+            "musl@1.2.6-r2"
+          ],
+          "Layer": {
+            "Digest": "sha256:e2de96513ba9eb53b431787ec8a65cdde380ac4772a3e4c4b714dcfde2a102b5",
+            "DiffID": "sha256:74d97c428c51a828f9051a7a40a53ff1fc99e54fc30323ce36760701b0b7f711"
+          },
+          "Digest": "sha1:1b3b9fc0c136f4936932bcb2ec21499f0ae5dfd3",
+          "InstalledFiles": [
+            "etc/ssl/ct_log_list.cnf",
+            "etc/ssl/ct_log_list.cnf.dist",
+            "etc/ssl/openssl.cnf",
+            "etc/ssl/openssl.cnf.dist",
+            "usr/lib/libcrypto.so.3",
+            "usr/lib/engines-3/afalg.so",
+            "usr/lib/engines-3/capi.so",
+            "usr/lib/engines-3/loader_attic.so",
+            "usr/lib/engines-3/padlock.so",
+            "usr/lib/ossl-modules/legacy.so"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "libssl3@3.5.8-r0",
+          "Name": "libssl3",
+          "Identifier": {
+            "PURL": "pkg:apk/alpine/libssl3@3.5.8-r0?arch=x86_64&distro=3.24.2",
+            "UID": "f290ab59b88b1c4a"
+          },
+          "Version": "3.5.8-r0",
+          "Arch": "x86_64",
+          "SrcName": "openssl",
+          "SrcVersion": "3.5.8-r0",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "Maintainer": "Natanael Copa <ncopa@alpinelinux.org>",
+          "DependsOn": [
+            "libcrypto3@3.5.8-r0",
+            "musl@1.2.6-r2"
+          ],
+          "Layer": {
+            "Digest": "sha256:e2de96513ba9eb53b431787ec8a65cdde380ac4772a3e4c4b714dcfde2a102b5",
+            "DiffID": "sha256:74d97c428c51a828f9051a7a40a53ff1fc99e54fc30323ce36760701b0b7f711"
+          },
+          "Digest": "sha1:5f9b1e55d821953d2e2b1db322dad70a3b5041ea",
+          "InstalledFiles": [
+            "usr/lib/libssl.so.3"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "musl@1.2.6-r2",
+          "Name": "musl",
+          "Identifier": {
+            "PURL": "pkg:apk/alpine/musl@1.2.6-r2?arch=x86_64&distro=3.24.2",
+            "UID": "1f8cb44befe503d4"
+          },
+          "Version": "1.2.6-r2",
+          "Arch": "x86_64",
+          "SrcName": "musl",
+          "SrcVersion": "1.2.6-r2",
+          "Licenses": [
+            "MIT"
+          ],
+          "Maintainer": "Natanael Copa <ncopa@alpinelinux.org>",
+          "Layer": {
+            "Digest": "sha256:e2de96513ba9eb53b431787ec8a65cdde380ac4772a3e4c4b714dcfde2a102b5",
+            "DiffID": "sha256:74d97c428c51a828f9051a7a40a53ff1fc99e54fc30323ce36760701b0b7f711"
+          },
+          "Digest": "sha1:0f7e5827e4e1a73631beda27b78431a8ba240e05",
+          "InstalledFiles": [
+            "lib/ld-musl-x86_64.so.1",
+            "lib/libc.musl-x86_64.so.1"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "musl-utils@1.2.6-r2",
+          "Name": "musl-utils",
+          "Identifier": {
+            "PURL": "pkg:apk/alpine/musl-utils@1.2.6-r2?arch=x86_64&distro=3.24.2",
+            "UID": "4497482ec1d943e1"
+          },
+          "Version": "1.2.6-r2",
+          "Arch": "x86_64",
+          "SrcName": "musl",
+          "SrcVersion": "1.2.6-r2",
+          "Licenses": [
+            "MIT",
+            "BSD-2-Clause",
+            "GPL-2.0-or-later"
+          ],
+          "Maintainer": "Natanael Copa <ncopa@alpinelinux.org>",
+          "DependsOn": [
+            "musl@1.2.6-r2",
+            "scanelf@1.3.9-r1"
+          ],
+          "Layer": {
+            "Digest": "sha256:e2de96513ba9eb53b431787ec8a65cdde380ac4772a3e4c4b714dcfde2a102b5",
+            "DiffID": "sha256:74d97c428c51a828f9051a7a40a53ff1fc99e54fc30323ce36760701b0b7f711"
+          },
+          "Digest": "sha1:75ada3c48d63ec5d87c42fdf934a3fdd11298dc5",
+          "InstalledFiles": [
+            "sbin/ldconfig",
+            "usr/bin/getconf",
+            "usr/bin/getent",
+            "usr/bin/iconv",
+            "usr/bin/ldd"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "scanelf@1.3.9-r1",
+          "Name": "scanelf",
+          "Identifier": {
+            "PURL": "pkg:apk/alpine/scanelf@1.3.9-r1?arch=x86_64&distro=3.24.2",
+            "UID": "936394657a1626fb"
+          },
+          "Version": "1.3.9-r1",
+          "Arch": "x86_64",
+          "SrcName": "pax-utils",
+          "SrcVersion": "1.3.9-r1",
+          "Licenses": [
+            "GPL-2.0-only"
+          ],
+          "Maintainer": "Natanael Copa <ncopa@alpinelinux.org>",
+          "DependsOn": [
+            "musl@1.2.6-r2"
+          ],
+          "Layer": {
+            "Digest": "sha256:e2de96513ba9eb53b431787ec8a65cdde380ac4772a3e4c4b714dcfde2a102b5",
+            "DiffID": "sha256:74d97c428c51a828f9051a7a40a53ff1fc99e54fc30323ce36760701b0b7f711"
+          },
+          "Digest": "sha1:013f903d0ba219673aebbdd04f74bb5ed82b01f0",
+          "InstalledFiles": [
+            "usr/bin/scanelf"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "ssl_client@1.37.0-r31",
+          "Name": "ssl_client",
+          "Identifier": {
+            "PURL": "pkg:apk/alpine/ssl_client@1.37.0-r31?arch=x86_64&distro=3.24.2",
+            "UID": "d42e31f15a4ce47a"
+          },
+          "Version": "1.37.0-r31",
+          "Arch": "x86_64",
+          "SrcName": "busybox",
+          "SrcVersion": "1.37.0-r31",
+          "Licenses": [
+            "GPL-2.0-only"
+          ],
+          "Maintainer": "Sören Tempel <soeren+alpine@soeren-tempel.net>",
+          "DependsOn": [
+            "libcrypto3@3.5.8-r0",
+            "libssl3@3.5.8-r0",
+            "musl@1.2.6-r2"
+          ],
+          "Layer": {
+            "Digest": "sha256:e2de96513ba9eb53b431787ec8a65cdde380ac4772a3e4c4b714dcfde2a102b5",
+            "DiffID": "sha256:74d97c428c51a828f9051a7a40a53ff1fc99e54fc30323ce36760701b0b7f711"
+          },
+          "Digest": "sha1:c220f4a5125a313af733e98def94132bb1e9d40d",
+          "InstalledFiles": [
+            "usr/bin/ssl_client"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "zlib@1.3.2-r0",
+          "Name": "zlib",
+          "Identifier": {
+            "PURL": "pkg:apk/alpine/zlib@1.3.2-r0?arch=x86_64&distro=3.24.2",
+            "UID": "e37054a2982d6c16"
+          },
+          "Version": "1.3.2-r0",
+          "Arch": "x86_64",
+          "SrcName": "zlib",
+          "SrcVersion": "1.3.2-r0",
+          "Licenses": [
+            "Zlib"
+          ],
+          "Maintainer": "Natanael Copa <ncopa@alpinelinux.org>",
+          "DependsOn": [
+            "musl@1.2.6-r2"
+          ],
+          "Layer": {
+            "Digest": "sha256:e2de96513ba9eb53b431787ec8a65cdde380ac4772a3e4c4b714dcfde2a102b5",
+            "DiffID": "sha256:74d97c428c51a828f9051a7a40a53ff1fc99e54fc30323ce36760701b0b7f711"
+          },
+          "Digest": "sha1:dd4c3d102acaef2a71a1495951d55fabc8680613",
+          "InstalledFiles": [
+            "usr/lib/libz.so.1",
+            "usr/lib/libz.so.1.3.2"
+          ],
+          "AnalyzedBy": "apk"
+        }
+      ]
+    }
+  ],
+  "misconfigurations": 0,
+  "summary": {
+    "raw_findings": {
+      "count": 4,
+      "findings_or_units": 4,
+      "severity": {
+        "CRITICAL": 0,
+        "HIGH": 3,
+        "MEDIUM": 1,
+        "LOW": 0,
+        "UNKNOWN": 0
+      },
+      "critical_high": 3,
+      "unique_advisory_ids": 3,
+      "unique_cve_ids": 3,
+      "unique_non_cve_ids": 0
+    },
+    "after_dedupe_by_source": {
+      "findings_or_units": 3,
+      "severity": {
+        "CRITICAL": 0,
+        "HIGH": 2,
+        "MEDIUM": 1,
+        "LOW": 0,
+        "UNKNOWN": 0
+      },
+      "critical_high": 2,
+      "unique_advisory_ids": 3,
+      "unique_cve_ids": 3,
+      "unique_non_cve_ids": 0
+    },
+    "runtime_scope": {
+      "findings_or_units": 3,
+      "severity": {
+        "CRITICAL": 0,
+        "HIGH": 2,
+        "MEDIUM": 1,
+        "LOW": 0,
+        "UNKNOWN": 0
+      },
+      "critical_high": 2,
+      "unique_advisory_ids": 3,
+      "unique_cve_ids": 3,
+      "unique_non_cve_ids": 0,
+      "source_packages": 2,
+      "source_package_groups": 2,
+      "distinct_source_packages": 2,
+      "fixable_units": 3,
+      "unfixed_units": 0
+    },
+    "kernel_headers_scope": {
+      "findings_or_units": 0,
+      "severity": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "MEDIUM": 0,
+        "LOW": 0,
+        "UNKNOWN": 0
+      },
+      "critical_high": 0,
+      "unique_advisory_ids": 0,
+      "unique_cve_ids": 0,
+      "unique_non_cve_ids": 0
+    },
+    "severity_quality": {
+      "severity_source_counts": {
+        "(không có)": 3
+      },
+      "critical_by_source": {},
+      "critical_high_disputed": 0,
+      "critical_high_total": 2,
+      "critical_with_cvss3_below_9": 0,
+      "critical_distro_rates_lower": 0,
+      "titles_cleaned": 0
+    },
+    "raw_missing_severity_source_records": 4,
+    "base_image": {
+      "artifact": "alpine:latest",
+      "notes": [],
+      "os": "alpine 3.24.2",
+      "image_age_days": 58,
+      "created": "2026-09-17T20:37:20.889221879Z",
+      "optional_footprint": {
+        "source_packages": [],
+        "unique_cves": 0,
+        "advisory_units": 0,
+        "critical_high": 0,
+        "assessment": "needs_application_context"
+      }
+    }
+  },
+  "groups": [
+    {
+      "scope": "runtime",
+      "kind": "os",
+      "package_type": "alpine",
+      "source_package": "zlib",
+      "installed_source_version": "1.3.2-r0",
+      "target": "alpine:latest (alpine 3.24.2)",
+      "target_index": 0,
+      "binary_packages": [
+        "zlib"
+      ],
+      "unique_cves": 2,
+      "advisory_units": 2,
+      "unique_cve_ids": 2,
+      "severity": {
+        "CRITICAL": 0,
+        "HIGH": 1,
+        "MEDIUM": 1,
+        "LOW": 0,
+        "UNKNOWN": 0
+      },
+      "worst": "HIGH",
+      "fixable_cves": 2,
+      "unfixed_cves": 0,
+      "unfixed_status": {},
+      "fix_to_version": "",
+      "fixed_version_candidates": [
+        "1.3.2-r1",
+        "1.4-r0"
+      ],
+      "fix_requires_review": true,
+      "disputed_critical_high": 0,
+      "cves": [
+        {
+          "cve": "CVE-2026-85091",
+          "advisory_id": "CVE-2026-85091",
+          "is_cve": true,
+          "severity": "HIGH",
+          "severity_source": "(không có)",
+          "severity_sources": [
+            "(không có)"
+          ],
+          "severity_values": [
+            "HIGH"
+          ],
+          "severity_disagreement": false,
+          "cvss3": 8.1,
+          "vendor": {
+            "azure": "HIGH",
+            "redhat": "HIGH",
+            "ubuntu": "MEDIUM"
+          },
+          "disputed": false,
+          "status": "fixed",
+          "statuses": [
+            "fixed"
+          ],
+          "fixed": "1.3.2-r1",
+          "fixed_versions": [
+            "1.3.2-r1"
+          ],
+          "fix_requires_review": false,
+          "partially_fixable": false,
+          "title": "zlib: zlib: Heap buffer overflow in gz_vacate() allows arbitrary code execution",
+          "title_cleaned": false,
+          "raw_record_count": 1,
+          "occurrences": [
+            {
+              "raw_ref": {
+                "file": "/home/hung/thesis/results/image/20261115-064023-300666Z-a5e6cf5b/raw/trivy/alpine_latest.json",
+                "sha256": "c9a6e591fbb70e5d6f232d63585d625b80cd4edfa234014a38db2670f8bd4651",
+                "json_pointer": "/Results/0/Vulnerabilities/2",
+                "run_id": "4062e911b7f647f1a4554b828540f677",
+                "run_id_verification": "verified",
+                "verification": "verified"
+              },
+              "target_index": 0,
+              "target": "alpine:latest (alpine 3.24.2)",
+              "package": "zlib",
+              "pkg_id": "zlib@1.3.2-r0",
+              "pkg_path": null,
+              "file_path": null,
+              "installed": "1.3.2-r0",
+              "fixed": "1.3.2-r1",
+              "status": "fixed",
+              "severity": "HIGH",
+              "severity_source": null,
+              "source_package": "zlib",
+              "source_version": "1.3.2-r0",
+              "package_type": "alpine",
+              "source_version_basis": "source_inventory",
+              "data_source": {
+                "ID": "alpine",
+                "Name": "Alpine Secdb",
+                "URL": "https://secdb.alpinelinux.org/"
+              },
+              "cvss": {
+                "redhat": {
+                  "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+                  "V3Score": 8.1
+                }
+              },
+              "vendor_severity": {
+                "azure": 3,
+                "redhat": 3,
+                "ubuntu": 2
+              },
+              "layer": {
+                "Digest": "sha256:e2de96513ba9eb53b431787ec8a65cdde380ac4772a3e4c4b714dcfde2a102b5",
+                "DiffID": "sha256:74d97c428c51a828f9051a7a40a53ff1fc99e54fc30323ce36760701b0b7f711"
+              },
+              "primary_url": "https://avd.aquasec.com/nvd/cve-2026-85091",
+              "title": "zlib: zlib: Heap buffer overflow in gz_vacate() allows arbitrary code execution",
+              "description": "zlib 1.2.11 through 1.3.2 contains a heap buffer overflow: after an underlying write() fails, gz_write() returns without resetting strm.next_in, leaving it pointed at the caller's buffer. A later gz* write call then derives a position from the stale pointer and writes past a heap allocation; any write() failure reaches it, including EPIPE on a blocking descriptor, and in versions before 1.3.1.2 the failed write must be followed by a gzclearerr() call.",
+              "fingerprint": "sha256:6c1a5d9ab6d6a8ab532fb605b3e4f80717332314b7f982b50ead324bf7eb29a0"
+            }
+          ]
+        },
+        {
+          "cve": "CVE-2026-4738",
+          "advisory_id": "CVE-2026-4738",
+          "is_cve": true,
+          "severity": "MEDIUM",
+          "severity_source": "(không có)",
+          "severity_sources": [
+            "(không có)"
+          ],
+          "severity_values": [
+            "MEDIUM"
+          ],
+          "severity_disagreement": false,
+          "cvss3": null,
+          "vendor": {
+            "bitnami": "CRITICAL",
+            "julia": "CRITICAL",
+            "ubuntu": "MEDIUM"
+          },
+          "disputed": true,
+          "status": "fixed",
+          "statuses": [
+            "fixed"
+          ],
+          "fixed": "1.4-r0",
+          "fixed_versions": [
+            "1.4-r0"
+          ],
+          "fix_requires_review": false,
+          "partially_fixable": false,
+          "title": "Improper Restriction of Operations within the Bounds of a Memory Buffe ...",
+          "title_cleaned": false,
+          "raw_record_count": 1,
+          "occurrences": [
+            {
+              "raw_ref": {
+                "file": "/home/hung/thesis/results/image/20261115-064023-300666Z-a5e6cf5b/raw/trivy/alpine_latest.json",
+                "sha256": "c9a6e591fbb70e5d6f232d63585d625b80cd4edfa234014a38db2670f8bd4651",
+                "json_pointer": "/Results/0/Vulnerabilities/3",
+                "run_id": "4062e911b7f647f1a4554b828540f677",
+                "run_id_verification": "verified",
+                "verification": "verified"
+              },
+              "target_index": 0,
+              "target": "alpine:latest (alpine 3.24.2)",
+              "package": "zlib",
+              "pkg_id": "zlib@1.3.2-r0",
+              "pkg_path": null,
+              "file_path": null,
+              "installed": "1.3.2-r0",
+              "fixed": "1.4-r0",
+              "status": "fixed",
+              "severity": "MEDIUM",
+              "severity_source": null,
+              "source_package": "zlib",
+              "source_version": "1.3.2-r0",
+              "package_type": "alpine",
+              "source_version_basis": "source_inventory",
+              "data_source": {
+                "ID": "alpine",
+                "Name": "Alpine Secdb",
+                "URL": "https://secdb.alpinelinux.org/"
+              },
+              "cvss": {
+                "bitnami": {
+                  "V40Vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:A/S:P/AU:Y/R:U/V:C/RE:L/U:Amber",
+                  "V40Score": 9.4
+                },
+                "julia": {
+                  "V40Vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:A/S:P/AU:Y/R:U/V:C/RE:L/U:Amber",
+                  "V40Score": 9.4
+                }
+              },
+              "vendor_severity": {
+                "bitnami": 4,
+                "julia": 4,
+                "ubuntu": 2
+              },
+              "layer": {
+                "Digest": "sha256:e2de96513ba9eb53b431787ec8a65cdde380ac4772a3e4c4b714dcfde2a102b5",
+                "DiffID": "sha256:74d97c428c51a828f9051a7a40a53ff1fc99e54fc30323ce36760701b0b7f711"
+              },
+              "primary_url": "https://avd.aquasec.com/nvd/cve-2026-4738",
+              "title": "Improper Restriction of Operations within the Bounds of a Memory Buffe ...",
+              "description": "Improper Restriction of Operations within the Bounds of a Memory Buffer vulnerability in OSGeo gdal (frmts/zlib/contrib/infback9 modules). This vulnerability is associated with program files inftree9.C‎.\n\nThis issue affects gdal: before 3.11.0.",
+              "fingerprint": "sha256:b155ac72a33e4efdc0ccf4526c66f231875d7e028296cefb9cf9971f264f4a8b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scope": "runtime",
+      "kind": "os",
+      "package_type": "alpine",
+      "source_package": "musl",
+      "installed_source_version": "1.2.6-r2",
+      "target": "alpine:latest (alpine 3.24.2)",
+      "target_index": 0,
+      "binary_packages": [
+        "musl",
+        "musl-utils"
+      ],
+      "unique_cves": 1,
+      "advisory_units": 1,
+      "unique_cve_ids": 1,
+      "severity": {
+        "CRITICAL": 0,
+        "HIGH": 1,
+        "MEDIUM": 0,
+        "LOW": 0,
+        "UNKNOWN": 0
+      },
+      "worst": "HIGH",
+      "fixable_cves": 1,
+      "unfixed_cves": 0,
+      "unfixed_status": {},
+      "fix_to_version": "1.2.6-r3",
+      "fixed_version_candidates": [
+        "1.2.6-r3"
+      ],
+      "fix_requires_review": false,
+      "disputed_critical_high": 0,
+      "cves": [
+        {
+          "cve": "CVE-2026-107891",
+          "advisory_id": "CVE-2026-107891",
+          "is_cve": true,
+          "severity": "HIGH",
+          "severity_source": "(không có)",
+          "severity_sources": [
+            "(không có)"
+          ],
+          "severity_values": [
+            "HIGH"
+          ],
+          "severity_disagreement": false,
+          "cvss3": 8.1,
+          "vendor": {
+            "redhat": "HIGH"
+          },
+          "disputed": false,
+          "status": "fixed",
+          "statuses": [
+            "fixed"
+          ],
+          "fixed": "1.2.6-r3",
+          "fixed_versions": [
+            "1.2.6-r3"
+          ],
+          "fix_requires_review": false,
+          "partially_fixable": false,
+          "title": "musl: musl: Arbitrary code execution via integer overflow in regcomp",
+          "title_cleaned": false,
+          "raw_record_count": 2,
+          "occurrences": [
+            {
+              "raw_ref": {
+                "file": "/home/hung/thesis/results/image/20261115-064023-300666Z-a5e6cf5b/raw/trivy/alpine_latest.json",
+                "sha256": "c9a6e591fbb70e5d6f232d63585d625b80cd4edfa234014a38db2670f8bd4651",
+                "json_pointer": "/Results/0/Vulnerabilities/0",
+                "run_id": "4062e911b7f647f1a4554b828540f677",
+                "run_id_verification": "verified",
+                "verification": "verified"
+              },
+              "target_index": 0,
+              "target": "alpine:latest (alpine 3.24.2)",
+              "package": "musl",
+              "pkg_id": "musl@1.2.6-r2",
+              "pkg_path": null,
+              "file_path": null,
+              "installed": "1.2.6-r2",
+              "fixed": "1.2.6-r3",
+              "status": "fixed",
+              "severity": "HIGH",
+              "severity_source": null,
+              "source_package": "musl",
+              "source_version": "1.2.6-r2",
+              "package_type": "alpine",
+              "source_version_basis": "source_inventory",
+              "data_source": {
+                "ID": "alpine",
+                "Name": "Alpine Secdb",
+                "URL": "https://secdb.alpinelinux.org/"
+              },
+              "cvss": {
+                "redhat": {
+                  "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+                  "V3Score": 8.1
+                }
+              },
+              "vendor_severity": {
+                "redhat": 3
+              },
+              "layer": {
+                "Digest": "sha256:e2de96513ba9eb53b431787ec8a65cdde380ac4772a3e4c4b714dcfde2a102b5",
+                "DiffID": "sha256:74d97c428c51a828f9051a7a40a53ff1fc99e54fc30323ce36760701b0b7f711"
+              },
+              "primary_url": "https://avd.aquasec.com/nvd/cve-2026-107891",
+              "title": "musl: musl: Arbitrary code execution via integer overflow in regcomp",
+              "description": "musl libc before 1.2.7, when an untrusted regular expression is used with regcomp, has multiple integer overflows, possibly leading to incorrect allocation sizes and out-of-bounds heap writes.",
+              "fingerprint": "sha256:9ca7098d872ede6499eefab157cd0c461dc78527e1e79f4e111b4f7328825da4"
+            },
+            {
+              "raw_ref": {
+                "file": "/home/hung/thesis/results/image/20261115-064023-300666Z-a5e6cf5b/raw/trivy/alpine_latest.json",
+                "sha256": "c9a6e591fbb70e5d6f232d63585d625b80cd4edfa234014a38db2670f8bd4651",
+                "json_pointer": "/Results/0/Vulnerabilities/1",
+                "run_id": "4062e911b7f647f1a4554b828540f677",
+                "run_id_verification": "verified",
+                "verification": "verified"
+              },
+              "target_index": 0,
+              "target": "alpine:latest (alpine 3.24.2)",
+              "package": "musl-utils",
+              "pkg_id": "musl-utils@1.2.6-r2",
+              "pkg_path": null,
+              "file_path": null,
+              "installed": "1.2.6-r2",
+              "fixed": "1.2.6-r3",
+              "status": "fixed",
+              "severity": "HIGH",
+              "severity_source": null,
+              "source_package": "musl",
+              "source_version": "1.2.6-r2",
+              "package_type": "alpine",
+              "source_version_basis": "source_inventory",
+              "data_source": {
+                "ID": "alpine",
+                "Name": "Alpine Secdb",
+                "URL": "https://secdb.alpinelinux.org/"
+              },
+              "cvss": {
+                "redhat": {
+                  "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+                  "V3Score": 8.1
+                }
+              },
+              "vendor_severity": {
+                "redhat": 3
+              },
+              "layer": {
+                "Digest": "sha256:e2de96513ba9eb53b431787ec8a65cdde380ac4772a3e4c4b714dcfde2a102b5",
+                "DiffID": "sha256:74d97c428c51a828f9051a7a40a53ff1fc99e54fc30323ce36760701b0b7f711"
+              },
+              "primary_url": "https://avd.aquasec.com/nvd/cve-2026-107891",
+              "title": "musl: musl: Arbitrary code execution via integer overflow in regcomp",
+              "description": "musl libc before 1.2.7, when an untrusted regular expression is used with regcomp, has multiple integer overflows, possibly leading to incorrect allocation sizes and out-of-bounds heap writes.",
+              "fingerprint": "sha256:9ce5f8a7baee5d6eada53472aa9d7ac75c71786fc22d251404211a687cec8ddf"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "scan": {
+    "schema": "image-scan-metadata/1",
+    "run_id": "4062e911b7f647f1a4554b828540f677",
+    "output_path": "/home/hung/thesis/results/image/20261115-064023-300666Z-a5e6cf5b/raw/trivy/alpine_latest.json",
+    "requested_image": "alpine:latest",
+    "status": "success",
+    "scanner_exit_code": 0,
+    "wrapper_exit_code": 0,
+    "raw_output_updated": true,
+    "payload_valid": true,
+    "started_at": "2026-11-15T06:40:23.386294+00:00",
+    "finished_at": "2026-11-15T06:40:23.927930+00:00",
+    "duration_seconds": 0.541662,
+    "scan_duration_seconds": 0.252027,
+    "requested_options": {
+      "scanners": [
+        "vuln",
+        "secret"
+      ],
+      "severity": null,
+      "list_all_packages": true,
+      "skip_db_update": false,
+      "trivy_timeout_seconds": 900,
+      "process_timeout_seconds": 930
+    },
+    "configuration": {
+      "environment": {},
+      "configuration_fingerprints": [],
+      "note": "Cấu hình chọn lọc; không phải bản dump toàn bộ cấu hình hiệu lực."
+    },
+    "command": [
+      "trivy",
+      "image",
+      "--format",
+      "json",
+      "--scanners",
+      "vuln,secret",
+      "--list-all-pkgs",
+      "--timeout",
+      "900s",
+      "--output",
+      "/home/hung/thesis/results/image/20261115-064023-300666Z-a5e6cf5b/raw/trivy/alpine_latest.json.4062e911b7f647f1a4554b828540f677.tmp",
+      "alpine:latest"
+    ],
+    "tool_before": {
+      "observed_at": "2026-11-15T06:40:23.554177+00:00",
+      "data": {
+        "Version": "0.75.0",
+        "VulnerabilityDB": {
+          "Version": 2,
+          "NextUpdate": "2026-11-15T07:01:20.721668241Z",
+          "UpdatedAt": "2026-11-14T07:01:20.721668732Z",
+          "DownloadedAt": "2026-11-14T10:17:39.622349241Z"
+        },
+        "JavaDB": {
+          "Version": 1,
+          "NextUpdate": "2026-10-07T01:44:08.185724764Z",
+          "UpdatedAt": "2026-10-04T01:44:08.185725365Z",
+          "DownloadedAt": "2026-10-04T13:56:54.824317889Z"
+        },
+        "CheckBundle": {
+          "Digest": "sha256:b591e9190cff4aa4e385b1a25bccfd9ecf178d3c77fd194e1410b7ce7e1df058",
+          "DownloadedAt": "2026-11-14T10:18:18.662494335Z"
+        }
+      }
+    },
+    "tool_after": {
+      "observed_at": "2026-11-15T06:40:23.925702+00:00",
+      "data": {
+        "Version": "0.75.0",
+        "VulnerabilityDB": {
+          "Version": 2,
+          "NextUpdate": "2026-11-15T07:01:20.721668241Z",
+          "UpdatedAt": "2026-11-14T07:01:20.721668732Z",
+          "DownloadedAt": "2026-11-14T10:17:39.622349241Z"
+        },
+        "JavaDB": {
+          "Version": 1,
+          "NextUpdate": "2026-10-07T01:44:08.185724764Z",
+          "UpdatedAt": "2026-10-04T01:44:08.185725365Z",
+          "DownloadedAt": "2026-10-04T13:56:54.824317889Z"
+        },
+        "CheckBundle": {
+          "Digest": "sha256:b591e9190cff4aa4e385b1a25bccfd9ecf178d3c77fd194e1410b7ce7e1df058",
+          "DownloadedAt": "2026-11-14T10:18:18.662494335Z"
+        }
+      }
+    },
+    "output_sha256": "c9a6e591fbb70e5d6f232d63585d625b80cd4edfa234014a38db2670f8bd4651",
+    "report_id": "01a1ddef-82f9-73cc-8fe8-7bf7b42eb600",
+    "finding_state": "has_findings",
+    "database_note": "Snapshots trước/sau là quan sát metadata DB; không khẳng định DB bất biến trong lúc quét.",
+    "coverage": {
+      "status": "reported",
+      "scope": "reported_image_targets",
+      "diagnostics_incomplete": false,
+      "note": "Reported targets/inventory không chứng minh đã kiểm tra mọi file/package."
+    },
+    "verification": "matched",
+    "run_id_verification": "verified"
+  },
+  "coverage": {
+    "reported_targets": [
+      {
+        "index": 0,
+        "target": "alpine:latest (alpine 3.24.2)",
+        "class": "os-pkgs",
+        "type": "alpine",
+        "package_records": 16,
+        "vulnerability_records": 4,
+        "secret_records": 0
+      }
+    ],
+    "requested_scanners": [
+      "vuln",
+      "secret"
+    ],
+    "note": "Target được báo cáo không chứng minh bao phủ mọi binary hay đường dẫn."
+  },
+  "normalization": {
+    "assessed_at": "2026-11-15T13:40:23.801251+07:00",
+    "processing_run_id": "8e7e9baf204e458f916e76b267443d50",
+    "session_run_id": "4062e911b7f647f1a4554b828540f677",
+    "duration_seconds": 0.002534,
+    "config": {
+      "version": 1,
+      "metadata": {
+        "description": "Cấu hình chuẩn hóa Trivy image; không phải ignore list hoặc luật chấp nhận rủi ro.",
+        "reviewed_on": "2026-10-23",
+        "notes": [
+          "Giữ nguyên severity, nguồn severity và bằng chứng scanner; không xóa finding theo tên package.",
+          "kernel_header_packages chỉ tách nhóm KPI; không kết luận finding là false positive hoặc kernel host an toàn.",
+          "footprint_hints chỉ gợi ý rà soát theo ngữ cảnh ứng dụng; không chứng minh package có thể gỡ.",
+          "Lịch hỗ trợ được đánh giá theo ngày scan. LTS không bảo đảm mọi package đều được vá.",
+          "Normalizer hiện chỉ nhận diện runtime Node.js từ NODE_VERSION; chưa đánh giá vòng đời Python.",
+          "lts_architectures dùng tên kiến trúc từ ImageConfig.architecture và alias tương ứng. ARM 32-bit cần kiểm tra variant riêng nên không tự xác nhận armhf."
+        ]
+      },
+      "kernel_header_packages": {
+        "linux": [
+          "linux-libc-dev"
+        ]
+      },
+      "footprint_hints": [
+        "imagemagick",
+        "git",
+        "subversion",
+        "mercurial",
+        "cmake",
+        "make",
+        "binutils",
+        "gdb"
+      ],
+      "runtime_lifecycle": {
+        "node": {
+          "18": {
+            "end": "2025-04-30",
+            "source": "https://github.com/nodejs/Release/blob/main/schedule.json"
+          },
+          "20": {
+            "end": "2026-04-30",
+            "source": "https://github.com/nodejs/Release/blob/main/schedule.json"
+          },
+          "22": {
+            "end": "2027-04-30",
+            "source": "https://github.com/nodejs/Release/blob/main/schedule.json"
+          },
+          "24": {
+            "end": "2028-04-30",
+            "source": "https://github.com/nodejs/Release/blob/main/schedule.json"
+          },
+          "26": {
+            "end": "2029-04-30",
+            "source": "https://github.com/nodejs/Release/blob/main/schedule.json"
+          }
+        }
+      },
+      "os_lifecycle": {
+        "debian": {
+          "12": {
+            "security_end": "2026-07-11",
+            "lts_end": "2028-06-30",
+            "lts_architectures": [
+              "amd64",
+              "arm64",
+              "386",
+              "i386",
+              "ppc64le",
+              "ppc64el"
+            ],
+            "source": "https://www.debian.org/releases/bookworm/"
+          }
+        }
+      }
+    },
+    "dedupe_key": [
+      "target_index",
+      "kind",
+      "source",
+      "source_version",
+      "advisory_id",
+      "ambiguous_identity_fallback"
+    ],
+    "warnings": [
+      "Các khóa legacy cves/unique_cves/fixable_cves là đơn vị advisory theo source+version+target, không phải số CVE độc lập.",
+      "runtime là phạm vi KPI; không chứng minh mã có thể khai thác hoặc đang được thực thi.",
+      "kernel_headers chỉ là phân loại package; không kết luận host kernel an toàn hoặc phát hiện là false positive.",
+      "Có FixedVersion chỉ chứng minh scanner báo bản sửa; cần xác minh nhánh, khả năng cài đặt và tương thích.",
+      "Không có phát hiện secret không chứng minh đã kiểm tra mọi file."
+    ]
+  },
+  "evidence_verification": {
+    "status": "verified",
+    "references": {
+      "verified": 12
+    },
+    "note": "Hash kiểm tra tính nhất quán, không xác thực nguồn scanner."
+  }
+}

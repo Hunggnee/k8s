@@ -1,0 +1,22 @@
+{
+  "schema": "pdf-render/1",
+  "run_id": "16a9d7440dd148a29378aa5398478b14",
+  "pdf_render_id": "16a9d7440dd148a29378aa5398478b14",
+  "session_run_id": "e793fdb9f432408f890fa310a7a4579e",
+  "started_at": "2026-11-15T14:33:25.911049+00:00",
+  "source_ids": {
+    "scan_run_ids": [
+      "e793fdb9f432408f890fa310a7a4579e"
+    ],
+    "processing_run_id": "397e90709acb40d19a5a062389f08ed6"
+  },
+  "status": "success",
+  "session_id": "20261115-143324-586980Z-b46537fd",
+  "html_sha256": "2fb6bb296c92dc393392c93f5deb665f8e1b3f100675cc618a2c2d2ddc20df76",
+  "renderer_executable": "/home/hung/thesis-env/bin/weasyprint",
+  "renderer_exit_code": 0,
+  "diagnostics": "",
+  "pdf_sha256": "0d09f287bd3824031ac6ea84a9756b7a617093cf99524c3e65a2c9ebc8fdc342",
+  "bytes": 42224,
+  "finished_at": "2026-11-15T14:33:27.152075+00:00"
+}

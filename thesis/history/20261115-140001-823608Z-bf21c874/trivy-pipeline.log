@@ -1,0 +1,4 @@
+[trivy k8s] Context=kubernetes-admin@kubernetes; run_id=e495b017859b4741972319781a71d014; output=/home/hung/thesis/results/k8s/20261115-140001-823608Z-bf21c874/raw/trivy-k8s.json
+[Trivy diagnostics] Xem raw metadata có quyền hạn chế: /home/hung/thesis/results/k8s/20261115-140001-823608Z-bf21c874/raw/trivy-k8s.meta.json
+Misconfig=249; vulnerability=769; secret=0
+Coverage=complete; metadata=/home/hung/thesis/results/k8s/20261115-140001-823608Z-bf21c874/raw/trivy-k8s.meta.json

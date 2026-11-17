@@ -1,0 +1,25 @@
+{
+  "schema": "output-stage/1",
+  "kind": "scan-manifest",
+  "started_at": "2026-11-15T14:28:44.338966+00:00",
+  "command": [
+    "/home/hung/thesis/scanners/scan_manifest.py",
+    "/home/hung/thesis/fixtures/security_review/06-container-seccomp-override.yaml",
+    "--result-dir",
+    "/home/hung/thesis/results/manifest/20261115-142844-242072Z-0fef3753/raw"
+  ],
+  "inputs": [
+    {
+      "path": "/home/hung/thesis/fixtures/security_review/06-container-seccomp-override.yaml",
+      "sha256": "8a8ba35a2cf895ecd792dc7a0f840b33958fdf525a58dbdc18dadc9f37c154f5",
+      "bytes": 1287
+    }
+  ],
+  "session_id": "20261115-142844-242072Z-0fef3753",
+  "run_id": "6008f59cee784847b146b8d89bdd86db",
+  "duration_seconds": 2.871609,
+  "finished_at": "2026-11-15T14:28:47.210604+00:00",
+  "exit_code": 0,
+  "status": "success",
+  "extra_output_dirs": []
+}

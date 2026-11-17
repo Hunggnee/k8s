@@ -1,0 +1,1 @@
+﻿scope,vulnerability_id,severity,severity_source,cvss_v3,severity_disputed,source_package,binary_packages,kind,installed_source_version,fixed_version,status,title,vendor_ratings,target,pkg_paths,file_paths,raw_references,occurrences,scan_run_id,processing_run_id

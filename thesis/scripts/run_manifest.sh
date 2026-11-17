@@ -14,15 +14,16 @@
 # Flow:
 #   run_manifest.sh [manifest]
 #        -> scan_manifest.py [manifest]
-#        -> results/manifest/raw/<tool>/...json
+#        -> results/manifest/<session>/raw/<tool>/...json
 #        -> report_manifest.py [manifest]
-#        -> reports/manifest/<manifest>_report.pdf
+#        -> reports/manifest/<session>/<manifest>_report.pdf
 #
 # Không có tham số: giữ nguyên output tổng hợp manifest_report.*
 # Có tham số: output JSON/report riêng theo tên Manifest.
 # ===============================================================================
 
 set -u
+SESSION_COMMAND=("$0" "$@")
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd -- "$SCRIPT_DIR/.." && pwd)"
@@ -30,10 +31,7 @@ PROJECT_ROOT="$(cd -- "$SCRIPT_DIR/.." && pwd)"
 SCANNER="$PROJECT_ROOT/scanners/scan_manifest.py"
 REPORTER="$PROJECT_ROOT/report_module/generators/report_manifest.py"
 NORMALIZER="$PROJECT_ROOT/report_module/normalize/normalize_manifest.py"
-NORMALIZED_DIR="$PROJECT_ROOT/results/manifest/normalized"
 MANIFEST_DIR="$PROJECT_ROOT/manifests"
-RESULT_DIR="$PROJECT_ROOT/results/manifest/raw"
-OUTPUT_DIR="$PROJECT_ROOT/reports/manifest"
 
 RED=''; GREEN=''; YELLOW=''; BLUE=''; NC=''
 if [[ -t 1 ]]; then
@@ -77,7 +75,11 @@ if ! command -v python3 >/dev/null 2>&1; then
     exit 1
 fi
 
-export THESIS_RUN_ID="${THESIS_RUN_ID:-$(python3 -c 'import uuid; print(uuid.uuid4().hex)')}"
+source "$PROJECT_ROOT/scripts/session.sh"
+session_start "$PROJECT_ROOT" "manifest" || exit 1
+NORMALIZED_DIR="$THESIS_RESULTS_DIR/normalized"
+RESULT_DIR="$THESIS_RESULTS_DIR/raw"
+OUTPUT_DIR="$THESIS_REPORTS_DIR"
 
 if [[ ! -f "$SCANNER" ]]; then
     error "Không tìm thấy scanner: $SCANNER"
@@ -145,7 +147,7 @@ else
 fi
 
 SCAN_EXIT=$?
-if [[ $SCAN_EXIT -ne 0 ]]; then
+if [[ $SCAN_EXIT -ne 0 && $SCAN_EXIT -ne 3 ]]; then
     error "scan_manifest.py thất bại (exit code: $SCAN_EXIT)."
     exit "$SCAN_EXIT"
 fi
@@ -223,7 +225,7 @@ if [[ $NORM_EXIT -ne 0 ]]; then
 fi
 python3 "$REPORTER" --normalized "$NORM_FILE" --output-dir "$OUTPUT_DIR"
 REPORT_EXIT=$?
-if [[ $REPORT_EXIT -ne 0 ]]; then
+if [[ $REPORT_EXIT -ne 0 && $REPORT_EXIT -ne 3 ]]; then
     error "report_manifest.py thất bại (exit code: $REPORT_EXIT)."
     exit "$REPORT_EXIT"
 fi
@@ -250,5 +252,9 @@ else
 fi
 
 echo "======================================================================"
-exit 0
+if [[ $REPORT_EXIT -eq 3 ]]; then
+    echo "[WARN] Đã sinh báo cáo cho dữ liệu partial; phiên trả exit 3."
+    exit 3
+fi
+exit "$SCAN_EXIT"
 

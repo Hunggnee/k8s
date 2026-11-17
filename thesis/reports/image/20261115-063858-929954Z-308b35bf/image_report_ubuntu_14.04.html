@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Báo cáo kiểm tra bảo mật Container Image</title>
+<style>
+
+@page { size: A4; margin: 13mm 13mm 15mm 13mm; @bottom-right { content: counter(page) " / " counter(pages); font-size: 8px; color: #777; } }
+* { box-sizing: border-box; }
+body { font-family: Arial, "DejaVu Sans", sans-serif; color: #222; font-size: 11px; line-height: 1.4; margin: 0; }
+h1 { font-size: 23px; margin: 0 0 5px; }
+h2 { font-size: 17px; border-bottom: 1px solid #aaa; padding-bottom: 5px; margin: 20px 0 9px; page-break-after: avoid; }
+h3 { font-size: 14px; margin: 14px 0 6px; page-break-after: avoid; }
+.header { border-bottom: 2px solid #222; padding-bottom: 9px; }
+.meta { font-size: 9px; color: #666; }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 9px 0; }
+.grid.five { grid-template-columns: repeat(5, 1fr); }
+.metric { border: 1px solid #cfcfcf; padding: 7px; text-align: center; border-radius: 4px; }
+.metric b { display: block; font-size: 18px; }
+.metric span { font-size: 8px; color: #666; }
+.severity-card { border: 1px solid #ccc; padding: 6px; text-align: center; border-radius: 4px; }
+.severity-card b { display: block; font-size: 17px; }
+.severity-card span { font-size: 8px; font-weight: 700; }
+.risk-banner { display: flex; justify-content: space-between; align-items: center; border: 1px solid #bbb; border-left: 6px solid #777; padding: 8px 10px; margin: 9px 0; border-radius: 4px; }
+.risk-banner span { display: inline-block; margin-left: 8px; font-size: 15px; font-weight: 800; }
+.risk-count { font-weight: 700; }
+.risk-banner.danger { background: #fff0f0; border-left-color: #b00020; }
+.risk-banner.high-risk { background: #fff6e8; border-left-color: #d97706; }
+.risk-banner.medium-risk { background: #fffde7; border-left-color: #a67c00; }
+.risk-banner.low-risk, .risk-banner.ok { background: #eff9f0; border-left-color: #2e7d32; }
+table { width: 100%; max-width: 100%; table-layout: fixed; border-collapse: collapse; margin: 6px 0 11px; page-break-inside: auto; }
+thead { display: table-header-group; }
+th, td { border: 1px solid #d0d0d0; padding: 4px 5px; vertical-align: top; white-space: normal; overflow-wrap: break-word; overflow-wrap: anywhere; }
+th { background: #f1f1f1; text-align: left; font-size: 9px; }
+td { font-size: 9.5px; }
+.center { text-align: center; }
+.num { text-align: center; font-weight: 600; }
+.small { font-size: 8px; color: #666; font-weight: 400; }
+tr.hl td { background: #eef5ff; }
+code { font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: 8.5px; white-space: normal; overflow-wrap: break-word; overflow-wrap: anywhere; }
+.badge { display: inline-block; padding: 2px 6px; border: 1px solid #999; border-radius: 9px; font-size: 8px; font-weight: 700; white-space: nowrap; }
+.ok { background: #e8f5e9; }
+.danger { background: #ffebee; }
+.neutral { background: #f5f5f5; }
+.critical { background: #ffebee; }
+.high { background: #fff3e0; }
+.medium { background: #fffde7; }
+.low { background: #f1f8e9; }
+.unknown { background: #f5f5f5; }
+.note { background: #f7f7f7; border-left: 4px solid #777; padding: 7px 9px; margin: 8px 0; font-size: 9.5px; }
+.note.warn { background: #fff0f0; border-left-color: #b00020; }
+.empty { border: 1px dashed #aaa; padding: 9px; color: #666; margin: 6px 0 10px; }
+.section-note { font-size: 9px; color: #666; margin: 3px 0 6px; }
+.appendix { page-break-before: always; }
+ul { margin-top: 4px; }
+.footer { margin-top: 18px; border-top: 1px solid #ddd; padding-top: 6px; color: #777; font-size: 8px; }
+tr { page-break-inside: avoid; }
+table.info { table-layout: fixed; }
+table.info th { width: 24%; }
+table.overview td:nth-child(n+2) { white-space: nowrap; overflow-wrap: normal; }
+/* Keep column widths at 100%; headers, advisory IDs and versions must wrap. */
+table.pkg-fix, table.pkg-nofix, table.vuln-list { table-layout: fixed; }
+table.pkg-fix th:nth-child(1), table.pkg-fix td:nth-child(1) { width: 4%; }
+table.pkg-fix th:nth-child(2), table.pkg-fix td:nth-child(2) { width: 18%; }
+table.pkg-fix th:nth-child(3), table.pkg-fix td:nth-child(3) { width: 10%; }
+table.pkg-fix th:nth-child(4), table.pkg-fix td:nth-child(4) { width: 25%; }
+table.pkg-fix th:nth-child(5), table.pkg-fix td:nth-child(5) { width: 11%; }
+table.pkg-fix th:nth-child(6), table.pkg-fix td:nth-child(6) { width: 19%; }
+table.pkg-fix th:nth-child(7), table.pkg-fix td:nth-child(7) { width: 13%; }
+table.pkg-nofix th:nth-child(1), table.pkg-nofix td:nth-child(1) { width: 4%; }
+table.pkg-nofix th:nth-child(2), table.pkg-nofix td:nth-child(2) { width: 20%; }
+table.pkg-nofix th:nth-child(3), table.pkg-nofix td:nth-child(3) { width: 10%; }
+table.pkg-nofix th:nth-child(4), table.pkg-nofix td:nth-child(4) { width: 19%; }
+table.pkg-nofix th:nth-child(5), table.pkg-nofix td:nth-child(5) { width: 11%; }
+table.pkg-nofix th:nth-child(6), table.pkg-nofix td:nth-child(6) { width: 23%; }
+table.pkg-nofix th:nth-child(7), table.pkg-nofix td:nth-child(7) { width: 13%; }
+table.pkg-fix td:nth-child(1), table.pkg-nofix td:nth-child(1), table.vuln-list .finding-summary td:first-child { white-space: nowrap; }
+table.package-paths { table-layout: fixed; }
+table.package-paths th:nth-child(1) { width: 23%; }
+table.package-paths th:nth-child(2) { width: 47%; }
+table.package-paths th:nth-child(3) { width: 30%; }
+table.package-paths code, table.provenance code { white-space: normal; overflow-wrap: anywhere; word-break: break-all; }
+table.vuln-list tbody.finding { page-break-inside: auto; break-inside: auto; }
+table.vuln-list .finding-summary { page-break-after: avoid; break-after: avoid; }
+table.vuln-list .raw-reference-row td {
+    width: auto; white-space: normal; padding: 3px 6px; background: #f8fafc;
+    border-top-style: dotted; overflow-wrap: anywhere; word-break: break-all;
+}
+table.vuln-list .raw-reference-row code { white-space: normal; overflow-wrap: anywhere; word-break: break-all; }
+@media screen {
+    body { max-width: 1120px; margin: 24px auto; padding: 0 18px; font-size: 13px; }
+    th, td { font-size: 12px; }
+    .small, .section-note, .meta { font-size: 11px; }
+    code { font-size: 11px; }
+    .badge { font-size: 10px; }
+    .note { font-size: 12px; }
+}
+@media print {
+    body { max-width: none; margin: 0; padding: 0; }
+    a { color: #222; text-decoration: none; }
+}
+
+</style>
+<style>
+.report-navigation{border:1px solid #cbd5e1;background:#f8fafc;padding:12px 16px;margin:18px 0}
+.report-navigation ol{columns:2;column-gap:28px;margin:6px 0;padding-left:20px}
+.report-navigation li{margin:4px 0;break-inside:avoid}
+.report-navigation a{color:#164c8c;text-decoration:underline;overflow-wrap:anywhere}
+.report-navigation p{margin:4px 0 8px}.report-files{font-size:11px}
+.scan-status{border-left:3px solid #52799b;background:#f1f5f9;padding:8px 10px;font-size:12px}
+h2[id]{scroll-margin-top:12px}
+@media print{.report-files{display:none}.report-navigation{break-inside:avoid}}
+</style></head>
+<body>
+
+<div class="header">
+<h1>Báo cáo kiểm tra bảo mật Container Image</h1>
+<div class="meta">
+Generated: 15/11/2026 13:39:48 +0700<br>
+Image: <code>ubuntu:14.04</code> &nbsp;|&nbsp; Trivy: <b>0.75.0</b> &nbsp;|&nbsp; OS: <b>ubuntu 14.04</b>
+</div>
+</div>
+
+<div class="grid">
+<div class="metric"><b>0</b><span>ĐƠN VỊ ADVISORY (RUNTIME)</span></div>
+<div class="metric"><b>0</b><span>CRITICAL + HIGH</span></div>
+<div class="metric"><b>0</b><span>CÓ FIXEDVERSION</span></div>
+<div class="metric"><b>0</b><span>SECRETS</span></div>
+</div>
+
+<div class="risk-banner ok"><div><b>Mức cao nhất phát hiện</b><span>NO FINDING</span></div>
+<div class="risk-count">0 Critical/High (runtime)</div></div>
+
+<div class="note warn"><b>Evidence chưa được xác minh đầy đủ:</b> xem trạng thái tại từng raw reference; dữ liệu lịch sử có thể thiếu nguồn/hash.</div><div class="note warn"><b>Hệ điều hành đã hết hỗ trợ (EOSL):</b> ubuntu 14.04 không còn nhận bản vá bảo mật từ nhà phát hành.</div><div class="note">
+<b>Cách đọc:</b> số liệu đã được <b>chuẩn hóa</b>: (1) gom theo <b>source package</b> và bỏ trùng giữa các binary package,
+(2) tách riêng kernel headers khỏi KPI chính, (3) hiển thị đủ 5 mức severity kèm nguồn đánh giá.
+Bảng chi tiết advisory chỉ liệt kê từ mức <b>HIGH</b> trở lên và có giới hạn số dòng. Danh sách đầy đủ (mọi scope, mọi severity) nằm trong <code>image_report_ubuntu_14.04.csv</code>.
+</div>
+
+<nav class="report-navigation" aria-label="Mục lục báo cáo"><p><b>Phiên xử lý:</b> <code>20261115-063858-929954Z-308b35bf</code></p><p class="report-files"><a href="../index.html">Chỉ mục các phiên image</a> · <a href="../../../results/image/20261115-063858-929954Z-308b35bf/raw/trivy/ubuntu_14.04.json">JSON: ubuntu_14.04.json</a> · <a href="../../../results/image/20261115-063858-929954Z-308b35bf/raw/trivy/ubuntu_14.04.meta.json">JSON: ubuntu_14.04.meta.json</a> · <a href="../../../results/image/20261115-063858-929954Z-308b35bf/normalized/ubuntu_14.04.normalized.json">JSON: ubuntu_14.04.normalized.json</a> · <a href="image_report_ubuntu_14.04.csv">CSV: image_report_ubuntu_14.04.csv</a> · <a href="../../../results/image/20261115-063858-929954Z-308b35bf/session.meta.json">Metadata phiên</a></p><b>Mục lục</b><ol><li><a href="#section-1">1. Thông tin image</a></li><li><a href="#section-2">2. Tổng quan kết quả</a></li><li><a href="#section-3">3. Đánh giá base image</a></li><li><a href="#section-4">4. Nhóm source có FixedVersion được Trivy ghi nhận</a></li><li><a href="#section-5">5. Nhóm source chưa được Trivy ghi nhận FixedVersion</a></li><li><a href="#section-6">6. Kernel headers (tách riêng)</a></li><li><a href="#section-7">7. Chất lượng đánh giá severity</a></li><li><a href="#section-8">8. Secret Detection</a></li><li><a href="#section-9">Phụ lục A — Advisory từ mức HIGH trở lên (phạm vi runtime)</a></li><li><a href="#section-10">Phụ lục B — Đường dẫn package/file</a></li><li><a href="#section-11">Phụ lục C — Truy vết lần quét</a></li><li><a href="#section-12">Ghi chú</a></li></ol></nav><h2 id="section-1">1. Thông tin image</h2>
+<table class="info"><tbody><tr><th>Image</th><td><code>ubuntu:14.04</code></td></tr><tr><th>Tag</th><td><code>ubuntu:14.04</code></td></tr><tr><th>Digest</th><td><code>ubuntu@sha256:64483f3496c1373bfd55348e88694d1c4d0c9b660dee6bfef5e12f43b9933b30</code></td></tr><tr><th>Image ID</th><td><code>sha256:13b66b487594a1f2b75396013bc05d29d9f527852d96c5577cc4f187559875d0</code></td></tr><tr><th>Hệ điều hành</th><td>ubuntu 14.04 &nbsp;<span class="badge danger">HẾT HỖ TRỢ (EOSL)</span></td></tr><tr><th>Kích thước / Layer</th><td>206.4 MB / 3 layer</td></tr><tr><th>Kiến trúc</th><td>amd64</td></tr><tr><th>Build lúc</th><td>2021-03-25T22:33:44.754436368Z (2060 ngày trước lúc quét)</td></tr><tr><th>Quét lúc / Trivy</th><td>2026-11-15T13:39:48.204631819+07:00 / 0.75.0</td></tr></tbody></table>
+<p class="scan-status"><b>Thực thi:</b> success · <b>Xác minh:</b> matched · <b>Coverage:</b> reported · <b>Phạm vi coverage:</b> reported_image_targets<br>Reported targets/inventory không chứng minh đã kiểm tra mọi file/package.</p>
+
+<h2 id="section-2">2. Tổng quan kết quả</h2>
+<div class="grid five"><div class="severity-card critical"><b>0</b><span>CRITICAL</span></div><div class="severity-card high"><b>0</b><span>HIGH</span></div><div class="severity-card medium"><b>0</b><span>MEDIUM</span></div><div class="severity-card low"><b>0</b><span>LOW</span></div><div class="severity-card unknown"><b>0</b><span>UNKNOWN</span></div></div>
+<p class="section-note">Phạm vi runtime: 0 đơn vị advisory thuộc 0 nhóm source,
+tương ứng 0 tên source package; 0 advisory ID duy nhất,
+gồm 0 CVE và 0 mã khác CVE.
+Mỗi đơn vị phân biệt target, loại package, source, phiên bản source và advisory ID.
+Phạm vi runtime là cách phân nhóm KPI, không chứng minh mã đang chạy hoặc có thể khai thác.
+Nếu Trivy dùng <code>--severity</code>, các mức bị lọc không xuất hiện.</p>
+<table class="overview"><thead><tr><th>Cách đếm</th><th>Số mục</th><th>Critical + High</th></tr></thead><tbody><tr><td>Bản ghi advisory thô do Trivy báo cáo</td><td class='num'>0</td><td class='num'>0</td></tr><tr><td>Sau khi gom theo target + source + phiên bản + advisory</td><td class='num'>0</td><td class='num'>0</td></tr><tr class="hl"><td><b>Phạm vi runtime</b> (không gồm kernel headers) — số liệu dùng trong báo cáo</td><td class='num'>0</td><td class='num'>0</td></tr><tr><td>Kernel headers (tách riêng, mục 6)</td><td class='num'>0</td><td class='num'>0</td></tr></tbody></table><p class="section-note">Toàn image: 0 advisory ID duy nhất, gồm 0 CVE và 0 mã khác CVE. Đơn vị xử lý là (target, loại package, source package, phiên bản source, advisory ID); một advisory có thể tạo nhiều đơn vị. CVE duy nhất được đếm theo ID trên toàn image.</p>
+<table class="overview"><thead><tr><th>Nhóm (phạm vi runtime)</th><th>Đơn vị advisory</th><th>Nhóm source</th><th>Có FixedVersion</th><th>Mức cao nhất</th></tr></thead><tbody><tr><td><b>Vulnerability</b></td><td class='num'>0</td><td class='num'>0</td><td class='num'>-</td><td><span class="badge ok">NO FINDING</span></td></tr></tbody></table>
+
+<h2 id="section-3">3. Đánh giá base image</h2>
+<table class="info"><tbody><tr><th>Runtime</th><td>Không có mốc EOL trong bảng tra cứu — cần kiểm tra thủ công.</td></tr><tr><th>Ngày đánh giá vòng đời</th><td>2026-11-15T13:39:48.204631+07:00</td></tr><tr><th>Tuổi image</th><td>2060 ngày kể từ lúc build; tag mutable nên dùng digest để cố định.</td></tr></tbody></table><p class="section-note">Mốc vòng đời lấy từ report_module/config/image_normalization.json; nguồn chính thức được lưu trong JSON chuẩn hóa.</p>
+
+<h2 id="section-4">4. Nhóm source có FixedVersion được Trivy ghi nhận</h2>
+<p class="section-note">Package OS: rebuild image trên base image đã cập nhật (hoặc <code>apt-get upgrade</code> trong Dockerfile). Package ứng dụng: nâng dependency tương ứng.
+Mỗi dòng là một nhóm target/source/phiên bản. FixedVersion giữ thông tin phiên bản sửa do scanner cung cấp;
+khi có nhiều nhánh, cần chọn nhánh phù hợp và kiểm tra tương thích. Không suy ra nâng một phiên bản sẽ xử lý toàn bộ advisory.</p>
+<div class="empty">Không có nhóm source nào được Trivy ghi nhận FixedVersion.</div>
+
+<h2 id="section-5">5. Nhóm source chưa được Trivy ghi nhận FixedVersion</h2>
+<p class="section-note">Thiếu FixedVersion trong dữ liệu Trivy không chứng minh rằng không tồn tại bản sửa hoặc nâng package không thể xử lý. Cần đối chiếu advisory, repository và thời điểm cập nhật DB trước khi chọn biện pháp.</p>
+<div class="empty">Không có nhóm source nào thiếu FixedVersion.</div>
+
+<h2 id="section-6">6. Kernel headers (tách riêng)</h2>
+<div class="empty">Không có package kernel headers.</div>
+
+<h2 id="section-7">7. Chất lượng đánh giá severity</h2>
+<p class="section-note">Trivy chọn một nhãn severity từ nhiều nguồn (distro, NVD, GHSA...). Các nguồn có thể đánh giá khác nhau, nên Critical/High không đồng nghĩa với khả năng khai thác cao. Số liệu dưới đây thuộc phạm vi runtime. Trivy không kèm EPSS/KEV; muốn xếp ưu tiên theo khả năng khai thác cần đối chiếu nguồn ngoài.</p><table class="info"><tbody><tr><th>Critical/High có nguồn lệch ≥ 2 bậc</th><td><b>0</b>/0 (0%)</td></tr><tr><th>Critical mà distro đánh giá ≤ Medium</th><td><b>0</b>/0</td></tr><tr><th>Nguồn quyết định nhãn Critical</th><td>—</td></tr></tbody></table>
+
+<h2 id="section-8">8. Secret Detection</h2>
+<div class="empty">Trivy không báo phát hiện secret trong JSON; không chứng minh mọi file đã được kiểm tra.</div>
+<p class="section-note">Giá trị secret không được đưa vào báo cáo.</p>
+
+<div class="appendix">
+<h2 id="section-9">Phụ lục A — Advisory từ mức HIGH trở lên (phạm vi runtime)</h2>
+<p class="section-note">Mỗi (target, loại package, source, phiên bản source, advisory ID) một mục. Tham chiếu JSON gốc nằm ở hàng riêng dưới từng mục và được giữ đầy đủ. Một mã có thể xuất hiện ở nhiều phiên bản; đơn vị có FixedVersion được xếp trước trong cùng mức severity.</p>
+<div class="empty">Không có finding nào ở mức yêu cầu.</div>
+
+<h2 id="section-10">Phụ lục B — Đường dẫn package/file</h2>
+<div class="empty">Không có đường dẫn package/file trong evidence chuẩn hóa. Có thể scanner không cung cấp hoặc JSON dùng định dạng chuẩn hóa cũ; không suy ra package không tồn tại.</div>
+
+<h2 id="section-11">Phụ lục C — Truy vết lần quét</h2>
+<table class="info provenance"><tbody><tr><th>Run ID lần quét</th><td>8819afe4415943aab4556b1e47fdc172</td></tr><tr><th>Run ID xử lý dữ liệu</th><td>9e32197aa83f4369b0304d4975f6fa43</td></tr><tr><th>Xác minh metadata</th><td>Khớp SHA-256 lúc chuẩn hóa</td></tr><tr><th>Trạng thái thực thi</th><td>Scan thành công, payload hợp lệ</td></tr><tr><th>SHA-256 JSON thô</th><td><code>a6bf7580b136d62c4690bf1d6782771fd8e9ae14fa838cf4bd33bfed829cb236</code></td></tr><tr><th>Report ID</th><td>01a1ddee-f7ec-7996-af7f-97665e42e3a9</td></tr><tr><th>Exit code scanner / wrapper</th><td>0 / 0</td></tr><tr><th>Bắt đầu / kết thúc</th><td>2026-11-15T06:38:59.046136+00:00 / 2026-11-15T06:39:48.403053+00:00</td></tr><tr><th>Thời gian wrapper / scanner</th><td>49.356947 / 48.91905 giây</td></tr><tr><th>Scanner được yêu cầu</th><td>vuln, secret</td></tr><tr><th>Bộ lọc severity được yêu cầu</th><td>Không truyền --severity</td></tr><tr><th>Lệnh được ghi nhận</th><td><code>trivy image --format json --scanners vuln,secret --list-all-pkgs --timeout 900s --output /home/hung/thesis/results/image/20261115-063858-929954Z-308b35bf/raw/trivy/ubuntu_14.04.json.8819afe4415943aab4556b1e47fdc172.tmp ubuntu:14.04</code></td></tr><tr><th>DB quan sát trước scan</th><td>UpdatedAt: 2026-11-14T07:01:20.721668732Z; DownloadedAt: 2026-11-14T10:17:39.622349241Z</td></tr><tr><th>DB quan sát sau scan</th><td>UpdatedAt: 2026-11-14T07:01:20.721668732Z; DownloadedAt: 2026-11-14T10:17:39.622349241Z</td></tr></tbody></table><p class="section-note">Trạng thái và hash được ghi nhận lúc chuẩn hóa. Snapshot DB trước/sau không chứng minh DB bất biến khi quét. Scanner được yêu cầu không chứng minh mọi binary hay đường dẫn đã được kiểm tra. Không đưa stdout/stderr hoặc giá trị secret vào phần truy vết này.</p>
+
+<h2 id="section-12">Ghi chú</h2>
+<ul>
+<li>Script này chỉ làm reporting, không chạy lại Trivy và không sửa JSON gốc; chuẩn hóa do <code>normalize_image.py</code> thực hiện.</li>
+<li>Có <code>FixedVersion</code> nghĩa là scanner báo phiên bản sửa; cần xác minh nhánh, khả năng cài đặt và tính tương thích. Thiếu trường này chỉ phản ánh dữ liệu scanner tại thời điểm quét.</li>
+<li>Báo cáo chỉ gồm package OS và package ứng dụng mà Trivy nhận diện; bản thân runtime (vd. binary Node.js) có thể không được quét, cần đối chiếu riêng với thông báo bảo mật của nhà phát hành.</li>
+<li>Báo cáo là lớp trình bày kết quả, không thay thế bước phân tích và đánh giá thủ công.</li>
+</ul>
+</div>
+
+<div class="footer">Generated from ubuntu_14.04.json</div>
+</body>
+</html>

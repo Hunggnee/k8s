@@ -13,14 +13,15 @@ Bốn bước (theo thứ tự):
     4. Đánh giá base image theo ngày scan và config/image_normalization.json.
 
 Config riêng: --config <file.json>. Sidecar <input>.meta.json được kiểm tra SHA-256.
-Giữ schema trivy-normalized/1 cho generator hiện tại; normalization_version=2
-bổ sung advisory IDs, evidence, coverage và provenance. Khóa legacy *_cves
+Giữ schema trivy-normalized/1 cho generator hiện tại; normalization_version=4
+bổ sung raw JSON Pointer và run ID lần quét/lần xử lý; giữ advisory IDs,
+evidence, coverage và provenance. Khóa legacy *_cves
 trong group là số đơn vị advisory, được giữ để tương thích báo cáo.
 
 Cách dùng:
-    python3 report_module/normalize/normalize_image.py results/image/raw/trivy/node_18.json
-    python3 report_module/normalize/normalize_image.py results/image/raw/trivy/node_18.json \
-        -o results/image/normalized/node_18.normalized.json
+    python3 report_module/normalize/normalize_image.py results/image/<session>/raw/trivy/node_18.json
+    python3 report_module/normalize/normalize_image.py results/image/<session>/raw/trivy/node_18.json \
+        -o results/image/<session>/normalized/node_18.normalized.json
 
 Dùng như thư viện:
     from report_module.normalize.normalize_image import normalize
@@ -35,6 +36,8 @@ import copy
 import json
 import re
 import sys
+import time
+import os
 from collections import Counter
 from datetime import date, datetime, timezone
 from functools import cmp_to_key
@@ -42,8 +45,18 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from report_module.sessions import (
+    session_entrypoint,
+    output_file as session_file,
+    ensure_new_files,
+    record_inputs,
+)
 from report_module.image_cluster_comparison import image_units
 from report_module.paths import CONFIG_DIR
+from report_module.common import new_run_id, processing_run_id
+from report_module.contracts import validate_image_payload, scan_metadata as validate_scan_metadata
+from report_module.privacy import sanitized, secret_values
+from report_module.provenance import raw_reference, raw_source, verified_run_id, trivy_results
 
 SCHEMA = "trivy-normalized/1"
 SEV_ORDER = ["CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN"]
@@ -55,8 +68,11 @@ CVE_ID = re.compile(r"CVE-\d{4}-\d{4,}$")
 
 
 def load_config(path: Path | None = None) -> dict[str, Any]:
-    config = json.loads((path or DEFAULT_CONFIG).read_text(encoding="utf-8"))
-    if not isinstance(config, dict) or config.get("version") != 1:
+    return validate_config(json.loads((path or DEFAULT_CONFIG).read_text(encoding="utf-8")))
+
+
+def validate_config(config):
+    if not isinstance(config, dict) or type(config.get('version')) is not int or config.get("version") != 1:
         raise ValueError("Config image phải là object có version=1.")
     for key in ("runtime_lifecycle", "os_lifecycle", "kernel_header_packages"):
         if not isinstance(config.get(key), dict):
@@ -76,7 +92,19 @@ def load_config(path: Path | None = None) -> dict[str, Any]:
                     raise ValueError(f"Lifecycle {product} {version} thiếu nguồn.")
                 for field in ("end", "security_end", "lts_end"):
                     if field in record:
-                        date.fromisoformat(record[field])
+                        if not isinstance(record[field], str):
+                            raise ValueError('Lifecycle date phải là string ISO')
+                        try:
+                            date.fromisoformat(record[field])
+                        except ValueError:
+                            raise ValueError('Lifecycle date không hợp lệ') from None
+                if table == 'os_lifecycle':
+                    if not all(isinstance(record.get(f), str) for f in ('security_end', 'lts_end')):
+                        raise ValueError('OS lifecycle thiếu security_end/lts_end')
+                    if record['security_end'] > record['lts_end']:
+                        raise ValueError('OS security_end phải trước hoặc bằng lts_end')
+                    if 'lts_architectures' in record and (not isinstance(record['lts_architectures'], list) or not all(isinstance(x, str) for x in record['lts_architectures'])):
+                        raise ValueError('lts_architectures phải là array string')
     return config
 
 
@@ -91,18 +119,20 @@ def read_scan_metadata(path: Path) -> dict[str, Any]:
         if not isinstance(meta, dict):
             raise ValueError("Metadata root không phải object")
         matched = hashlib.sha256(path.read_bytes()).hexdigest() == meta.get("output_sha256")
-        keys = ("schema", "status", "scanner_exit_code", "wrapper_exit_code",
+        keys = ("schema", "run_id", "output_path", "requested_image", "status", "scanner_exit_code", "wrapper_exit_code",
                 "raw_output_updated", "payload_valid", "started_at", "finished_at",
                 "duration_seconds", "scan_duration_seconds", "requested_options",
                 "configuration", "command", "tool_before", "tool_after",
                 "output_sha256", "report_id", "finding_state", "database_note",
-                "error_type", "error_message", "cleanup_error", "compression")
+                "error_type", "error_message", "cleanup_error", "compression", "coverage")
         out = {k: meta[k] for k in keys if k in meta}
         out["verification"] = "matched" if matched else "mismatch"
+        out.setdefault("run_id", None)
+        out["run_id_verification"] = "verified" if verified_run_id(out) else "unavailable"
         if not matched:
             out["status"] = "unknown"
             out["note"] = "Hash sidecar không khớp: không dùng trạng thái của lần chạy khác."
-        return out
+        return sanitized(out)
     except (OSError, ValueError, TypeError) as exc:
         return {"verification": "invalid", "status": "unknown", "note": str(exc)}
 
@@ -197,7 +227,8 @@ def vendor_spread(vendor: dict[str, int] | None) -> tuple[int, str | None, str |
 
 
 def best_cvss(cvss: dict[str, Any] | None) -> float | None:
-    scores = [v.get("V3Score") for v in (cvss or {}).values() if v.get("V3Score") is not None]
+    scores = [v.get("V3Score") for v in (cvss or {}).values()
+              if isinstance(v, dict) and v.get("V3Score") is not None]
     return max(scores) if scores else None
 
 
@@ -215,16 +246,15 @@ def worst(sevs: list[str]) -> str:
 # --------------------------------------------------------------------------- #
 def normalize(data: dict[str, Any], now: datetime | None = None, *,
               config: dict[str, Any] | None = None,
-              scan_metadata: dict[str, Any] | None = None) -> dict[str, Any]:
-    if not isinstance(data, dict) or data.get("ArtifactType") not in (None, "container_image"):
-        raise ValueError("Đầu vào phải là JSON Trivy image.")
-    if not any(k in data for k in ("SchemaVersion", "ArtifactName", "Results")):
-        raise ValueError("Không nhận diện được JSON Trivy.")
-    results = data.get("Results")
-    results = [] if results is None else results
-    if not isinstance(results, list):
-        raise ValueError("Results phải là array hoặc null.")
-    config = load_config() if config is None else config
+              scan_metadata: dict[str, Any] | None = None,
+              source: dict[str, Any] | None = None) -> dict[str, Any]:
+    started = time.monotonic()
+    if scan_metadata is not None:
+        validate_scan_metadata(scan_metadata)
+    validate_image_payload(data)
+    results = trivy_results(data)
+    source = {**(source or {}), "run_id": verified_run_id(scan_metadata)}
+    config = load_config() if config is None else validate_config(config)
     # Cố định ngày đánh giá theo lần scan; caller vẫn có thể truyền now.
     now = now or parse_ts(data.get("CreatedAt")) or datetime.now(timezone.utc)
     if now.tzinfo is None:
@@ -246,23 +276,33 @@ def normalize(data: dict[str, Any], now: datetime | None = None, *,
             raise ValueError("Packages/Vulnerabilities phải là array object hoặc null.")
         for package in packages:
             if package.get("SrcName"):
-                ver = package.get("SrcVersion", "")
-                if package.get("SrcRelease"):
-                    ver += "-" + package["SrcRelease"]
-                if package.get("SrcEpoch"):
+                ver = package.get("SrcVersion") or ""
+                if package.get("SrcVersion") and package.get("SrcRelease"):
+                    ver += "-" + str(package["SrcRelease"])
+                if package.get("SrcVersion") and package.get("SrcEpoch"):
                     ver = f"{package['SrcEpoch']}:{ver}"
-                src_of[package.get("ID", "")] = (package["SrcName"], ver)
+                pkg_id = package.get("ID")
+                if pkg_id:
+                    identity = (package["SrcName"], ver)
+                    if pkg_id in src_of and src_of[pkg_id] != identity:
+                        raise ValueError("Packages có ID trùng nhưng source/version khác nhau")
+                    src_of[pkg_id] = identity
         targets.append({"index": index, "target": target, "class": r.get("Class"),
                         "type": r.get("Type"), "package_records": len(packages),
                         "vulnerability_records": len(vulnerabilities),
                         "secret_records": len(r.get("Secrets") or [])})
-        for v in vulnerabilities:
+        for vulnerability_index, v in enumerate(vulnerabilities):
             advisory = v.get("VulnerabilityID")
             if not isinstance(advisory, str) or not advisory or not v.get("PkgName"):
                 raise ValueError("Phát hiện thiếu VulnerabilityID/PkgName.")
             src, version = src_of.get(v.get("PkgID", ""), (
-                v["PkgName"], v.get("InstalledVersion", ""))) if kind == "os" else (
-                v["PkgName"], v.get("InstalledVersion", ""))
+                v["PkgName"], v.get("InstalledVersion") or "")) if kind == "os" else (
+                v["PkgName"], v.get("InstalledVersion") or "")
+            source_version_missing = kind == 'os' and v.get('PkgID') in src_of and not version
+            if not source_version_missing:
+                version = version or v.get("InstalledVersion") or ""
+            fallback = (json.dumps([v['PkgName'], v.get('InstalledVersion'), vulnerability_index if not v.get('InstalledVersion') else None], separators=(',', ':'))
+                        if source_version_missing else str(vulnerability_index) if not version else '')
             severity = (v.get("Severity") or "UNKNOWN").upper()
             if severity not in SEV_RANK:
                 raise ValueError(f"Severity không hợp lệ: {severity}")
@@ -271,17 +311,22 @@ def normalize(data: dict[str, Any], now: datetime | None = None, *,
             raw.append({
                 "cve": advisory, "pkg": v["PkgName"], "src": src, "src_ver": version,
                 "kind": kind, "target_index": index, "target": target,
+                "package_type": r.get("Type"),
+                "identity_fallback": fallback,
                 "installed": v.get("InstalledVersion", ""), "fixed": v.get("FixedVersion") or "",
-                "status": v.get("Status", ""), "severity": severity,
+                "status": v.get("Status") or "", "severity": severity,
                 "sev_source": v.get("SeveritySource") or "(không có)",
                 "cvss3": best_cvss(v.get("CVSS")), "cvss": v.get("CVSS") or {},
                 "vendor": {k: VENDOR_SEV.get(n, str(n)) for k, n in (v.get("VendorSeverity") or {}).items()},
                 "spread": spread, "title": title, "title_cleaned": cleaned,
-                "evidence": {"target_index": index, "target": target, "package": v["PkgName"],
+                "evidence": {"raw_ref": raw_reference(source, "Results", index, "Vulnerabilities", vulnerability_index),
+                             "target_index": index, "target": target, "package": v["PkgName"],
                              "pkg_id": v.get("PkgID"), "pkg_path": v.get("PkgPath"),
                              "file_path": v.get("FilePath"), "installed": v.get("InstalledVersion"),
                              "fixed": v.get("FixedVersion") or "", "status": v.get("Status"),
                              "severity": severity, "severity_source": v.get("SeveritySource"),
+                             "source_package": src, "source_version": version, "package_type": r.get("Type"),
+                             "source_version_basis": 'unknown' if source_version_missing else 'source_inventory' if v.get('PkgID') in src_of else 'binary_fallback',
                              "data_source": v.get("DataSource"), "cvss": v.get("CVSS") or {},
                              "vendor_severity": v.get("VendorSeverity") or {},
                              "layer": v.get("Layer"), "primary_url": v.get("PrimaryURL"),
@@ -291,11 +336,11 @@ def normalize(data: dict[str, Any], now: datetime | None = None, *,
 
     units = {}
     for f in raw:
-        key = (f["target_index"], f["kind"], f["src"], f["src_ver"], f["cve"])
+        key = (f["target_index"], f["kind"], f["src"], f["src_ver"], f["cve"], f["identity_fallback"])
         u = units.get(key)
         if u is None:
             u = units[key] = {**f, "binaries": set(), "fixed_all": set(), "occurrences": [],
-                              "severity_sources": set(), "statuses": set(), "record_count": 0}
+                              "severity_sources": set(), "severity_values": set(), "statuses": set(), "record_count": 0}
         elif SEV_RANK[f["severity"]] < SEV_RANK[u["severity"]]:
             # Severity, nguồn, CVSS và title luôn đến từ cùng bản ghi đại diện.
             for field in ("severity", "sev_source", "cvss3", "cvss", "vendor", "title", "title_cleaned", "status"):
@@ -303,6 +348,7 @@ def normalize(data: dict[str, Any], now: datetime | None = None, *,
         u["spread"] = max(u["spread"], f["spread"])
         u["binaries"].add(f["pkg"])
         u["severity_sources"].add(f["sev_source"])
+        u['severity_values'].add(f['severity'])
         u["statuses"].add(f["status"])
         u["record_count"] += 1
         u["occurrences"].append(f["evidence"])
@@ -315,28 +361,34 @@ def normalize(data: dict[str, Any], now: datetime | None = None, *,
             binary in allowed for binary in u["binaries"])
 
     def fixed_text(u):
-        comparable = u["kind"] == "os" and results[u["target_index"]].get("Type") in ("debian", "ubuntu")
+        comparable = (u["kind"] == "os" and results[u["target_index"]].get("Type") in ("debian", "ubuntu")
+                      and not any("," in v for v in u["fixed_all"]))
         # Mỗi chuỗi là các nhánh sửa do scanner cung cấp; không ép chọn major lớn nhất.
         return max_deb(list(u["fixed_all"])) if comparable else " | ".join(sorted(u["fixed_all"]))
 
     by_src = {}
     for u in units.values():
         scope = "kernel_headers" if is_kernel(u) else "runtime"
-        key = (u["target_index"], u["kind"], u["src"], u["src_ver"], scope)
+        key = (u["target_index"], u["kind"], u["src"], u["src_ver"], scope, u["identity_fallback"])
         by_src.setdefault(key, []).append(u)
     groups = []
-    for (_, kind, src, version, scope), rows in by_src.items():
+    for (_, kind, src, version, scope, _), rows in by_src.items():
         binaries = set().union(*(u["binaries"] for u in rows))
         fixes = sorted(set().union(*(u["fixed_all"] for u in rows)))
         # OS khác Debian không dùng bộ so sánh phiên bản Debian.
-        comparable = kind == "os" and results[rows[0]["target_index"]].get("Type") in ("debian", "ubuntu")
+        comparable = (kind == "os" and results[rows[0]["target_index"]].get("Type") in ("debian", "ubuntu")
+                      and not any("," in f for f in fixes))
         fix_to = max_deb(fixes) if comparable else (fixes[0] if len(fixes) == 1 and "," not in fixes[0] else "")
+        if not version:
+            fix_to = ''
         cves = []
         for u in rows:
             cves.append({"cve": u["cve"], "advisory_id": u["cve"],
                          "is_cve": bool(CVE_ID.fullmatch(u["cve"])),
                          "severity": u["severity"], "severity_source": u["sev_source"],
                          "severity_sources": sorted(u["severity_sources"]),
+                         "severity_values": sorted(u['severity_values']),
+                         "severity_disagreement": len(u['severity_values']) > 1,
                          "cvss3": u["cvss3"], "vendor": u["vendor"], "disputed": u["spread"] >= 2,
                          "status": u["status"], "statuses": sorted(u["statuses"]),
                          "fixed": fixed_text(u), "fixed_versions": sorted(u["fixed_all"]),
@@ -345,7 +397,8 @@ def normalize(data: dict[str, Any], now: datetime | None = None, *,
                          "title": u["title"], "title_cleaned": u["title_cleaned"],
                          "raw_record_count": u["record_count"], "occurrences": u["occurrences"]})
         groups.append({
-            "scope": scope, "kind": kind, "source_package": src, "installed_source_version": version,
+            "scope": scope, "kind": kind, "package_type": rows[0]["package_type"],
+            "source_package": src, "installed_source_version": version,
             "target": rows[0]["target"], "target_index": rows[0]["target_index"],
             "binary_packages": sorted(binaries), "unique_cves": len(rows),
             "advisory_units": len(rows), "unique_cve_ids": len({u["cve"] for u in rows if CVE_ID.fullmatch(u["cve"])}),
@@ -354,7 +407,7 @@ def normalize(data: dict[str, Any], now: datetime | None = None, *,
             "unfixed_cves": sum(not u["fixed_all"] for u in rows),
             "unfixed_status": dict(Counter(u["status"] for u in rows if not u["fixed_all"])),
             "fix_to_version": fix_to, "fixed_version_candidates": fixes,
-            "fix_requires_review": not comparable and (len(fixes) > 1 or any("," in f for f in fixes)),
+            "fix_requires_review": not version or (not comparable and (len(fixes) > 1 or any("," in f for f in fixes))),
             "disputed_critical_high": sum(u["severity"] in ("CRITICAL", "HIGH") and u["spread"] >= 2 for u in rows),
             "cves": sorted(cves, key=lambda c: (SEV_RANK[c["severity"]], not c["fixed"], c["cve"])),
         })
@@ -396,18 +449,28 @@ def normalize(data: dict[str, Any], now: datetime | None = None, *,
         "Có FixedVersion chỉ chứng minh scanner báo bản sửa; cần xác minh nhánh, khả năng cài đặt và tương thích.",
         "Không có phát hiện secret không chứng minh đã kiểm tra mọi file.",
     ]
-    return {"comparison_schema": "image-advisory-units/1", "comparison_units": image_units(data),
-            "schema": SCHEMA, "normalization_version": 2, "artifact": data.get("ArtifactName"),
+    out = {"comparison_schema": "image-advisory-units/1", "comparison_units": image_units(data, source=source),
+            "schema": SCHEMA, "normalization_version": 4,
+            "run_id": verified_run_id(metadata), "source_file": source.get("file"),
+            "source_sha256": source.get("sha256"), "artifact": data.get("ArtifactName"),
             "trivy": (data.get("Trivy") or {}).get("Version"), "image": image_info(data),
-            "secrets": collect_secrets(data),
+            "secrets": collect_secrets(data, source=source),
+            "package_inventory": [{"target": r.get("Target"), "class": r.get("Class"), "type": r.get("Type"),
+                                   "packages": copy.deepcopy(r.get("Packages") or [])} for r in results],
             "misconfigurations": sum(len(r.get("Misconfigurations") or []) for r in results),
             "summary": summary, "groups": groups, "scan": metadata,
             "coverage": {"reported_targets": targets,
                          "requested_scanners": (metadata.get("requested_options") or {}).get("scanners") if metadata.get("verification") == "matched" else None,
                          "note": "Target được báo cáo không chứng minh bao phủ mọi binary hay đường dẫn."},
-            "normalization": {"assessed_at": now.isoformat(), "config": copy.deepcopy(config),
-                              "dedupe_key": ["target_index", "kind", "source", "source_version", "advisory_id"],
+            "normalization": {"assessed_at": now.isoformat(), "processing_run_id": processing_run_id(),
+                              "session_run_id": os.environ.get('THESIS_RUN_ID'),
+                              "duration_seconds": round(time.monotonic() - started, 6),
+                              "config": copy.deepcopy(config),
+                              "dedupe_key": ["target_index", "kind", "source", "source_version", "advisory_id", "ambiguous_identity_fallback"],
                               "warnings": warnings}}
+    if any(not f['src_ver'] for f in raw):
+        warnings.append('Thiếu phiên bản: giữ từng bản ghi riêng, không tự chứng minh trùng lặp.')
+    return sanitized(out, secret_values(data))
 
 
 def image_info(data: dict[str, Any]) -> dict[str, Any]:
@@ -427,12 +490,13 @@ def image_info(data: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def collect_secrets(data: dict[str, Any]) -> list[dict[str, Any]]:
+def collect_secrets(data: dict[str, Any], *, source=None) -> list[dict[str, Any]]:
     """Chỉ giữ metadata của secret; KHÔNG giữ Match/Code để không lộ giá trị."""
     out = []
-    for r in data.get("Results") or []:
-        for sct in r.get("Secrets") or []:
-            out.append({"target": r.get("Target", ""), "rule_id": sct.get("RuleID"),
+    for result_index, r in enumerate(trivy_results(data)):
+        for secret_index, sct in enumerate(r.get("Secrets") or []):
+            out.append({"raw_refs": [raw_reference(source, "Results", result_index, "Secrets", secret_index)],
+                        "target": r.get("Target", ""), "rule_id": sct.get("RuleID"),
                         "severity": (sct.get("Severity") or "UNKNOWN").upper(), "title": sct.get("Title"),
                         "category": sct.get("Category"), "start": sct.get("StartLine"), "end": sct.get("EndLine")})
     return out
@@ -533,16 +597,21 @@ def assess_base_image(data: dict[str, Any], groups, now: datetime,
 
 
 # --------------------------------------------------------------------------- #
+@session_entrypoint("normalize-image")
 def main() -> int:
     ap = argparse.ArgumentParser(description="Chuẩn hóa JSON Trivy (gom source, tách kernel, severity, base image).")
-    ap.add_argument("json_file", type=Path, help="JSON Trivy gốc, thường nằm trong results/image/raw/trivy/.")
-    ap.add_argument("-o", "--output", type=Path, help="Ghi JSON chuẩn hóa, ví dụ results/image/normalized/<tên-input>.normalized.json; bỏ qua để chỉ in tóm tắt.")
+    ap.add_argument("json_file", type=Path, help="JSON Trivy gốc, thường nằm trong results/image/<session>/raw/trivy/.")
+    ap.add_argument("-o", "--output", type=Path, help="Ghi JSON chuẩn hóa, ví dụ results/image/<session>/normalized/<tên-input>.normalized.json; bỏ qua để chỉ in tóm tắt.")
     ap.add_argument("--top", type=int, default=15, help="Số source package in ra (mặc định 15).")
     ap.add_argument("--config", type=Path, default=DEFAULT_CONFIG, help="Config chuẩn hóa image riêng (JSON).")
     args = ap.parse_args()
+    if args.output:
+        record_inputs(args.json_file, args.config, args.json_file.with_suffix(".meta.json"))
 
     data = json.loads(args.json_file.read_text(encoding="utf-8"))
-    res = normalize(data, config=load_config(args.config), scan_metadata=read_scan_metadata(args.json_file))
+    scan = read_scan_metadata(args.json_file)
+    res = normalize(data, config=load_config(args.config), scan_metadata=scan,
+                    source=raw_source(args.json_file, scan))
     s = res["summary"]
 
     print(json.dumps(s, indent=2, ensure_ascii=False))
@@ -553,6 +622,9 @@ def main() -> int:
               f"C/H/M/L/U={sv['CRITICAL']}/{sv['HIGH']}/{sv['MEDIUM']}/{sv['LOW']}/{sv['UNKNOWN']}  "
               f"fix->{g['fix_to_version'] or '-'}")
     if args.output:
+        args.output = session_file(args.output)
+        ensure_new_files(args.output)
+        args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")
         print(f"\nĐã ghi: {args.output}")
     return 0

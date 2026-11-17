@@ -5,13 +5,13 @@ report_kube_hunter.py
 Sinh báo cáo HTML/PDF từ output `kube-hunter --report json`.
 
 Nguồn dữ liệu:
-  - Không có --json: đọc 2 file mặc định trong results/cluster/raw/kube-hunter/
+  - Không có --json: đọc 2 file mặc định trong results/kube-hunter/<session>/raw/
         kube-hunter-master.json   (master)
         kube-hunter-worker.json   (worker)
     Thiếu một trong hai vẫn tạo báo cáo (mục tiêu thiếu được ghi chú rõ trong PDF);
     chỉ báo lỗi khi cả hai đều không có.
   - Có --json: chỉ dùng các file được chỉ định. Có thể truyền đường dẫn đầy đủ
-    hoặc chỉ tên file (sẽ tìm trong results/cluster/raw/kube-hunter/).
+    hoặc chỉ tên file (sẽ tìm trong results/kube-hunter/<session>/raw/).
 
 Ví dụ:
   python report_module/generators/report_kube_hunter.py
@@ -20,8 +20,8 @@ Ví dụ:
   python report_module/generators/report_kube_hunter.py --json a.json b.json --output out/hunter.pdf
 
 Output mặc định (không có --output):
-  reports/cluster/kube-hunter/kube_hunter_report[_<tên>].html / .pdf / .csv
-Khi có --output FILE: chỉ ghi đúng file đó (.pdf hoặc .html); CSV chỉ ghi nếu có --csv.
+  reports/kube-hunter/<session>/kube_hunter_report[_<tên>].html / .pdf / .csv
+Khi có --output FILE: ghi tên file đó trong thư mục timestamp (.pdf hoặc .html); CSV chỉ ghi nếu có --csv.
 
 Yêu cầu PDF: WeasyPrint (`pip install weasyprint`).
 """
@@ -32,6 +32,7 @@ import argparse
 import csv
 import html
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -42,8 +43,23 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from report_module.paths import PROJECT_ROOT, REPORTS_DIR, RESULTS_DIR
-from report_module.common import render_pdf_atomic, provenance_html, read_scan_metadata, validate_hunter_payload
+from report_module.sessions import (
+    session_entrypoint,
+    result_path,
+    report_path,
+    output_directory as session_dir,
+    output_file as session_file,
+    latest_result_dir,
+    ensure_new_files,
+    record_inputs,
+)
+from report_module.paths import PROJECT_ROOT
+from report_module.presentation import enhance_report, scan_status_html
+from report_module.common import (
+    render_pdf_atomic, provenance_html, read_scan_metadata, validate_hunter_payload,
+    atomic_json, now_iso, new_run_id, sha256,
+)
+from report_module.provenance import raw_source, raw_reference, references_html, references_json
 
 SEVERITY_ORDER = ["CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN"]
 SEVERITY_RANK = {"CRITICAL": 4, "HIGH": 3, "MEDIUM": 2, "LOW": 1, "UNKNOWN": 0}
@@ -59,8 +75,13 @@ DEFAULT_FILES = [
 # -----------------------------------------------------------------------------
 
 
+from report_module.privacy import sanitized, redact_text, csv_safe
+from report_module.provenance import verify_references
+from report_module.common import processing_run_id, hunter_report_state
+
+
 def esc(value: Any) -> str:
-    return html.escape("" if value is None else str(value))
+    return html.escape(redact_text("" if value is None else str(value)))
 
 
 def project_root() -> Path:
@@ -146,7 +167,7 @@ def load_kube_hunter(path: Path) -> dict[str, Any]:
     if not isinstance(data, dict):
         raise ValueError(f"JSON phải có root là object: {path}")
     validate_hunter_payload(data)
-    return data
+    return sanitized(data)
 
 
 def detect_role(path: Path, data: dict[str, Any]) -> str:
@@ -186,10 +207,13 @@ def build_target(path: Path, role: str | None = None) -> dict[str, Any]:
     address = detect_address(path, data)
     mtime = datetime.fromtimestamp(path.stat().st_mtime).astimezone().strftime("%d/%m/%Y %H:%M:%S")
 
-    nodes = [n for n in data.get("nodes") or [] if isinstance(n, dict)]
-    services = [s for s in data.get("services") or [] if isinstance(s, dict)]
+    source = raw_source(path, scan)
+    nodes = [dict(n, _raw_refs=[raw_reference(source, "nodes", index)])
+             for index, n in enumerate(data["nodes"])]
+    services = [dict(s, _raw_refs=[raw_reference(source, "services", index)])
+                for index, s in enumerate(data["services"])]
     vulns: list[dict[str, Any]] = []
-    for item in data.get("vulnerabilities") or []:
+    for finding_index, item in enumerate(data.get("vulnerabilities") or []):
         if not isinstance(item, dict):
             continue
         vulns.append(
@@ -205,9 +229,12 @@ def build_target(path: Path, role: str | None = None) -> dict[str, Any]:
                 "evidence": str(item.get("evidence") or ""),
                 "avd": str(item.get("avd_reference") or ""),
                 "hunter": str(item.get("hunter") or ""),
+                "raw_refs": [raw_reference(source, "vulnerabilities", finding_index)],
+                "raw_references": references_json([raw_reference(source, "vulnerabilities", finding_index)]),
+                "scan_run_id": source.get('run_id'),
             }
         )
-    return {
+    target = {
         "role": role,
         "address": address,
         "file": path.name,
@@ -218,6 +245,8 @@ def build_target(path: Path, role: str | None = None) -> dict[str, Any]:
         "services": services,
         "vulns": vulns,
     }
+    target['evidence_verification'] = verify_references(target)
+    return target
 
 
 def missing_target(role: str, filename: str) -> dict[str, Any]:
@@ -234,9 +263,9 @@ def missing_target(role: str, filename: str) -> dict[str, Any]:
 
 
 def resolve_json_arg(raw: Path, default_dir: Path) -> Path:
-    """Chấp nhận đường dẫn đầy đủ hoặc chỉ tên file (tìm trong results/cluster/raw/kube-hunter/)."""
+    """Chấp nhận đường dẫn đầy đủ hoặc chỉ tên file (tìm trong results/kube-hunter/<session>/raw/)."""
     direct = raw.expanduser()
-    if direct.is_file():
+    if direct.is_file() or direct.is_absolute() or len(direct.parts) > 1:
         return direct.resolve()
     candidate = default_dir / direct.name
     if candidate.is_file():
@@ -322,11 +351,12 @@ def services_table(target: dict[str, Any]) -> str:
         f"<td class='center'>{i}</td>"
         f"<td><b>{esc(s.get('service'))}</b></td>"
         f"<td><code>{esc(s.get('location'))}</code></td>"
+        f"<td>{references_html(s.get('_raw_refs'))}</td>"
         "</tr>"
         for i, s in enumerate(ordered, start=1)
     )
     return (
-        '<table class="services"><thead><tr><th>#</th><th>Service</th><th>Địa chỉ : cổng</th></tr></thead>'
+        '<table class="services"><thead><tr><th>#</th><th>Service</th><th>Địa chỉ : cổng</th><th>Tham chiếu raw</th></tr></thead>'
         f"<tbody>{body}</tbody></table>"
     )
 
@@ -345,11 +375,12 @@ def vuln_table(rows: list[dict[str, Any]]) -> str:
             f"<td><b>{esc(r['name'])}</b><br>{esc(short_text(r['description'], 160))}</td>"
             f"<td><code>{esc(r['location'])}</code></td>"
             f"<td>{esc(short_text(r['evidence'], 110))}</td>"
+            f"<td>{references_html(r.get('raw_refs'))}</td>"
             "</tr>"
         )
     return (
         '<table class="vuln-list"><thead><tr><th>#</th><th>VID</th><th>Severity</th><th>Lỗ hổng</th>'
-        "<th>Vị trí</th><th>Bằng chứng</th></tr></thead><tbody>" + "".join(body) + "</tbody></table>"
+        "<th>Vị trí</th><th>Bằng chứng</th><th>Tham chiếu raw</th></tr></thead><tbody>" + "".join(body) + "</tbody></table>"
     )
 
 
@@ -466,12 +497,13 @@ def build_html(
     csv_name: str | None,
 ) -> str:
     generated = datetime.now().astimezone().strftime("%d/%m/%Y %H:%M:%S %z")
+    aggregate = hunter_report_state(targets)
     present = [t for t in targets if not t["missing"]]
     rows = [v for t in present for v in t["vulns"]]
     severity = Counter(r["severity"] for r in rows)
     critical_high = severity.get("CRITICAL", 0) + severity.get("HIGH", 0)
     risk_text, risk_css = risk_label(severity)
-    if not rows and any((t.get("scan") or {}).get("coverage", {}).get("status") != "observed" for t in targets):
+    if not rows and aggregate['status'] != 'success':
         risk_text, risk_css = "CHƯA ĐỦ BẰNG CHỨNG", "medium-risk"
     total_services = sum(len(t["services"]) for t in present)
     unique_vids = len({r["vid"] for r in rows})
@@ -548,6 +580,7 @@ def build_html(
 <h1>Báo cáo kiểm tra bảo mật Kubernetes Cluster</h1>
 <div class="meta">
 Generated: {esc(generated)}<br>
+Trạng thái thu thập: <b>{esc(aggregate['status'])}</b> · Coverage: <b>{esc(aggregate['coverage'])}</b><br>
 Công cụ: <b>kube-hunter</b> (quét từ bên ngoài, chế độ --remote) &nbsp;|&nbsp; Mục tiêu: <b>{target_labels}</b>
 </div>
 </div>
@@ -570,7 +603,7 @@ không phải kiểm tra cấu hình bên trong cluster. Nguồn dữ liệu: {s
 
 <h2>1. Mục tiêu quét</h2>
 {targets_table(targets)}
-{"".join('<h3>' + esc(t['role']) + '</h3>' + provenance_html(t.get('scan')) for t in targets)}
+{"".join(scan_status_html(t.get("scan"), t["role"]) for t in targets)}
 
 <h2>2. Tổng quan kết quả</h2>
 <div class="grid">{severity_cards}</div>
@@ -588,6 +621,9 @@ không phải kiểm tra cấu hình bên trong cluster. Nguồn dữ liệu: {s
 <h2>Phụ lục A — Tham chiếu lỗ hổng</h2>
 <p class="section-note">Mỗi loại lỗ hổng (VID) một dòng, kèm link mô tả và hướng khắc phục của Aqua Vulnerability Database.</p>
 {reference_table(rows)}
+
+<h2>Phụ lục B — Truy vết lần quét</h2>
+{"".join('<h3>' + esc(t['role']) + '</h3>' + provenance_html(t.get('scan')) for t in targets)}
 
 <h2>Ghi chú</h2>
 <ul>
@@ -609,12 +645,6 @@ không phải kiểm tra cấu hình bên trong cluster. Nguồn dữ liệu: {s
 # -----------------------------------------------------------------------------
 
 
-def csv_safe(value: Any) -> str:
-    """Chặn CSV/Excel formula injection."""
-    text = "" if value is None else str(value)
-    return "'" + text if text[:1] in {"=", "+", "-", "@"} else text
-
-
 def write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
     fields = [
         ("role", "target_role"),
@@ -628,17 +658,42 @@ def write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
         ("description", "description"),
         ("hunter", "hunter"),
         ("avd", "avd_reference"),
+        ("raw_references", "raw_references"),
+        ('scan_run_id', 'scan_run_id'),
     ]
     ordered = sorted(rows, key=lambda r: (-SEVERITY_RANK[r["severity"]], r["role"], r["vid"], r["location"]))
     with path.open("w", encoding="utf-8-sig", newline="") as handle:
         writer = csv.writer(handle)
         writer.writerow([name for _key, name in fields])
         for row in ordered:
-            writer.writerow([csv_safe(row[key]) for key, _name in fields])
+            writer.writerow([csv_safe(row.get(key)) for key, _name in fields])
 
 
-def make_pdf(html_text: str, pdf_path: Path) -> bool:
-    return render_pdf_atomic(html_text, pdf_path)
+def normalized_report(targets, source_paths):
+    """Persist the same mapped targets/evidence used by HTML, CSV and PDF."""
+    aggregate = hunter_report_state(targets)
+    sources = []
+    for path in source_paths:
+        sidecar = path.with_suffix(".meta.json")
+        sources.append({"path": str(path.resolve()), "available": path.is_file(),
+                        "sha256": sha256(path) if path.is_file() else None,
+                        "metadata_path": str(sidecar.resolve()),
+                        "metadata_sha256": sha256(sidecar) if sidecar.is_file() else None})
+    return {"schema": "kube-hunter-normalized/1", "session_id": os.environ.get("THESIS_SESSION_ID"),
+            "processing_run_id": processing_run_id(), "generated_at": now_iso(),
+            "source_files": sources, "targets": targets,
+            "status": aggregate['status'],
+            "coverage": {'status': aggregate['coverage'], 'scope': 'remote_observations'},
+            "scan_run_ids": sorted({(t.get('scan') or {}).get('run_id') for t in targets if (t.get('scan') or {}).get('run_id')}),
+            "summary": {"targets": len(targets), "missing_targets": sum(t["missing"] for t in targets),
+                        "nodes": sum(len(t["nodes"]) for t in targets),
+                        "services": sum(len(t["services"]) for t in targets),
+                        "vulnerabilities": sum(len(t["vulns"]) for t in targets)},
+            "coverage_note": "Remote observations only; a missing target or no reported findings does not prove safety."}
+
+
+def make_pdf(html_text: str, pdf_path: Path, *, source_ids=None) -> bool:
+    return render_pdf_atomic(html_text, pdf_path, source_ids=source_ids)
 
 
 # -----------------------------------------------------------------------------
@@ -656,11 +711,13 @@ def parse_args() -> argparse.Namespace:
         nargs="+",
         metavar="FILE",
         help="Chỉ tạo báo cáo từ các file JSON này (đường dẫn đầy đủ hoặc tên file trong "
-        "results/cluster/raw/kube-hunter/). Bỏ trống: dùng kube-hunter-master.json và kube-hunter-worker.json.",
+        "results/kube-hunter/<session>/raw/). Bỏ trống: dùng kube-hunter-master.json và kube-hunter-worker.json.",
     )
-    parser.add_argument("--input-dir", type=Path, default=None, help="Thư mục chứa JSON (mặc định: <project>/results/cluster/raw/kube-hunter).")
-    parser.add_argument("--output", type=Path, metavar="FILE", help="Đường dẫn file đầu ra cụ thể (.pdf hoặc .html); chỉ ghi đúng file này.")
-    parser.add_argument("--output-dir", type=Path, default=None, help="Thư mục lưu output (mặc định: <project>/reports/cluster/kube-hunter).")
+    parser.add_argument("--input-dir", type=Path, default=None, help="Thư mục chứa JSON (mặc định: <project>/results/kube-hunter/<session>/raw).")
+    parser.add_argument("--output", type=Path, metavar="FILE", help="Đường dẫn file đầu ra cụ thể (.pdf hoặc .html); lưu tên file này trong thư mục timestamp.")
+    parser.add_argument("--output-dir", type=Path, default=None, help="Thư mục lưu output (mặc định: <project>/reports/kube-hunter/<session>).")
+    parser.add_argument("--save-normalized", type=Path, metavar="FILE",
+                        help="JSON chuẩn hóa (mặc định: results/kube-hunter/<session>/normalized/kube-hunter.normalized.json).")
     parser.add_argument("--csv", type=Path, metavar="FILE", help="Xuất toàn bộ finding ra CSV.")
     parser.add_argument("--no-csv", action="store_true", help="Không xuất CSV ở chế độ mặc định.")
     parser.add_argument("--no-pdf", action="store_true", help="Chỉ sinh HTML, không sinh PDF.")
@@ -679,9 +736,10 @@ def parse_args() -> argparse.Namespace:
     return args
 
 
+@session_entrypoint("report-kube-hunter")
 def main() -> int:
     args = parse_args()
-    input_dir = (args.input_dir or RESULTS_DIR / "cluster" / "raw" / "kube-hunter").expanduser().resolve()
+    input_dir = args.input_dir.expanduser().resolve() if args.input_dir else latest_result_dir("kube-hunter", "raw")
 
     targets: list[dict[str, Any]] = []
     errors = 0
@@ -694,10 +752,13 @@ def main() -> int:
             except (FileNotFoundError, ValueError) as exc:
                 print(f"[ERROR] {exc}", file=sys.stderr)
                 errors += 1
-        if not targets:
+                target = missing_target(detect_role(path, {}), path.name)
+                target['error_type'] = type(exc).__name__
+                targets.append(target)
+        if not targets or all(t["missing"] for t in targets):
             return 1
         if errors:
-            print(f"[WARN] Bỏ qua {errors} file lỗi; báo cáo chỉ gồm các file đọc được.", file=sys.stderr)
+            print(f"[WARN] {errors} file lỗi; giữ mục tiêu lỗi trong báo cáo partial.", file=sys.stderr)
         if len(targets) == 1:
             stem = f"kube_hunter_report_{safe_stem(Path(targets[0]['file']).stem)}"
         else:
@@ -707,7 +768,9 @@ def main() -> int:
             path = input_dir / filename
             if not path.is_file():
                 print(f"[WARN] Thiếu {role}: không thấy {path}", file=sys.stderr)
-                targets.append(missing_target(role, filename))
+                target = missing_target(role, filename)
+                target['scan'] = read_scan_metadata(path)
+                targets.append(target)
                 continue
             try:
                 targets.append(build_target(path, role))
@@ -719,17 +782,27 @@ def main() -> int:
             return 1
         stem = "kube_hunter_report"
 
+    result_code = hunter_report_state(targets)['exit_code']
+    source_paths = ([resolve_json_arg(raw, input_dir) for raw in args.json] if args.json
+                    else [input_dir / filename for _, filename in DEFAULT_FILES])
+    record_inputs(*source_paths, *(path.with_suffix(".meta.json") for path in source_paths))
     source_names = [t["file"] for t in targets if not t["missing"]]
+    normalized_path = (session_file(args.save_normalized) if args.save_normalized
+                       else result_path("kube-hunter", "normalized", "kube-hunter.normalized.json"))
+    ensure_new_files(normalized_path)
+    normalized = normalized_report(targets, source_paths)
+    atomic_json(normalized_path, normalized)
+    print("Normalized JSON:", normalized_path)
 
     html_path: Path | None
     pdf_path: Path | None
-    csv_path: Path | None = args.csv.expanduser().resolve() if args.csv else None
+    csv_path: Path | None = session_file(args.csv) if args.csv else None
     if args.output is not None:
-        out = args.output.expanduser().resolve()
+        out = session_file(args.output)
         out.parent.mkdir(parents=True, exist_ok=True)
         html_path, pdf_path = (None, out) if out.suffix.lower() == ".pdf" else (out, None)
     else:
-        output_dir = (args.output_dir or REPORTS_DIR / "cluster" / "kube-hunter").expanduser().resolve()
+        output_dir = session_dir(args.output_dir) if args.output_dir else report_path("kube-hunter")
         output_dir.mkdir(parents=True, exist_ok=True)
         html_path = output_dir / f"{stem}.html"
         pdf_path = output_dir / f"{stem}.pdf"
@@ -738,12 +811,15 @@ def main() -> int:
     if csv_path is not None:
         csv_path.parent.mkdir(parents=True, exist_ok=True)
 
+    ensure_new_files(html_path, pdf_path, csv_path, pdf_path.with_suffix(".pdf.meta.json") if pdf_path else None)
     html_text = build_html(targets, source_names=source_names, csv_name=csv_path.name if csv_path else None)
     rows = [v for t in targets for v in t["vulns"]]
-    if html_path is not None:
-        html_path.write_text(html_text, encoding="utf-8")
     if csv_path is not None:
         write_csv(csv_path, rows)
+    html_text = enhance_report(html_text, family="kube-hunter", output_path=html_path or pdf_path,
+                               input_paths=[*source_paths, normalized_path], artifact_paths=[csv_path])
+    if html_path is not None:
+        html_path.write_text(html_text, encoding="utf-8")
 
     severity = Counter(r["severity"] for r in rows)
     print("=" * 68)
@@ -762,12 +838,13 @@ def main() -> int:
         if pdf_path is not None:
             print("PDF output    : SKIPPED (--no-pdf)")
         print("=" * 68)
-        return 0
+        return result_code
 
-    pdf_ok = make_pdf(html_text, pdf_path)
+    pdf_ok = make_pdf(html_text, pdf_path, source_ids={'scan_run_ids': normalized['scan_run_ids'],
+                      'processing_run_id': normalized['processing_run_id']})
     print(f"PDF output    : {pdf_path if pdf_ok else 'FAILED'}")
     print("=" * 68)
-    return 0 if pdf_ok else 1
+    return result_code if pdf_ok else 1
 
 
 if __name__ == "__main__":

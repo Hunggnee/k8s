@@ -3,10 +3,6 @@
 /thesis/agent.md
 /thesis/readme.md
 
-/thesis/results/
-/thesis/reports/
-/thesis/history/
-/thesis/logs/
 /app/runs/
 /app/lab-app-fixed/build-result.json
 
@@ -18,3 +14,9 @@ venv/
 .env
 .env.*
 !.env.example
+
+# Keep pipeline execution logs with the scan artifacts.
+!/thesis/history/**/*.log
+!/thesis/logs/**/*.log
+!/thesis/reports/**/*.log
+!/thesis/results/**/*.log

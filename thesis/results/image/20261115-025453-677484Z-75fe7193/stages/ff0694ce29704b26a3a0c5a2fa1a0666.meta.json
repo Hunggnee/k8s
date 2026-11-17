@@ -1,0 +1,19 @@
+{
+  "schema": "output-stage/1",
+  "kind": "scan-image",
+  "started_at": "2026-11-15T02:54:53.756450+00:00",
+  "command": [
+    "/home/hung/thesis/scanners/scan_image.py",
+    "hunggne/lab-app:deps-old-v1",
+    "--result-dir",
+    "/home/hung/thesis/results/image/20261115-025453-677484Z-75fe7193/raw/trivy"
+  ],
+  "inputs": [],
+  "session_id": "20261115-025453-677484Z-75fe7193",
+  "run_id": "8ee6b370239b4578a44db3a65c6e3d81",
+  "duration_seconds": 0.701265,
+  "finished_at": "2026-11-15T02:54:54.457747+00:00",
+  "exit_code": 0,
+  "status": "success",
+  "extra_output_dirs": []
+}

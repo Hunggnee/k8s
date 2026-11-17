@@ -1,0 +1,41 @@
+{
+  "schema": "output-stage/1",
+  "kind": "scan-manifest",
+  "started_at": "2026-11-14T10:18:13.710434+00:00",
+  "command": [
+    "/home/hung/thesis/scanners/scan_manifest.py",
+    "--manifest-dir",
+    "/home/hung/thesis/manifests",
+    "--result-dir",
+    "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw"
+  ],
+  "inputs": [
+    {
+      "path": "/home/hung/thesis/manifests/hostpath-pod.yaml",
+      "sha256": "80649b7c8728cb657115da87dd351833586435ceba5be14599826a5b948fc187",
+      "bytes": 811
+    },
+    {
+      "path": "/home/hung/thesis/manifests/no-securitycontext-pod.yaml",
+      "sha256": "8ab6496f7147d60c9ea841b9c1392ad773a45ab40f314eba4f04dcf15d47317f",
+      "bytes": 344
+    },
+    {
+      "path": "/home/hung/thesis/manifests/privileged-pod.yaml",
+      "sha256": "7cab0df826ce07602889dd2d3b9a6351871f104a167783619ece19cceede534e",
+      "bytes": 638
+    },
+    {
+      "path": "/home/hung/thesis/manifests/secret-env-pod.yaml",
+      "sha256": "f097d84aca27e8b2494069dd06bce15df6bd639a387d98e3687bd5f0a77b5a97",
+      "bytes": 714
+    }
+  ],
+  "session_id": "20261114-101813-622009Z-cbac9ace",
+  "run_id": "0c847f7374fe47809dc13185da6a7896",
+  "duration_seconds": 6.760556,
+  "finished_at": "2026-11-14T10:18:20.471026+00:00",
+  "exit_code": 0,
+  "status": "success",
+  "extra_output_dirs": []
+}

@@ -1,0 +1,18 @@
+{
+  "schema": "output-stage/1",
+  "kind": "scan-kube-hunter",
+  "started_at": "2026-11-15T13:32:05.810254+00:00",
+  "command": [
+    "/home/hung/thesis/scanners/cluster/scan_kube_hunter.py",
+    "--result-dir",
+    "/home/hung/thesis/results/kube-hunter/20261115-133001-941088Z-656466f0/raw"
+  ],
+  "inputs": [],
+  "session_id": "20261115-133001-941088Z-656466f0",
+  "run_id": "21e5dc7af4a543a4a37da2ab8c316d0a",
+  "duration_seconds": 1.686042,
+  "finished_at": "2026-11-15T13:32:07.496331+00:00",
+  "exit_code": 0,
+  "status": "success",
+  "extra_output_dirs": []
+}

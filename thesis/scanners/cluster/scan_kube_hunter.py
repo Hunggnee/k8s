@@ -3,17 +3,17 @@
 scan_kube_hunter.py
 
 Quét Kubernetes node từ bên ngoài bằng kube-hunter (chế độ --remote) và lưu
-JSON vào results/cluster/raw/kube-hunter/.
+JSON vào results/kube-hunter/<session>/raw/.
 
 Cách dùng:
     # Không tham số: quét cả master và worker mặc định
     python3 scanners/cluster/scan_kube_hunter.py
-        -> results/cluster/raw/kube-hunter/kube-hunter-master.json
-        -> results/cluster/raw/kube-hunter/kube-hunter-worker.json
+        -> results/kube-hunter/<session>/raw/kube-hunter-master.json
+        -> results/kube-hunter/<session>/raw/kube-hunter-worker.json
 
     # Quét thủ công 1 IP
     python3 scanners/cluster/scan_kube_hunter.py --ip 192.168.10.20
-        -> results/cluster/raw/kube-hunter/kube-hunter-192.168.10.20.json
+        -> results/kube-hunter/<session>/raw/kube-hunter-192.168.10.20.json
     python3 scanners/cluster/scan_kube_hunter.py --ip 192.168.10.20 --output /tmp/master.json
 
 Tương đương lệnh:
@@ -45,12 +45,22 @@ import re
 import shutil
 import subprocess
 import sys
+import time
+import hashlib
 from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from report_module.sessions import (
+    session_entrypoint,
+    result_path,
+    output_directory as session_dir,
+    output_file as session_file,
+    ensure_new_files,
+)
 from report_module.paths import PROJECT_ROOT
 from report_module.common import atomic_json, atomic_text, new_run_id, now_iso, sha256, version_snapshot, validate_hunter_payload
+from report_module.common import diagnostics_incomplete
 
 DEFAULT_TIMEOUT = 900  # giây cho mỗi mục tiêu
 PARTIAL_EXIT = 3       # quét được một phần; khác 2 vì argparse dùng 2 cho lỗi tham số
@@ -78,7 +88,7 @@ def validate_ip(value: str) -> str | None:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Quét node Kubernetes bằng kube-hunter (--remote), lưu JSON vào results/cluster/raw/kube-hunter/."
+        description="Quét node Kubernetes bằng kube-hunter (--remote), lưu JSON vào results/kube-hunter/<session>/raw/."
     )
     parser.add_argument(
         "--ip",
@@ -95,7 +105,7 @@ def parse_args() -> argparse.Namespace:
         "--result-dir",
         type=Path,
         default=None,
-        help="Thư mục lưu JSON (mặc định: <project>/results/cluster/raw/kube-hunter).",
+        help="Thư mục lưu JSON (mặc định: <project>/results/kube-hunter/<session>/raw).",
     )
     parser.add_argument(
         "--timeout",
@@ -157,6 +167,7 @@ def hunter_version():
 
 
 def scan_target(label: str, ip: str, output_file: Path, timeout: int, run_id: str | None = None) -> tuple[bool, str]:
+    started = time.monotonic()
     command = ["kube-hunter", "--remote", ip, "--log", "WARNING", "--report", "json"]
     log_path = output_file.with_suffix(".scan.log")
     meta = {"schema": "hunter-scan-metadata/1", "run_id": run_id or new_run_id(),
@@ -176,7 +187,9 @@ def scan_target(label: str, ip: str, output_file: Path, timeout: int, run_id: st
         data = extract_json(proc.stdout)
         validate_hunter_payload(data)
         observed = bool(data["nodes"] or data["services"])
-        meta["coverage"] = {"status": "observed" if observed else "inconclusive",
+        incomplete = diagnostics_incomplete(proc.stderr)
+        meta["coverage"] = {"status": 'partial' if incomplete else "observed" if observed else "inconclusive",
+                            'diagnostics_incomplete': incomplete, 'scope': 'remote_observations',
                             "requested_ip": ip, "nodes": len(data["nodes"]), "services": len(data["services"]),
                             "note": "Kết quả remote, không xác minh mọi cổng hoặc cấu hình bên trong node."}
         atomic_json(output_file, data)
@@ -193,31 +206,35 @@ def scan_target(label: str, ip: str, output_file: Path, timeout: int, run_id: st
         message = f"Quá thời gian {timeout}s khi quét {ip}"
     except (OSError, ValueError) as exc:
         meta.update(error_type=type(exc).__name__, error_message=str(exc))
-        message = str(exc) + "\n" + tail(meta["stderr"])
+        message = str(exc)
     finally:
         meta["finished_at"] = now_iso()
+        meta['duration_seconds'] = round(time.monotonic() - started, 6)
+        meta['wrapper_exit_code'] = 0 if ok else 1
         try:
-            atomic_text(log_path, "STDOUT\n" + meta["stdout"] + "\nSTDERR\n" + meta["stderr"])
+            atomic_text(log_path, json.dumps({'status': meta['status'], 'exit_code': meta['scanner_exit_code'],
+                'error_type': meta.get('error_type'), 'stdout_sha256': hashlib.sha256(meta['stdout'].encode()).hexdigest(),
+                'stderr_sha256': hashlib.sha256(meta['stderr'].encode()).hexdigest(),
+                'diagnostics': 'Nội dung gốc chỉ lưu trong raw metadata có quyền hạn chế.'}, ensure_ascii=False))
             atomic_json(output_file.with_suffix(".meta.json"), meta)
         except OSError as exc:
             ok, message = False, "Không ghi được metadata: " + str(exc)
     return ok, message
 
 
+@session_entrypoint("scan-kube-hunter")
 def main() -> int:
     args = parse_args()
 
     # Missing executable is handled per target, so failed-attempt metadata
     # invalidates any previous raw result instead of silently retaining success.
-    result_dir = (
-        (args.result_dir or find_project_root() / "results" / "cluster" / "raw" / "kube-hunter").expanduser().resolve()
-    )
+    result_dir = session_dir(args.result_dir) if args.result_dir else result_path("kube-hunter", "raw")
 
     # Danh sách (nhãn, ip, file đầu ra)
     jobs: list[tuple[str, str, Path]] = []
     if args.ip:
         if args.output is not None:
-            out = args.output.expanduser().resolve()
+            out = session_file(args.output)
         else:
             out = result_dir / f"kube-hunter-{re.sub(r'[^A-Za-z0-9._-]+', '_', args.ip)}.json"
         jobs.append(("manual", args.ip, out))
@@ -237,13 +254,18 @@ def main() -> int:
         if error:
             print("[ERROR] " + error, file=sys.stderr)
             return 2
+    ensure_new_files(*(path for _, _, out in jobs for path in (out, out.with_suffix(".meta.json"), out.with_suffix(".scan.log"))))
     run_id = new_run_id()
     ok_count = 0
+    partial_count = 0
     results: list[tuple[str, str, bool]] = []
     for label, ip, out in jobs:
         ok, message = scan_target(label, ip, out, args.timeout, run_id=run_id)
         results.append((label, ip, ok))
         ok_count += ok
+        if ok:
+            coverage = json.loads(out.with_suffix('.meta.json').read_text()).get('coverage') or {}
+            partial_count += coverage.get('status') != 'observed'
         lines = message.splitlines()
         print(f"    {'OK' if ok else 'FAILED'}: {lines[0]}")
         if not ok and len(lines) > 1:
@@ -257,7 +279,7 @@ def main() -> int:
         print(f"{label:<7}: {ip:<16} {'OK' if ok else 'FAILED'}")
     print("=" * 68)
 
-    if ok_count == len(jobs):
+    if ok_count == len(jobs) and not partial_count:
         return 0
     return PARTIAL_EXIT if ok_count else 1
 

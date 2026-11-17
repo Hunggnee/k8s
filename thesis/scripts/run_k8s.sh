@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 set -u
+SESSION_COMMAND=("$0" "$@")
 
 # ================================================================
 # Kubernetes Cluster Security Pipeline (Trivy k8s)
-#   1. Quét cluster (context kubectl hiện tại) -> results/cluster/raw/trivy/trivy-k8s.json
-#   2. Chuẩn hóa JSON (gộp trùng, gắn nhãn)    -> results/cluster/normalized/trivy-k8s.normalized.json
-#   3. Tạo báo cáo PDF từ JSON đã chuẩn hóa    -> reports/cluster/trivy/
+#   1. Quét cluster (context kubectl hiện tại) -> results/k8s/<session>/raw/trivy-k8s.json
+#   2. Chuẩn hóa JSON (gộp trùng, gắn nhãn)    -> results/k8s/<session>/normalized/trivy-k8s.normalized.json
+#   3. Tạo báo cáo PDF từ JSON đã chuẩn hóa    -> reports/k8s/<session>/
 # Pipeline này độc lập với run_kube_hunter.sh.
 # ================================================================
 
@@ -18,11 +19,6 @@ SCANNER="$PROJECT_ROOT/scanners/cluster/scan_trivy_k8s.py"
 NORMALIZER="$PROJECT_ROOT/report_module/normalize/normalize_k8s.py"
 RULES_FILE="$PROJECT_ROOT/report_module/config/triage_rules.yaml"
 REPORTER="$PROJECT_ROOT/report_module/generators/report_k8s.py"
-RESULT_DIR="$PROJECT_ROOT/results/cluster/raw/trivy"
-NORMALIZED_DIR="$PROJECT_ROOT/results/cluster/normalized"
-OUTPUT_DIR="$PROJECT_ROOT/reports/cluster/trivy"
-JSON_FILE="$RESULT_DIR/trivy-k8s.json"
-NORM_FILE="$NORMALIZED_DIR/trivy-k8s.normalized.json"
 
 usage() {
     echo "Usage: $0"
@@ -43,7 +39,13 @@ if ! command -v python3 >/dev/null 2>&1; then
     exit 1
 fi
 
-export THESIS_RUN_ID="${THESIS_RUN_ID:-$(python3 -c 'import uuid; print(uuid.uuid4().hex)')}"
+source "$PROJECT_ROOT/scripts/session.sh"
+session_start "$PROJECT_ROOT" "trivy-k8s" || exit 1
+RESULT_DIR="$THESIS_RESULTS_DIR/raw"
+NORMALIZED_DIR="$THESIS_RESULTS_DIR/normalized"
+OUTPUT_DIR="$THESIS_REPORTS_DIR"
+JSON_FILE="$RESULT_DIR/trivy-k8s.json"
+NORM_FILE="$NORMALIZED_DIR/trivy-k8s.normalized.json"
 
 if [[ ! -f "$SCANNER" ]]; then
     echo "[ERROR] Không tìm thấy scanner: $SCANNER"
@@ -98,7 +100,7 @@ printf '%s\n' '>>> [1/3] SCAN CLUSTER (trivy k8s)'
 python3 "$SCANNER" --result-dir "$RESULT_DIR"
 SCAN_EXIT=$?
 
-if [[ $SCAN_EXIT -ne 0 ]]; then
+if [[ $SCAN_EXIT -ne 0 && $SCAN_EXIT -ne 3 ]]; then
     echo "[ERROR] scan_trivy_k8s.py thất bại, exit code: $SCAN_EXIT"
     exit "$SCAN_EXIT"
 fi
@@ -115,7 +117,6 @@ fi
 # ----------------------------------------------------------------
 echo
 printf '%s\n' '>>> [2/3] NORMALIZE'
-rm -f "$NORM_FILE"   # lỗi ở bước này thì báo cáo không thể dùng nhầm file của lần quét trước
 python3 "$NORMALIZER" --json "$JSON_FILE" --rules "$RULES_FILE" --output "$NORM_FILE"
 NORM_EXIT=$?
 
@@ -138,7 +139,7 @@ printf '%s\n' '>>> [3/3] GENERATE K8S REPORT'
 python3 "$REPORTER" --json "$NORM_FILE" --output-dir "$OUTPUT_DIR"
 REPORT_EXIT=$?
 
-if [[ $REPORT_EXIT -ne 0 ]]; then
+if [[ $REPORT_EXIT -ne 0 && $REPORT_EXIT -ne 3 ]]; then
     echo "[ERROR] report_k8s.py thất bại, exit code: $REPORT_EXIT"
     exit "$REPORT_EXIT"
 fi
@@ -151,4 +152,8 @@ printf 'Normalized : %s\n' "$NORM_FILE"
 printf 'Output     : %s\n' "$OUTPUT_DIR"
 printf '%s\n' '======================================================================'
 
-exit 0
+if [[ $REPORT_EXIT -eq 3 ]]; then
+    echo "[WARN] Đã sinh báo cáo cho dữ liệu partial; phiên trả exit 3."
+    exit 3
+fi
+exit "$SCAN_EXIT"

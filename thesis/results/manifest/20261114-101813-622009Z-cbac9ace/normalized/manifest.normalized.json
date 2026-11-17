@@ -1,0 +1,2906 @@
+{
+  "schema": "manifest-normalized/1",
+  "run_id": "cd3baf1f4e704984a698d97a4b716b30",
+  "processing_run_id": "cd3baf1f4e704984a698d97a4b716b30",
+  "scan_run_id": "0c847f7374fe47809dc13185da6a7896",
+  "generated_at": "2026-11-14T10:18:20.597939+00:00",
+  "processing_duration_seconds": 0.033403,
+  "source_files": [
+    {
+      "path": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+      "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7"
+    },
+    {
+      "path": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+      "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17"
+    },
+    {
+      "path": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy-secret.json",
+      "sha256": "2771157ddf54f571f2faa545486387a7532d9fcd0521e67e4798e4053aea9c87"
+    }
+  ],
+  "summary": {
+    "raw_misconfig_fail": 15,
+    "misconfig_after_dedupe": 15,
+    "raw_secret_records": 1,
+    "secret_after_dedupe": 1,
+    "config_severity": {
+      "CRITICAL": 0,
+      "HIGH": 4,
+      "MEDIUM": 5,
+      "LOW": 6,
+      "UNKNOWN": 0
+    },
+    "secret_severity": {
+      "CRITICAL": 1,
+      "HIGH": 0,
+      "MEDIUM": 0,
+      "LOW": 0,
+      "UNKNOWN": 0
+    }
+  },
+  "executions": {
+    "kubesec": {
+      "status": "success",
+      "execution_status": "success",
+      "exit_code": null,
+      "payload_valid": null,
+      "complete": true,
+      "resources": [
+        {
+          "target_object": "hostpath-pod.yaml",
+          "status": "success",
+          "exit_code": 0,
+          "payload_valid": true
+        },
+        {
+          "target_object": "no-securitycontext-pod.yaml",
+          "status": "success",
+          "exit_code": 0,
+          "payload_valid": true
+        },
+        {
+          "target_object": "privileged-pod.yaml",
+          "status": "success_with_findings",
+          "exit_code": 2,
+          "payload_valid": true
+        },
+        {
+          "target_object": "secret-env-pod.yaml",
+          "status": "success",
+          "exit_code": 0,
+          "payload_valid": true
+        }
+      ]
+    },
+    "trivy": {
+      "status": "success",
+      "execution_status": "success",
+      "exit_code": 0,
+      "payload_valid": true,
+      "complete": null
+    },
+    "secret": {
+      "status": "success",
+      "execution_status": "success",
+      "exit_code": 0,
+      "payload_valid": true,
+      "complete": null
+    }
+  },
+  "unverified_manifest_contexts": [],
+  "coverage": {
+    "config": {
+      "expected_manifest_files": [
+        "hostpath-pod.yaml",
+        "no-securitycontext-pod.yaml",
+        "privileged-pod.yaml",
+        "secret-env-pod.yaml"
+      ],
+      "reported_targets": [
+        "hostpath-pod.yaml",
+        "no-securitycontext-pod.yaml",
+        "privileged-pod.yaml",
+        "secret-env-pod.yaml"
+      ],
+      "expected_without_target_evidence": [],
+      "additional_reported_targets": [],
+      "note": "Vắng target cần xác minh; không tự kết luận đã quét sạch hoặc bỏ sót."
+    },
+    "secret": {
+      "expected_manifest_files": [
+        "hostpath-pod.yaml",
+        "no-securitycontext-pod.yaml",
+        "privileged-pod.yaml",
+        "secret-env-pod.yaml"
+      ],
+      "reported_targets": [
+        "secret-env-pod.yaml"
+      ],
+      "expected_without_target_evidence": [
+        "hostpath-pod.yaml",
+        "no-securitycontext-pod.yaml",
+        "privileged-pod.yaml"
+      ],
+      "additional_reported_targets": [],
+      "note": "Secret Results thường chỉ chứa file có finding; vắng target không chứng minh bỏ sót."
+    }
+  },
+  "misconfigs": [
+    {
+      "fingerprint": "0e694da939264f814e70",
+      "target": "privileged-pod.yaml",
+      "check": "KSV-0017",
+      "resource": "Pod/security-lab/privileged-pod",
+      "scope": "container",
+      "container": "app",
+      "message": "Container 'app' of Pod 'privileged-pod' should set 'securityContext.privileged' to false",
+      "severity": "HIGH",
+      "occurrences": [
+        {
+          "target": "privileged-pod.yaml",
+          "scope": "container",
+          "start": 15,
+          "end": 26,
+          "severity": "HIGH",
+          "message": "Container 'app' of Pod 'privileged-pod' should set 'securityContext.privileged' to false",
+          "raw_ref": {
+            "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+            "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+            "json_pointer": "/trivy_result/Results/2/Misconfigurations/1",
+            "run_id": "0c847f7374fe47809dc13185da6a7896"
+          }
+        }
+      ],
+      "raw_refs": [
+        {
+          "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+          "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+          "json_pointer": "/trivy_result/Results/2/Misconfigurations/1",
+          "run_id": "0c847f7374fe47809dc13185da6a7896"
+        }
+      ],
+      "finding": {
+        "Type": "Kubernetes Security Check",
+        "ID": "KSV-0017",
+        "Title": "Privileged",
+        "Description": "Privileged containers share namespaces with the host system and do not offer any security. They should be used exclusively for system containers that require high privileges.",
+        "Message": "Container 'app' of Pod 'privileged-pod' should set 'securityContext.privileged' to false",
+        "Namespace": "builtin.kubernetes.KSV017",
+        "Query": "data.builtin.kubernetes.KSV017.deny",
+        "Resolution": "Change 'containers[].securityContext.privileged' to 'false'.",
+        "Severity": "HIGH",
+        "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0017",
+        "References": [
+          "https://kubernetes.io/docs/concepts/security/pod-security-standards/#baseline",
+          "https://avd.aquasec.com/misconfig/ksv-0017"
+        ],
+        "Status": "FAIL",
+        "CauseMetadata": {
+          "Provider": "Kubernetes",
+          "Service": "general",
+          "StartLine": 15,
+          "EndLine": 26
+        },
+        "_raw_refs": [
+          {
+            "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+            "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+            "json_pointer": "/trivy_result/Results/2/Misconfigurations/1",
+            "run_id": "0c847f7374fe47809dc13185da6a7896"
+          }
+        ],
+        "Occurrences": 1
+      }
+    },
+    {
+      "fingerprint": "2bb38daf697b233046e5",
+      "target": "no-securitycontext-pod.yaml",
+      "check": "KSV-0118",
+      "resource": "Pod/security-lab/no-securitycontext-pod",
+      "scope": "pod",
+      "container": "",
+      "message": "pod no-securitycontext-pod in security-lab namespace is using the default security context, which allows root privileges",
+      "severity": "HIGH",
+      "occurrences": [
+        {
+          "target": "no-securitycontext-pod.yaml",
+          "scope": "pod",
+          "start": 6,
+          "end": 14,
+          "severity": "HIGH",
+          "message": "pod no-securitycontext-pod in security-lab namespace is using the default security context, which allows root privileges",
+          "raw_ref": {
+            "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+            "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+            "json_pointer": "/trivy_result/Results/1/Misconfigurations/11",
+            "run_id": "0c847f7374fe47809dc13185da6a7896"
+          }
+        }
+      ],
+      "raw_refs": [
+        {
+          "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+          "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+          "json_pointer": "/trivy_result/Results/1/Misconfigurations/11",
+          "run_id": "0c847f7374fe47809dc13185da6a7896"
+        }
+      ],
+      "finding": {
+        "Type": "Kubernetes Security Check",
+        "ID": "KSV-0118",
+        "Title": "Default security context configured",
+        "Description": "Security context controls the allocation of security parameters for the pod/container/volume, ensuring the appropriate level of protection. Relying on default security context may expose vulnerabilities to potential attacks that rely on privileged access.",
+        "Message": "pod no-securitycontext-pod in security-lab namespace is using the default security context, which allows root privileges",
+        "Namespace": "builtin.kubernetes.KSV118",
+        "Query": "data.builtin.kubernetes.KSV118.deny",
+        "Resolution": "To enhance security, it is strongly recommended not to rely on the default security context. Instead, it is advisable to explicitly define the required security parameters (such as runAsNonRoot, capabilities, readOnlyRootFilesystem, etc.) within the security context.",
+        "Severity": "HIGH",
+        "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0118",
+        "References": [
+          "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/",
+          "https://avd.aquasec.com/misconfig/ksv-0118"
+        ],
+        "Status": "FAIL",
+        "CauseMetadata": {
+          "Provider": "Kubernetes",
+          "Service": "general",
+          "StartLine": 6,
+          "EndLine": 14
+        },
+        "_raw_refs": [
+          {
+            "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+            "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+            "json_pointer": "/trivy_result/Results/1/Misconfigurations/11",
+            "run_id": "0c847f7374fe47809dc13185da6a7896"
+          }
+        ],
+        "Occurrences": 1
+      }
+    },
+    {
+      "fingerprint": "46945b39020f0f321903",
+      "target": "no-securitycontext-pod.yaml",
+      "check": "KSV-0014",
+      "resource": "Pod/security-lab/no-securitycontext-pod",
+      "scope": "container",
+      "container": "app",
+      "message": "Container 'app' of Pod 'no-securitycontext-pod' should set 'securityContext.readOnlyRootFilesystem' to true",
+      "severity": "HIGH",
+      "occurrences": [
+        {
+          "target": "no-securitycontext-pod.yaml",
+          "scope": "container",
+          "start": 9,
+          "end": 14,
+          "severity": "HIGH",
+          "message": "Container 'app' of Pod 'no-securitycontext-pod' should set 'securityContext.readOnlyRootFilesystem' to true",
+          "raw_ref": {
+            "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+            "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+            "json_pointer": "/trivy_result/Results/1/Misconfigurations/4",
+            "run_id": "0c847f7374fe47809dc13185da6a7896"
+          }
+        }
+      ],
+      "raw_refs": [
+        {
+          "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+          "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+          "json_pointer": "/trivy_result/Results/1/Misconfigurations/4",
+          "run_id": "0c847f7374fe47809dc13185da6a7896"
+        }
+      ],
+      "finding": {
+        "Type": "Kubernetes Security Check",
+        "ID": "KSV-0014",
+        "Title": "Root file system is not read-only",
+        "Description": "An immutable root file system prevents applications from writing to their local disk. This can limit intrusions, as attackers will not be able to tamper with the file system or write foreign executables to disk.",
+        "Message": "Container 'app' of Pod 'no-securitycontext-pod' should set 'securityContext.readOnlyRootFilesystem' to true",
+        "Namespace": "builtin.kubernetes.KSV014",
+        "Query": "data.builtin.kubernetes.KSV014.deny",
+        "Resolution": "Change 'containers[].securityContext.readOnlyRootFilesystem' to 'true'.",
+        "Severity": "HIGH",
+        "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0014",
+        "References": [
+          "https://kubesec.io/basics/containers-securitycontext-readonlyrootfilesystem-true/",
+          "https://avd.aquasec.com/misconfig/ksv-0014"
+        ],
+        "Status": "FAIL",
+        "CauseMetadata": {
+          "Provider": "Kubernetes",
+          "Service": "general",
+          "StartLine": 9,
+          "EndLine": 14
+        },
+        "_raw_refs": [
+          {
+            "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+            "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+            "json_pointer": "/trivy_result/Results/1/Misconfigurations/4",
+            "run_id": "0c847f7374fe47809dc13185da6a7896"
+          }
+        ],
+        "Occurrences": 1
+      }
+    },
+    {
+      "fingerprint": "f19ed45ff09d374d6429",
+      "target": "no-securitycontext-pod.yaml",
+      "check": "KSV-0118",
+      "resource": "Pod/security-lab/no-securitycontext-pod",
+      "scope": "container",
+      "container": "app",
+      "message": "container no-securitycontext-pod in security-lab namespace is using the default security context",
+      "severity": "HIGH",
+      "occurrences": [
+        {
+          "target": "no-securitycontext-pod.yaml",
+          "scope": "container",
+          "start": 9,
+          "end": 14,
+          "severity": "HIGH",
+          "message": "container no-securitycontext-pod in security-lab namespace is using the default security context",
+          "raw_ref": {
+            "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+            "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+            "json_pointer": "/trivy_result/Results/1/Misconfigurations/10",
+            "run_id": "0c847f7374fe47809dc13185da6a7896"
+          }
+        }
+      ],
+      "raw_refs": [
+        {
+          "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+          "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+          "json_pointer": "/trivy_result/Results/1/Misconfigurations/10",
+          "run_id": "0c847f7374fe47809dc13185da6a7896"
+        }
+      ],
+      "finding": {
+        "Type": "Kubernetes Security Check",
+        "ID": "KSV-0118",
+        "Title": "Default security context configured",
+        "Description": "Security context controls the allocation of security parameters for the pod/container/volume, ensuring the appropriate level of protection. Relying on default security context may expose vulnerabilities to potential attacks that rely on privileged access.",
+        "Message": "container no-securitycontext-pod in security-lab namespace is using the default security context",
+        "Namespace": "builtin.kubernetes.KSV118",
+        "Query": "data.builtin.kubernetes.KSV118.deny",
+        "Resolution": "To enhance security, it is strongly recommended not to rely on the default security context. Instead, it is advisable to explicitly define the required security parameters (such as runAsNonRoot, capabilities, readOnlyRootFilesystem, etc.) within the security context.",
+        "Severity": "HIGH",
+        "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0118",
+        "References": [
+          "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/",
+          "https://avd.aquasec.com/misconfig/ksv-0118"
+        ],
+        "Status": "FAIL",
+        "CauseMetadata": {
+          "Provider": "Kubernetes",
+          "Service": "general",
+          "StartLine": 9,
+          "EndLine": 14
+        },
+        "_raw_refs": [
+          {
+            "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+            "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+            "json_pointer": "/trivy_result/Results/1/Misconfigurations/10",
+            "run_id": "0c847f7374fe47809dc13185da6a7896"
+          }
+        ],
+        "Occurrences": 1
+      }
+    },
+    {
+      "fingerprint": "19a0eb560ff2931f02b9",
+      "target": "no-securitycontext-pod.yaml",
+      "check": "KSV-0104",
+      "resource": "Pod/security-lab/no-securitycontext-pod",
+      "scope": "container",
+      "container": "app",
+      "message": "container \"app\" of pod \"no-securitycontext-pod\" in \"security-lab\" namespace should specify a seccomp profile",
+      "severity": "MEDIUM",
+      "occurrences": [
+        {
+          "target": "no-securitycontext-pod.yaml",
+          "scope": "container",
+          "start": 9,
+          "end": 14,
+          "severity": "MEDIUM",
+          "message": "container \"app\" of pod \"no-securitycontext-pod\" in \"security-lab\" namespace should specify a seccomp profile",
+          "raw_ref": {
+            "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+            "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+            "json_pointer": "/trivy_result/Results/1/Misconfigurations/8",
+            "run_id": "0c847f7374fe47809dc13185da6a7896"
+          }
+        }
+      ],
+      "raw_refs": [
+        {
+          "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+          "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+          "json_pointer": "/trivy_result/Results/1/Misconfigurations/8",
+          "run_id": "0c847f7374fe47809dc13185da6a7896"
+        }
+      ],
+      "finding": {
+        "Type": "Kubernetes Security Check",
+        "ID": "KSV-0104",
+        "Title": "Seccomp policies disabled",
+        "Description": "A program inside the container can bypass Seccomp protection policies.",
+        "Message": "container \"app\" of pod \"no-securitycontext-pod\" in \"security-lab\" namespace should specify a seccomp profile",
+        "Namespace": "builtin.kubernetes.KSV104",
+        "Query": "data.builtin.kubernetes.KSV104.deny",
+        "Resolution": "Specify seccomp either by annotation or by seccomp profile type having allowed values as per pod security standards",
+        "Severity": "MEDIUM",
+        "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0104",
+        "References": [
+          "https://kubernetes.io/docs/concepts/security/pod-security-standards/#baseline",
+          "https://avd.aquasec.com/misconfig/ksv-0104"
+        ],
+        "Status": "FAIL",
+        "CauseMetadata": {
+          "Provider": "Kubernetes",
+          "Service": "general",
+          "StartLine": 9,
+          "EndLine": 14
+        },
+        "_raw_refs": [
+          {
+            "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+            "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+            "json_pointer": "/trivy_result/Results/1/Misconfigurations/8",
+            "run_id": "0c847f7374fe47809dc13185da6a7896"
+          }
+        ],
+        "Occurrences": 1
+      }
+    },
+    {
+      "fingerprint": "932304d0d9476af2db77",
+      "target": "no-securitycontext-pod.yaml",
+      "check": "KSV-0001",
+      "resource": "Pod/security-lab/no-securitycontext-pod",
+      "scope": "container",
+      "container": "app",
+      "message": "Container 'app' of Pod 'no-securitycontext-pod' should set 'securityContext.allowPrivilegeEscalation' to false",
+      "severity": "MEDIUM",
+      "occurrences": [
+        {
+          "target": "no-securitycontext-pod.yaml",
+          "scope": "container",
+          "start": 9,
+          "end": 14,
+          "severity": "MEDIUM",
+          "message": "Container 'app' of Pod 'no-securitycontext-pod' should set 'securityContext.allowPrivilegeEscalation' to false",
+          "raw_ref": {
+            "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+            "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+            "json_pointer": "/trivy_result/Results/1/Misconfigurations/0",
+            "run_id": "0c847f7374fe47809dc13185da6a7896"
+          }
+        }
+      ],
+      "raw_refs": [
+        {
+          "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+          "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+          "json_pointer": "/trivy_result/Results/1/Misconfigurations/0",
+          "run_id": "0c847f7374fe47809dc13185da6a7896"
+        }
+      ],
+      "finding": {
+        "Type": "Kubernetes Security Check",
+        "ID": "KSV-0001",
+        "Title": "Can elevate its own privileges",
+        "Description": "A program inside the container can elevate its own privileges and run as root, which might give the program control over the container and node.",
+        "Message": "Container 'app' of Pod 'no-securitycontext-pod' should set 'securityContext.allowPrivilegeEscalation' to false",
+        "Namespace": "builtin.kubernetes.KSV001",
+        "Query": "data.builtin.kubernetes.KSV001.deny",
+        "Resolution": "Set 'set containers[].securityContext.allowPrivilegeEscalation' to 'false'.",
+        "Severity": "MEDIUM",
+        "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0001",
+        "References": [
+          "https://kubernetes.io/docs/concepts/security/pod-security-standards/#restricted",
+          "https://avd.aquasec.com/misconfig/ksv-0001"
+        ],
+        "Status": "FAIL",
+        "CauseMetadata": {
+          "Provider": "Kubernetes",
+          "Service": "general",
+          "StartLine": 9,
+          "EndLine": 14
+        },
+        "_raw_refs": [
+          {
+            "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+            "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+            "json_pointer": "/trivy_result/Results/1/Misconfigurations/0",
+            "run_id": "0c847f7374fe47809dc13185da6a7896"
+          }
+        ],
+        "Occurrences": 1
+      }
+    },
+    {
+      "fingerprint": "99f9ae74d367dc3ce6f8",
+      "target": "privileged-pod.yaml",
+      "check": "KSV-0001",
+      "resource": "Pod/security-lab/privileged-pod",
+      "scope": "container",
+      "container": "app",
+      "message": "Container 'app' of Pod 'privileged-pod' should set 'securityContext.allowPrivilegeEscalation' to false",
+      "severity": "MEDIUM",
+      "occurrences": [
+        {
+          "target": "privileged-pod.yaml",
+          "scope": "container",
+          "start": 15,
+          "end": 26,
+          "severity": "MEDIUM",
+          "message": "Container 'app' of Pod 'privileged-pod' should set 'securityContext.allowPrivilegeEscalation' to false",
+          "raw_ref": {
+            "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+            "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+            "json_pointer": "/trivy_result/Results/2/Misconfigurations/0",
+            "run_id": "0c847f7374fe47809dc13185da6a7896"
+          }
+        }
+      ],
+      "raw_refs": [
+        {
+          "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+          "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+          "json_pointer": "/trivy_result/Results/2/Misconfigurations/0",
+          "run_id": "0c847f7374fe47809dc13185da6a7896"
+        }
+      ],
+      "finding": {
+        "Type": "Kubernetes Security Check",
+        "ID": "KSV-0001",
+        "Title": "Can elevate its own privileges",
+        "Description": "A program inside the container can elevate its own privileges and run as root, which might give the program control over the container and node.",
+        "Message": "Container 'app' of Pod 'privileged-pod' should set 'securityContext.allowPrivilegeEscalation' to false",
+        "Namespace": "builtin.kubernetes.KSV001",
+        "Query": "data.builtin.kubernetes.KSV001.deny",
+        "Resolution": "Set 'set containers[].securityContext.allowPrivilegeEscalation' to 'false'.",
+        "Severity": "MEDIUM",
+        "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0001",
+        "References": [
+          "https://kubernetes.io/docs/concepts/security/pod-security-standards/#restricted",
+          "https://avd.aquasec.com/misconfig/ksv-0001"
+        ],
+        "Status": "FAIL",
+        "CauseMetadata": {
+          "Provider": "Kubernetes",
+          "Service": "general",
+          "StartLine": 15,
+          "EndLine": 26
+        },
+        "_raw_refs": [
+          {
+            "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+            "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+            "json_pointer": "/trivy_result/Results/2/Misconfigurations/0",
+            "run_id": "0c847f7374fe47809dc13185da6a7896"
+          }
+        ],
+        "Occurrences": 1
+      }
+    },
+    {
+      "fingerprint": "9cf12ce5ee5c946b89d1",
+      "target": "no-securitycontext-pod.yaml",
+      "check": "KSV-0012",
+      "resource": "Pod/security-lab/no-securitycontext-pod",
+      "scope": "container",
+      "container": "app",
+      "message": "Container 'app' of Pod 'no-securitycontext-pod' should set 'securityContext.runAsNonRoot' to true",
+      "severity": "MEDIUM",
+      "occurrences": [
+        {
+          "target": "no-securitycontext-pod.yaml",
+          "scope": "container",
+          "start": 9,
+          "end": 14,
+          "severity": "MEDIUM",
+          "message": "Container 'app' of Pod 'no-securitycontext-pod' should set 'securityContext.runAsNonRoot' to true",
+          "raw_ref": {
+            "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+            "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+            "json_pointer": "/trivy_result/Results/1/Misconfigurations/3",
+            "run_id": "0c847f7374fe47809dc13185da6a7896"
+          }
+        }
+      ],
+      "raw_refs": [
+        {
+          "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+          "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+          "json_pointer": "/trivy_result/Results/1/Misconfigurations/3",
+          "run_id": "0c847f7374fe47809dc13185da6a7896"
+        }
+      ],
+      "finding": {
+        "Type": "Kubernetes Security Check",
+        "ID": "KSV-0012",
+        "Title": "Runs as root user",
+        "Description": "Force the running image to run as a non-root user to ensure least privileges.",
+        "Message": "Container 'app' of Pod 'no-securitycontext-pod' should set 'securityContext.runAsNonRoot' to true",
+        "Namespace": "builtin.kubernetes.KSV012",
+        "Query": "data.builtin.kubernetes.KSV012.deny",
+        "Resolution": "Set 'containers[].securityContext.runAsNonRoot' to true.",
+        "Severity": "MEDIUM",
+        "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0012",
+        "References": [
+          "https://kubernetes.io/docs/concepts/security/pod-security-standards/#restricted",
+          "https://avd.aquasec.com/misconfig/ksv-0012"
+        ],
+        "Status": "FAIL",
+        "CauseMetadata": {
+          "Provider": "Kubernetes",
+          "Service": "general",
+          "StartLine": 9,
+          "EndLine": 14
+        },
+        "_raw_refs": [
+          {
+            "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+            "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+            "json_pointer": "/trivy_result/Results/1/Misconfigurations/3",
+            "run_id": "0c847f7374fe47809dc13185da6a7896"
+          }
+        ],
+        "Occurrences": 1
+      }
+    },
+    {
+      "fingerprint": "a2c7ea4861177e45dabd",
+      "target": "hostpath-pod.yaml",
+      "check": "KSV-0023",
+      "resource": "Pod/security-lab/hostpath-pod",
+      "scope": "pod",
+      "container": "",
+      "message": "Pod 'hostpath-pod' should not set 'spec.template.volumes.hostPath'",
+      "severity": "MEDIUM",
+      "occurrences": [
+        {
+          "target": "hostpath-pod.yaml",
+          "scope": "pod",
+          "start": 6,
+          "end": 34,
+          "severity": "MEDIUM",
+          "message": "Pod 'hostpath-pod' should not set 'spec.template.volumes.hostPath'",
+          "raw_ref": {
+            "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+            "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+            "json_pointer": "/trivy_result/Results/0/Misconfigurations/0",
+            "run_id": "0c847f7374fe47809dc13185da6a7896"
+          }
+        }
+      ],
+      "raw_refs": [
+        {
+          "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+          "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+          "json_pointer": "/trivy_result/Results/0/Misconfigurations/0",
+          "run_id": "0c847f7374fe47809dc13185da6a7896"
+        }
+      ],
+      "finding": {
+        "Type": "Kubernetes Security Check",
+        "ID": "KSV-0023",
+        "Title": "hostPath volumes mounted",
+        "Description": "According to pod security standard 'HostPath Volumes', HostPath volumes must be forbidden.",
+        "Message": "Pod 'hostpath-pod' should not set 'spec.template.volumes.hostPath'",
+        "Namespace": "builtin.kubernetes.KSV023",
+        "Query": "data.builtin.kubernetes.KSV023.deny",
+        "Resolution": "Do not set 'spec.volumes[*].hostPath'.",
+        "Severity": "MEDIUM",
+        "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0023",
+        "References": [
+          "https://kubernetes.io/docs/concepts/security/pod-security-standards/#baseline",
+          "https://avd.aquasec.com/misconfig/ksv-0023"
+        ],
+        "Status": "FAIL",
+        "CauseMetadata": {
+          "Provider": "Kubernetes",
+          "Service": "general",
+          "StartLine": 6,
+          "EndLine": 34
+        },
+        "_raw_refs": [
+          {
+            "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+            "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+            "json_pointer": "/trivy_result/Results/0/Misconfigurations/0",
+            "run_id": "0c847f7374fe47809dc13185da6a7896"
+          }
+        ],
+        "Occurrences": 1
+      }
+    },
+    {
+      "fingerprint": "61cb3bff7f85830a4eeb",
+      "target": "no-securitycontext-pod.yaml",
+      "check": "KSV-0003",
+      "resource": "Pod/security-lab/no-securitycontext-pod",
+      "scope": "container",
+      "container": "app",
+      "message": "Container 'app' of Pod 'no-securitycontext-pod' should add 'ALL' to 'securityContext.capabilities.drop'",
+      "severity": "LOW",
+      "occurrences": [
+        {
+          "target": "no-securitycontext-pod.yaml",
+          "scope": "container",
+          "start": 9,
+          "end": 14,
+          "severity": "LOW",
+          "message": "Container 'app' of Pod 'no-securitycontext-pod' should add 'ALL' to 'securityContext.capabilities.drop'",
+          "raw_ref": {
+            "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+            "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+            "json_pointer": "/trivy_result/Results/1/Misconfigurations/1",
+            "run_id": "0c847f7374fe47809dc13185da6a7896"
+          }
+        }
+      ],
+      "raw_refs": [
+        {
+          "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+          "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+          "json_pointer": "/trivy_result/Results/1/Misconfigurations/1",
+          "run_id": "0c847f7374fe47809dc13185da6a7896"
+        }
+      ],
+      "finding": {
+        "Type": "Kubernetes Security Check",
+        "ID": "KSV-0003",
+        "Title": "Default capabilities: some containers do not drop all",
+        "Description": "The container should drop all default capabilities and add only those that are needed for its execution.",
+        "Message": "Container 'app' of Pod 'no-securitycontext-pod' should add 'ALL' to 'securityContext.capabilities.drop'",
+        "Namespace": "builtin.kubernetes.KSV003",
+        "Query": "data.builtin.kubernetes.KSV003.deny",
+        "Resolution": "Add 'ALL' to containers[].securityContext.capabilities.drop.",
+        "Severity": "LOW",
+        "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0003",
+        "References": [
+          "https://kubesec.io/basics/containers-securitycontext-capabilities-drop-index-all/",
+          "https://avd.aquasec.com/misconfig/ksv-0003"
+        ],
+        "Status": "FAIL",
+        "CauseMetadata": {
+          "Provider": "Kubernetes",
+          "Service": "general",
+          "StartLine": 9,
+          "EndLine": 14
+        },
+        "_raw_refs": [
+          {
+            "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+            "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+            "json_pointer": "/trivy_result/Results/1/Misconfigurations/1",
+            "run_id": "0c847f7374fe47809dc13185da6a7896"
+          }
+        ],
+        "Occurrences": 1
+      }
+    },
+    {
+      "fingerprint": "ce7bccfcb9b743c7398f",
+      "target": "no-securitycontext-pod.yaml",
+      "check": "KSV-0021",
+      "resource": "Pod/security-lab/no-securitycontext-pod",
+      "scope": "container",
+      "container": "app",
+      "message": "Container 'app' of Pod 'no-securitycontext-pod' should set 'securityContext.runAsGroup' > 10000",
+      "severity": "LOW",
+      "occurrences": [
+        {
+          "target": "no-securitycontext-pod.yaml",
+          "scope": "container",
+          "start": 9,
+          "end": 14,
+          "severity": "LOW",
+          "message": "Container 'app' of Pod 'no-securitycontext-pod' should set 'securityContext.runAsGroup' > 10000",
+          "raw_ref": {
+            "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+            "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+            "json_pointer": "/trivy_result/Results/1/Misconfigurations/6",
+            "run_id": "0c847f7374fe47809dc13185da6a7896"
+          }
+        }
+      ],
+      "raw_refs": [
+        {
+          "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+          "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+          "json_pointer": "/trivy_result/Results/1/Misconfigurations/6",
+          "run_id": "0c847f7374fe47809dc13185da6a7896"
+        }
+      ],
+      "finding": {
+        "Type": "Kubernetes Security Check",
+        "ID": "KSV-0021",
+        "Title": "Runs with GID <= 10000",
+        "Description": "Force the container to run with group ID > 10000 to avoid conflicts with the host’s user table.",
+        "Message": "Container 'app' of Pod 'no-securitycontext-pod' should set 'securityContext.runAsGroup' > 10000",
+        "Namespace": "builtin.kubernetes.KSV021",
+        "Query": "data.builtin.kubernetes.KSV021.deny",
+        "Resolution": "Set 'containers[].securityContext.runAsGroup' to an integer > 10000.",
+        "Severity": "LOW",
+        "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0021",
+        "References": [
+          "https://kubesec.io/basics/containers-securitycontext-runasuser/",
+          "https://avd.aquasec.com/misconfig/ksv-0021"
+        ],
+        "Status": "FAIL",
+        "CauseMetadata": {
+          "Provider": "Kubernetes",
+          "Service": "general",
+          "StartLine": 9,
+          "EndLine": 14
+        },
+        "_raw_refs": [
+          {
+            "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+            "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+            "json_pointer": "/trivy_result/Results/1/Misconfigurations/6",
+            "run_id": "0c847f7374fe47809dc13185da6a7896"
+          }
+        ],
+        "Occurrences": 1
+      }
+    },
+    {
+      "fingerprint": "d1cd17578873f31e986b",
+      "target": "no-securitycontext-pod.yaml",
+      "check": "KSV-0030",
+      "resource": "Pod/security-lab/no-securitycontext-pod",
+      "scope": "container",
+      "container": "app",
+      "message": "Either Pod or Container should set 'securityContext.seccompProfile.type' to 'RuntimeDefault'",
+      "severity": "LOW",
+      "occurrences": [
+        {
+          "target": "no-securitycontext-pod.yaml",
+          "scope": "container",
+          "start": 9,
+          "end": 14,
+          "severity": "LOW",
+          "message": "Either Pod or Container should set 'securityContext.seccompProfile.type' to 'RuntimeDefault'",
+          "raw_ref": {
+            "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+            "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+            "json_pointer": "/trivy_result/Results/1/Misconfigurations/7",
+            "run_id": "0c847f7374fe47809dc13185da6a7896"
+          }
+        }
+      ],
+      "raw_refs": [
+        {
+          "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+          "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+          "json_pointer": "/trivy_result/Results/1/Misconfigurations/7",
+          "run_id": "0c847f7374fe47809dc13185da6a7896"
+        }
+      ],
+      "finding": {
+        "Type": "Kubernetes Security Check",
+        "ID": "KSV-0030",
+        "Title": "Runtime/Default Seccomp profile not set",
+        "Description": "According to pod security standard 'Seccomp', the RuntimeDefault seccomp profile must be required, or allow specific additional profiles.",
+        "Message": "Either Pod or Container should set 'securityContext.seccompProfile.type' to 'RuntimeDefault'",
+        "Namespace": "builtin.kubernetes.KSV030",
+        "Query": "data.builtin.kubernetes.KSV030.deny",
+        "Resolution": "Set 'spec.securityContext.seccompProfile.type', 'spec.containers[*].securityContext.seccompProfile' and 'spec.initContainers[*].securityContext.seccompProfile' to 'RuntimeDefault' or undefined.",
+        "Severity": "LOW",
+        "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0030",
+        "References": [
+          "https://kubernetes.io/docs/concepts/security/pod-security-standards/#restricted",
+          "https://avd.aquasec.com/misconfig/ksv-0030"
+        ],
+        "Status": "FAIL",
+        "CauseMetadata": {
+          "Provider": "Kubernetes",
+          "Service": "general",
+          "StartLine": 9,
+          "EndLine": 14
+        },
+        "_raw_refs": [
+          {
+            "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+            "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+            "json_pointer": "/trivy_result/Results/1/Misconfigurations/7",
+            "run_id": "0c847f7374fe47809dc13185da6a7896"
+          }
+        ],
+        "Occurrences": 1
+      }
+    },
+    {
+      "fingerprint": "d77bbf73940cef3d663b",
+      "target": "no-securitycontext-pod.yaml",
+      "check": "KSV-0020",
+      "resource": "Pod/security-lab/no-securitycontext-pod",
+      "scope": "container",
+      "container": "app",
+      "message": "Container 'app' of Pod 'no-securitycontext-pod' should set 'securityContext.runAsUser' > 10000",
+      "severity": "LOW",
+      "occurrences": [
+        {
+          "target": "no-securitycontext-pod.yaml",
+          "scope": "container",
+          "start": 9,
+          "end": 14,
+          "severity": "LOW",
+          "message": "Container 'app' of Pod 'no-securitycontext-pod' should set 'securityContext.runAsUser' > 10000",
+          "raw_ref": {
+            "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+            "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+            "json_pointer": "/trivy_result/Results/1/Misconfigurations/5",
+            "run_id": "0c847f7374fe47809dc13185da6a7896"
+          }
+        }
+      ],
+      "raw_refs": [
+        {
+          "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+          "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+          "json_pointer": "/trivy_result/Results/1/Misconfigurations/5",
+          "run_id": "0c847f7374fe47809dc13185da6a7896"
+        }
+      ],
+      "finding": {
+        "Type": "Kubernetes Security Check",
+        "ID": "KSV-0020",
+        "Title": "Runs with UID <= 10000",
+        "Description": "Force the container to run with user ID > 10000 to avoid conflicts with the host’s user table.",
+        "Message": "Container 'app' of Pod 'no-securitycontext-pod' should set 'securityContext.runAsUser' > 10000",
+        "Namespace": "builtin.kubernetes.KSV020",
+        "Query": "data.builtin.kubernetes.KSV020.deny",
+        "Resolution": "Set 'containers[].securityContext.runAsUser' to an integer > 10000.",
+        "Severity": "LOW",
+        "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0020",
+        "References": [
+          "https://kubesec.io/basics/containers-securitycontext-runasuser/",
+          "https://avd.aquasec.com/misconfig/ksv-0020"
+        ],
+        "Status": "FAIL",
+        "CauseMetadata": {
+          "Provider": "Kubernetes",
+          "Service": "general",
+          "StartLine": 9,
+          "EndLine": 14
+        },
+        "_raw_refs": [
+          {
+            "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+            "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+            "json_pointer": "/trivy_result/Results/1/Misconfigurations/5",
+            "run_id": "0c847f7374fe47809dc13185da6a7896"
+          }
+        ],
+        "Occurrences": 1
+      }
+    },
+    {
+      "fingerprint": "f1488b9ef333cef1e12d",
+      "target": "no-securitycontext-pod.yaml",
+      "check": "KSV-0106",
+      "resource": "Pod/security-lab/no-securitycontext-pod",
+      "scope": "container",
+      "container": "app",
+      "message": "container should drop all",
+      "severity": "LOW",
+      "occurrences": [
+        {
+          "target": "no-securitycontext-pod.yaml",
+          "scope": "container",
+          "start": 9,
+          "end": 14,
+          "severity": "LOW",
+          "message": "container should drop all",
+          "raw_ref": {
+            "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+            "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+            "json_pointer": "/trivy_result/Results/1/Misconfigurations/9",
+            "run_id": "0c847f7374fe47809dc13185da6a7896"
+          }
+        }
+      ],
+      "raw_refs": [
+        {
+          "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+          "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+          "json_pointer": "/trivy_result/Results/1/Misconfigurations/9",
+          "run_id": "0c847f7374fe47809dc13185da6a7896"
+        }
+      ],
+      "finding": {
+        "Type": "Kubernetes Security Check",
+        "ID": "KSV-0106",
+        "Title": "Container capabilities must only include NET_BIND_SERVICE",
+        "Description": "Containers must drop ALL capabilities, and are only permitted to add back the NET_BIND_SERVICE capability.",
+        "Message": "container should drop all",
+        "Namespace": "builtin.kubernetes.KSV106",
+        "Query": "data.builtin.kubernetes.KSV106.deny",
+        "Resolution": "Set 'spec.containers[*].securityContext.capabilities.drop' to 'ALL' and only add 'NET_BIND_SERVICE' to 'spec.containers[*].securityContext.capabilities.add'.",
+        "Severity": "LOW",
+        "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0106",
+        "References": [
+          "https://kubernetes.io/docs/concepts/security/pod-security-standards/#restricted",
+          "https://avd.aquasec.com/misconfig/ksv-0106"
+        ],
+        "Status": "FAIL",
+        "CauseMetadata": {
+          "Provider": "Kubernetes",
+          "Service": "general",
+          "StartLine": 9,
+          "EndLine": 14
+        },
+        "_raw_refs": [
+          {
+            "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+            "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+            "json_pointer": "/trivy_result/Results/1/Misconfigurations/9",
+            "run_id": "0c847f7374fe47809dc13185da6a7896"
+          }
+        ],
+        "Occurrences": 1
+      }
+    },
+    {
+      "fingerprint": "ff15979dc1c49ade267a",
+      "target": "no-securitycontext-pod.yaml",
+      "check": "KSV-0004",
+      "resource": "Pod/security-lab/no-securitycontext-pod",
+      "scope": "container",
+      "container": "app",
+      "message": "Container 'app' of 'pod' 'no-securitycontext-pod' in 'security-lab' namespace should set securityContext.capabilities.drop",
+      "severity": "LOW",
+      "occurrences": [
+        {
+          "target": "no-securitycontext-pod.yaml",
+          "scope": "container",
+          "start": 9,
+          "end": 14,
+          "severity": "LOW",
+          "message": "Container 'app' of 'pod' 'no-securitycontext-pod' in 'security-lab' namespace should set securityContext.capabilities.drop",
+          "raw_ref": {
+            "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+            "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+            "json_pointer": "/trivy_result/Results/1/Misconfigurations/2",
+            "run_id": "0c847f7374fe47809dc13185da6a7896"
+          }
+        }
+      ],
+      "raw_refs": [
+        {
+          "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+          "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+          "json_pointer": "/trivy_result/Results/1/Misconfigurations/2",
+          "run_id": "0c847f7374fe47809dc13185da6a7896"
+        }
+      ],
+      "finding": {
+        "Type": "Kubernetes Security Check",
+        "ID": "KSV-0004",
+        "Title": "Default capabilities: some containers do not drop any",
+        "Description": "Security best practices require containers to run with minimal required capabilities.",
+        "Message": "Container 'app' of 'pod' 'no-securitycontext-pod' in 'security-lab' namespace should set securityContext.capabilities.drop",
+        "Namespace": "builtin.kubernetes.KSV004",
+        "Query": "data.builtin.kubernetes.KSV004.deny",
+        "Resolution": "Specify at least one unneeded capability in 'containers[].securityContext.capabilities.drop'",
+        "Severity": "LOW",
+        "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0004",
+        "References": [
+          "https://kubesec.io/basics/containers-securitycontext-capabilities-drop-index-all/",
+          "https://avd.aquasec.com/misconfig/ksv-0004"
+        ],
+        "Status": "FAIL",
+        "CauseMetadata": {
+          "Provider": "Kubernetes",
+          "Service": "general",
+          "StartLine": 9,
+          "EndLine": 14
+        },
+        "_raw_refs": [
+          {
+            "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+            "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+            "json_pointer": "/trivy_result/Results/1/Misconfigurations/2",
+            "run_id": "0c847f7374fe47809dc13185da6a7896"
+          }
+        ],
+        "Occurrences": 1
+      }
+    }
+  ],
+  "secrets": [
+    {
+      "fingerprint": "8e4d5f3f10e94f6d78d0",
+      "target": "secret-env-pod.yaml",
+      "rule_id": "github-pat",
+      "severity": "CRITICAL",
+      "title": "GitHub Personal Access Token",
+      "category": "GitHub",
+      "start": 20,
+      "end": 20,
+      "occurrences": 1,
+      "raw_refs": [
+        {
+          "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy-secret.json",
+          "sha256": "2771157ddf54f571f2faa545486387a7532d9fcd0521e67e4798e4053aea9c87",
+          "json_pointer": "/trivy_result/Results/0/Secrets/0",
+          "run_id": "0c847f7374fe47809dc13185da6a7896"
+        }
+      ]
+    }
+  ],
+  "report_inputs": {
+    "kubesec": {
+      "source_tool": "kubesec",
+      "scan_type": "kubernetes_manifest",
+      "run_id": "0c847f7374fe47809dc13185da6a7896",
+      "target_directory": "/home/hung/thesis/manifests",
+      "manifest_count": 4,
+      "expected_files": [
+        {
+          "path": "/home/hung/thesis/manifests/hostpath-pod.yaml",
+          "relative_path": "hostpath-pod.yaml",
+          "sha256": "80649b7c8728cb657115da87dd351833586435ceba5be14599826a5b948fc187"
+        },
+        {
+          "path": "/home/hung/thesis/manifests/no-securitycontext-pod.yaml",
+          "relative_path": "no-securitycontext-pod.yaml",
+          "sha256": "8ab6496f7147d60c9ea841b9c1392ad773a45ab40f314eba4f04dcf15d47317f"
+        },
+        {
+          "path": "/home/hung/thesis/manifests/privileged-pod.yaml",
+          "relative_path": "privileged-pod.yaml",
+          "sha256": "7cab0df826ce07602889dd2d3b9a6351871f104a167783619ece19cceede534e"
+        },
+        {
+          "path": "/home/hung/thesis/manifests/secret-env-pod.yaml",
+          "relative_path": "secret-env-pod.yaml",
+          "sha256": "f097d84aca27e8b2494069dd06bce15df6bd639a387d98e3687bd5f0a77b5a97"
+        }
+      ],
+      "metadata": {
+        "tool": {
+          "name": "kubesec",
+          "executable": "/usr/local/bin/kubesec",
+          "version": "version unknown\ngit commit unknown\nbuild date unknown",
+          "version_exit_code": 0
+        },
+        "cwd": "/home/hung/thesis",
+        "input_snapshot": "before_scan",
+        "policy_note": "Không cố định policy/cache; kết quả có thể khác khi policy thay đổi."
+      },
+      "results": [
+        {
+          "source_tool": "kubesec",
+          "target_object": "hostpath-pod.yaml",
+          "target_path": "/home/hung/thesis/manifests/hostpath-pod.yaml",
+          "command": [
+            "kubesec",
+            "scan",
+            "/home/hung/thesis/manifests/hostpath-pod.yaml"
+          ],
+          "cwd": "/home/hung/thesis",
+          "started_at": "2026-11-14T10:18:13.783682+00:00",
+          "timeout_seconds": 300.0,
+          "exit_code": 0,
+          "finished_at": "2026-11-14T10:18:15.196384+00:00",
+          "duration_seconds": 1.41272,
+          "scan": [
+            {
+              "object": "Pod/hostpath-pod.security-lab",
+              "valid": true,
+              "fileName": "/home/hung/thesis/manifests/hostpath-pod.yaml",
+              "message": "Passed with a score of 7 points",
+              "score": 7,
+              "scoring": {
+                "passed": [
+                  {
+                    "id": "LimitsCPU",
+                    "selector": "containers[] .resources .limits .cpu",
+                    "reason": "Enforcing CPU limits prevents DOS via resource exhaustion",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/0/scan/0/scoring/passed/0",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "LimitsMemory",
+                    "selector": "containers[] .resources .limits .memory",
+                    "reason": "Enforcing memory limits prevents DOS via resource exhaustion",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/0/scan/0/scoring/passed/1",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "RequestsCPU",
+                    "selector": "containers[] .resources .requests .cpu",
+                    "reason": "Enforcing CPU requests aids a fair balancing of resources across the cluster",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/0/scan/0/scoring/passed/2",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "RequestsMemory",
+                    "selector": "containers[] .resources .requests .memory",
+                    "reason": "Enforcing memory requests aids a fair balancing of resources across the cluster",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/0/scan/0/scoring/passed/3",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "CapDropAny",
+                    "selector": "containers[] .securityContext .capabilities .drop",
+                    "reason": "Reducing kernel capabilities available to a container limits its attack surface",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/0/scan/0/scoring/passed/4",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "CapDropAll",
+                    "selector": "containers[] .securityContext .capabilities .drop | index(\"ALL\")",
+                    "reason": "Drop all capabilities and add only those required to reduce syscall attack surface",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/0/scan/0/scoring/passed/5",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ReadOnlyRootFilesystem",
+                    "selector": "containers[] .securityContext .readOnlyRootFilesystem == true",
+                    "reason": "An immutable root filesystem can prevent malicious binaries being added to PATH and increase attack cost",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/0/scan/0/scoring/passed/6",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  }
+                ],
+                "advise": [
+                  {
+                    "id": "ApparmorAny",
+                    "selector": ".metadata .annotations .\"container.apparmor.security.beta.kubernetes.io/nginx\"",
+                    "reason": "Well defined AppArmor policies may provide greater protection from unknown threats. WARNING: NOT PRODUCTION READY",
+                    "points": 3,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/0/scan/0/scoring/advise/0",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ServiceAccountName",
+                    "selector": ".spec .serviceAccountName",
+                    "reason": "Service accounts restrict Kubernetes API access and should be configured with least privilege",
+                    "points": 3,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/0/scan/0/scoring/advise/1",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "SeccompAny",
+                    "selector": ".metadata .annotations .\"container.seccomp.security.alpha.kubernetes.io/pod\"",
+                    "reason": "Seccomp profiles set minimum privilege and secure against unknown threats",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/0/scan/0/scoring/advise/2",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "RunAsNonRoot",
+                    "selector": "containers[] .securityContext .runAsNonRoot == true",
+                    "reason": "Force the running image to run as a non-root user to ensure least privilege",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/0/scan/0/scoring/advise/3",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "RunAsUser",
+                    "selector": "containers[] .securityContext .runAsUser -gt 10000",
+                    "reason": "Run as a high-UID user to avoid conflicts with the host's user table",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/0/scan/0/scoring/advise/4",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "detected_at": "2026-11-14T10:18:15.196384+00:00",
+          "diagnostics_incomplete": false,
+          "execution_status": "success",
+          "status": "success",
+          "payload_valid": true,
+          "security_summary": {
+            "critical": 0,
+            "advise": 5,
+            "passed": 7
+          }
+        },
+        {
+          "source_tool": "kubesec",
+          "target_object": "no-securitycontext-pod.yaml",
+          "target_path": "/home/hung/thesis/manifests/no-securitycontext-pod.yaml",
+          "command": [
+            "kubesec",
+            "scan",
+            "/home/hung/thesis/manifests/no-securitycontext-pod.yaml"
+          ],
+          "cwd": "/home/hung/thesis",
+          "started_at": "2026-11-14T10:18:15.199191+00:00",
+          "timeout_seconds": 300.0,
+          "exit_code": 0,
+          "finished_at": "2026-11-14T10:18:16.200061+00:00",
+          "duration_seconds": 1.000875,
+          "scan": [
+            {
+              "object": "Pod/no-securitycontext-pod.security-lab",
+              "valid": true,
+              "fileName": "/home/hung/thesis/manifests/no-securitycontext-pod.yaml",
+              "message": "Passed with a score of 4 points",
+              "score": 4,
+              "scoring": {
+                "passed": [
+                  {
+                    "id": "LimitsCPU",
+                    "selector": "containers[] .resources .limits .cpu",
+                    "reason": "Enforcing CPU limits prevents DOS via resource exhaustion",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/1/scan/0/scoring/passed/0",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "LimitsMemory",
+                    "selector": "containers[] .resources .limits .memory",
+                    "reason": "Enforcing memory limits prevents DOS via resource exhaustion",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/1/scan/0/scoring/passed/1",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "RequestsCPU",
+                    "selector": "containers[] .resources .requests .cpu",
+                    "reason": "Enforcing CPU requests aids a fair balancing of resources across the cluster",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/1/scan/0/scoring/passed/2",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "RequestsMemory",
+                    "selector": "containers[] .resources .requests .memory",
+                    "reason": "Enforcing memory requests aids a fair balancing of resources across the cluster",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/1/scan/0/scoring/passed/3",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  }
+                ],
+                "advise": [
+                  {
+                    "id": "ApparmorAny",
+                    "selector": ".metadata .annotations .\"container.apparmor.security.beta.kubernetes.io/nginx\"",
+                    "reason": "Well defined AppArmor policies may provide greater protection from unknown threats. WARNING: NOT PRODUCTION READY",
+                    "points": 3,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/1/scan/0/scoring/advise/0",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ServiceAccountName",
+                    "selector": ".spec .serviceAccountName",
+                    "reason": "Service accounts restrict Kubernetes API access and should be configured with least privilege",
+                    "points": 3,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/1/scan/0/scoring/advise/1",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "SeccompAny",
+                    "selector": ".metadata .annotations .\"container.seccomp.security.alpha.kubernetes.io/pod\"",
+                    "reason": "Seccomp profiles set minimum privilege and secure against unknown threats",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/1/scan/0/scoring/advise/2",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "CapDropAny",
+                    "selector": "containers[] .securityContext .capabilities .drop",
+                    "reason": "Reducing kernel capabilities available to a container limits its attack surface",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/1/scan/0/scoring/advise/3",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "CapDropAll",
+                    "selector": "containers[] .securityContext .capabilities .drop | index(\"ALL\")",
+                    "reason": "Drop all capabilities and add only those required to reduce syscall attack surface",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/1/scan/0/scoring/advise/4",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ReadOnlyRootFilesystem",
+                    "selector": "containers[] .securityContext .readOnlyRootFilesystem == true",
+                    "reason": "An immutable root filesystem can prevent malicious binaries being added to PATH and increase attack cost",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/1/scan/0/scoring/advise/5",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "RunAsNonRoot",
+                    "selector": "containers[] .securityContext .runAsNonRoot == true",
+                    "reason": "Force the running image to run as a non-root user to ensure least privilege",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/1/scan/0/scoring/advise/6",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "RunAsUser",
+                    "selector": "containers[] .securityContext .runAsUser -gt 10000",
+                    "reason": "Run as a high-UID user to avoid conflicts with the host's user table",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/1/scan/0/scoring/advise/7",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "detected_at": "2026-11-14T10:18:16.200061+00:00",
+          "diagnostics_incomplete": false,
+          "execution_status": "success",
+          "status": "success",
+          "payload_valid": true,
+          "security_summary": {
+            "critical": 0,
+            "advise": 8,
+            "passed": 4
+          }
+        },
+        {
+          "source_tool": "kubesec",
+          "target_object": "privileged-pod.yaml",
+          "target_path": "/home/hung/thesis/manifests/privileged-pod.yaml",
+          "command": [
+            "kubesec",
+            "scan",
+            "/home/hung/thesis/manifests/privileged-pod.yaml"
+          ],
+          "cwd": "/home/hung/thesis",
+          "started_at": "2026-11-14T10:18:16.202986+00:00",
+          "timeout_seconds": 300.0,
+          "exit_code": 2,
+          "finished_at": "2026-11-14T10:18:16.897447+00:00",
+          "duration_seconds": 0.69447,
+          "scan": [
+            {
+              "object": "Pod/privileged-pod.security-lab",
+              "valid": true,
+              "fileName": "/home/hung/thesis/manifests/privileged-pod.yaml",
+              "message": "Failed with a score of -30 points",
+              "score": -30,
+              "scoring": {
+                "critical": [
+                  {
+                    "id": "Privileged",
+                    "selector": "containers[] .securityContext .privileged == true",
+                    "reason": "Privileged containers can allow almost completely unrestricted host access",
+                    "points": -30,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/2/scan/0/scoring/critical/0",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "AllowPrivilegeEscalation",
+                    "selector": "containers[] .securityContext .allowPrivilegeEscalation == true",
+                    "reason": "Ensure a non-root process can not gain more privileges",
+                    "points": -7,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/2/scan/0/scoring/critical/1",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  }
+                ],
+                "passed": [
+                  {
+                    "id": "LimitsCPU",
+                    "selector": "containers[] .resources .limits .cpu",
+                    "reason": "Enforcing CPU limits prevents DOS via resource exhaustion",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/2/scan/0/scoring/passed/0",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "LimitsMemory",
+                    "selector": "containers[] .resources .limits .memory",
+                    "reason": "Enforcing memory limits prevents DOS via resource exhaustion",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/2/scan/0/scoring/passed/1",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "RequestsCPU",
+                    "selector": "containers[] .resources .requests .cpu",
+                    "reason": "Enforcing CPU requests aids a fair balancing of resources across the cluster",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/2/scan/0/scoring/passed/2",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "RequestsMemory",
+                    "selector": "containers[] .resources .requests .memory",
+                    "reason": "Enforcing memory requests aids a fair balancing of resources across the cluster",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/2/scan/0/scoring/passed/3",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "CapDropAny",
+                    "selector": "containers[] .securityContext .capabilities .drop",
+                    "reason": "Reducing kernel capabilities available to a container limits its attack surface",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/2/scan/0/scoring/passed/4",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "CapDropAll",
+                    "selector": "containers[] .securityContext .capabilities .drop | index(\"ALL\")",
+                    "reason": "Drop all capabilities and add only those required to reduce syscall attack surface",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/2/scan/0/scoring/passed/5",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ReadOnlyRootFilesystem",
+                    "selector": "containers[] .securityContext .readOnlyRootFilesystem == true",
+                    "reason": "An immutable root filesystem can prevent malicious binaries being added to PATH and increase attack cost",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/2/scan/0/scoring/passed/6",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  }
+                ],
+                "advise": [
+                  {
+                    "id": "ApparmorAny",
+                    "selector": ".metadata .annotations .\"container.apparmor.security.beta.kubernetes.io/nginx\"",
+                    "reason": "Well defined AppArmor policies may provide greater protection from unknown threats. WARNING: NOT PRODUCTION READY",
+                    "points": 3,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/2/scan/0/scoring/advise/0",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ServiceAccountName",
+                    "selector": ".spec .serviceAccountName",
+                    "reason": "Service accounts restrict Kubernetes API access and should be configured with least privilege",
+                    "points": 3,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/2/scan/0/scoring/advise/1",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "SeccompAny",
+                    "selector": ".metadata .annotations .\"container.seccomp.security.alpha.kubernetes.io/pod\"",
+                    "reason": "Seccomp profiles set minimum privilege and secure against unknown threats",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/2/scan/0/scoring/advise/2",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "RunAsNonRoot",
+                    "selector": "containers[] .securityContext .runAsNonRoot == true",
+                    "reason": "Force the running image to run as a non-root user to ensure least privilege",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/2/scan/0/scoring/advise/3",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "RunAsUser",
+                    "selector": "containers[] .securityContext .runAsUser -gt 10000",
+                    "reason": "Run as a high-UID user to avoid conflicts with the host's user table",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/2/scan/0/scoring/advise/4",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "detected_at": "2026-11-14T10:18:16.897447+00:00",
+          "diagnostics_incomplete": false,
+          "execution_status": "success",
+          "status": "success_with_findings",
+          "payload_valid": true,
+          "security_summary": {
+            "critical": 2,
+            "advise": 5,
+            "passed": 7
+          }
+        },
+        {
+          "source_tool": "kubesec",
+          "target_object": "secret-env-pod.yaml",
+          "target_path": "/home/hung/thesis/manifests/secret-env-pod.yaml",
+          "command": [
+            "kubesec",
+            "scan",
+            "/home/hung/thesis/manifests/secret-env-pod.yaml"
+          ],
+          "cwd": "/home/hung/thesis",
+          "started_at": "2026-11-14T10:18:16.901265+00:00",
+          "timeout_seconds": 300.0,
+          "exit_code": 0,
+          "finished_at": "2026-11-14T10:18:17.651405+00:00",
+          "duration_seconds": 0.750147,
+          "scan": [
+            {
+              "object": "Pod/secret-env-pod.security-lab",
+              "valid": true,
+              "fileName": "/home/hung/thesis/manifests/secret-env-pod.yaml",
+              "message": "Passed with a score of 7 points",
+              "score": 7,
+              "scoring": {
+                "passed": [
+                  {
+                    "id": "LimitsCPU",
+                    "selector": "containers[] .resources .limits .cpu",
+                    "reason": "Enforcing CPU limits prevents DOS via resource exhaustion",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/3/scan/0/scoring/passed/0",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "LimitsMemory",
+                    "selector": "containers[] .resources .limits .memory",
+                    "reason": "Enforcing memory limits prevents DOS via resource exhaustion",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/3/scan/0/scoring/passed/1",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "RequestsCPU",
+                    "selector": "containers[] .resources .requests .cpu",
+                    "reason": "Enforcing CPU requests aids a fair balancing of resources across the cluster",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/3/scan/0/scoring/passed/2",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "RequestsMemory",
+                    "selector": "containers[] .resources .requests .memory",
+                    "reason": "Enforcing memory requests aids a fair balancing of resources across the cluster",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/3/scan/0/scoring/passed/3",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "CapDropAny",
+                    "selector": "containers[] .securityContext .capabilities .drop",
+                    "reason": "Reducing kernel capabilities available to a container limits its attack surface",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/3/scan/0/scoring/passed/4",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "CapDropAll",
+                    "selector": "containers[] .securityContext .capabilities .drop | index(\"ALL\")",
+                    "reason": "Drop all capabilities and add only those required to reduce syscall attack surface",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/3/scan/0/scoring/passed/5",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ReadOnlyRootFilesystem",
+                    "selector": "containers[] .securityContext .readOnlyRootFilesystem == true",
+                    "reason": "An immutable root filesystem can prevent malicious binaries being added to PATH and increase attack cost",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/3/scan/0/scoring/passed/6",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  }
+                ],
+                "advise": [
+                  {
+                    "id": "ApparmorAny",
+                    "selector": ".metadata .annotations .\"container.apparmor.security.beta.kubernetes.io/nginx\"",
+                    "reason": "Well defined AppArmor policies may provide greater protection from unknown threats. WARNING: NOT PRODUCTION READY",
+                    "points": 3,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/3/scan/0/scoring/advise/0",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ServiceAccountName",
+                    "selector": ".spec .serviceAccountName",
+                    "reason": "Service accounts restrict Kubernetes API access and should be configured with least privilege",
+                    "points": 3,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/3/scan/0/scoring/advise/1",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "SeccompAny",
+                    "selector": ".metadata .annotations .\"container.seccomp.security.alpha.kubernetes.io/pod\"",
+                    "reason": "Seccomp profiles set minimum privilege and secure against unknown threats",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/3/scan/0/scoring/advise/2",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "RunAsNonRoot",
+                    "selector": "containers[] .securityContext .runAsNonRoot == true",
+                    "reason": "Force the running image to run as a non-root user to ensure least privilege",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/3/scan/0/scoring/advise/3",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "RunAsUser",
+                    "selector": "containers[] .securityContext .runAsUser -gt 10000",
+                    "reason": "Run as a high-UID user to avoid conflicts with the host's user table",
+                    "points": 1,
+                    "_raw_refs": [
+                      {
+                        "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+                        "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+                        "json_pointer": "/results/3/scan/0/scoring/advise/4",
+                        "run_id": "0c847f7374fe47809dc13185da6a7896"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "detected_at": "2026-11-14T10:18:17.651405+00:00",
+          "diagnostics_incomplete": false,
+          "execution_status": "success",
+          "status": "success",
+          "payload_valid": true,
+          "security_summary": {
+            "critical": 0,
+            "advise": 5,
+            "passed": 7
+          }
+        }
+      ],
+      "detected_at": "2026-11-14T10:18:17.651635+00:00",
+      "status": "success",
+      "completed_count": 4,
+      "complete": true,
+      "successful_count": 4,
+      "partial_count": 0,
+      "failed_count": 0,
+      "execution_status": "success"
+    },
+    "trivy": {
+      "source_tool": "trivy",
+      "run_id": "0c847f7374fe47809dc13185da6a7896",
+      "scan_type": "kubernetes_manifest",
+      "target_object": "manifests",
+      "target_path": "/home/hung/thesis/manifests",
+      "expected_files": [
+        {
+          "path": "/home/hung/thesis/manifests/hostpath-pod.yaml",
+          "relative_path": "hostpath-pod.yaml",
+          "sha256": "80649b7c8728cb657115da87dd351833586435ceba5be14599826a5b948fc187"
+        },
+        {
+          "path": "/home/hung/thesis/manifests/no-securitycontext-pod.yaml",
+          "relative_path": "no-securitycontext-pod.yaml",
+          "sha256": "8ab6496f7147d60c9ea841b9c1392ad773a45ab40f314eba4f04dcf15d47317f"
+        },
+        {
+          "path": "/home/hung/thesis/manifests/privileged-pod.yaml",
+          "relative_path": "privileged-pod.yaml",
+          "sha256": "7cab0df826ce07602889dd2d3b9a6351871f104a167783619ece19cceede534e"
+        },
+        {
+          "path": "/home/hung/thesis/manifests/secret-env-pod.yaml",
+          "relative_path": "secret-env-pod.yaml",
+          "sha256": "f097d84aca27e8b2494069dd06bce15df6bd639a387d98e3687bd5f0a77b5a97"
+        }
+      ],
+      "metadata": {
+        "tool": {
+          "name": "trivy",
+          "executable": "/usr/local/bin/trivy",
+          "version": "Version: 0.75.0\nVulnerability DB:\n  Version: 2\n  UpdatedAt: 2026-11-14 07:01:20.721668732 +0000 UTC\n  NextUpdate: 2026-11-15 07:01:20.721668241 +0000 UTC\n  DownloadedAt: 2026-11-14 10:17:39.622349241 +0000 UTC\nJava DB:\n  Version: 1\n  UpdatedAt: 2026-10-04 01:44:08.185725365 +0000 UTC\n  NextUpdate: 2026-10-07 01:44:08.185724764 +0000 UTC\n  DownloadedAt: 2026-10-04 13:56:54.824317889 +0000 UTC\nCheck Bundle:\n  Digest: sha256:b591e9190cff4aa4e385b1a25bccfd9ecf178d3c77fd194e1410b7ce7e1df058\n  DownloadedAt: 2026-11-12 16:25:49.91415702 +0000 UTC",
+          "version_exit_code": 0
+        },
+        "cwd": "/home/hung/thesis",
+        "input_snapshot": "before_scan",
+        "policy_note": "Không cố định policy/cache; kết quả có thể khác khi policy thay đổi.",
+        "database_snapshot": {
+          "observed_at": "2026-11-14T10:18:17.897610+00:00",
+          "exit_code": 0,
+          "data": {
+            "Version": "0.75.0",
+            "VulnerabilityDB": {
+              "Version": 2,
+              "NextUpdate": "2026-11-15T07:01:20.721668241Z",
+              "UpdatedAt": "2026-11-14T07:01:20.721668732Z",
+              "DownloadedAt": "2026-11-14T10:17:39.622349241Z"
+            },
+            "JavaDB": {
+              "Version": 1,
+              "NextUpdate": "2026-10-07T01:44:08.185724764Z",
+              "UpdatedAt": "2026-10-04T01:44:08.185725365Z",
+              "DownloadedAt": "2026-10-04T13:56:54.824317889Z"
+            },
+            "CheckBundle": {
+              "Digest": "sha256:b591e9190cff4aa4e385b1a25bccfd9ecf178d3c77fd194e1410b7ce7e1df058",
+              "DownloadedAt": "2026-11-12T16:25:49.91415702Z"
+            }
+          }
+        },
+        "environment": {},
+        "configuration_files": [],
+        "configuration_note": "Danh sách cấu hình tham khảo, không phải toàn bộ cấu hình hiệu lực; không suy ra policy version từ phiên bản executable.",
+        "database_after": {
+          "observed_at": "2026-11-14T10:18:20.103987+00:00",
+          "exit_code": 0,
+          "data": {
+            "Version": "0.75.0",
+            "VulnerabilityDB": {
+              "Version": 2,
+              "NextUpdate": "2026-11-15T07:01:20.721668241Z",
+              "UpdatedAt": "2026-11-14T07:01:20.721668732Z",
+              "DownloadedAt": "2026-11-14T10:17:39.622349241Z"
+            },
+            "JavaDB": {
+              "Version": 1,
+              "NextUpdate": "2026-10-07T01:44:08.185724764Z",
+              "UpdatedAt": "2026-10-04T01:44:08.185725365Z",
+              "DownloadedAt": "2026-10-04T13:56:54.824317889Z"
+            },
+            "CheckBundle": {
+              "Digest": "sha256:b591e9190cff4aa4e385b1a25bccfd9ecf178d3c77fd194e1410b7ce7e1df058",
+              "DownloadedAt": "2026-11-14T10:18:18.662494335Z"
+            }
+          }
+        }
+      },
+      "command": [
+        "trivy",
+        "config",
+        "--format",
+        "json",
+        "/home/hung/thesis/manifests"
+      ],
+      "cwd": "/home/hung/thesis",
+      "started_at": "2026-11-14T10:18:17.897763+00:00",
+      "timeout_seconds": 300.0,
+      "exit_code": 0,
+      "finished_at": "2026-11-14T10:18:19.977704+00:00",
+      "duration_seconds": 2.079958,
+      "trivy_result": {
+        "SchemaVersion": 2,
+        "Trivy": {
+          "Version": "0.75.0"
+        },
+        "ReportID": "01a1d990-adbd-7d22-9b13-b94e0656401a",
+        "CreatedAt": "2026-11-14T17:18:19.965864848+07:00",
+        "ArtifactName": "/home/hung/thesis/manifests",
+        "ArtifactType": "filesystem",
+        "Results": [
+          {
+            "Target": "hostpath-pod.yaml",
+            "Class": "config",
+            "Type": "kubernetes",
+            "MisconfSummary": {
+              "Successes": 97,
+              "Failures": 1
+            },
+            "Misconfigurations": [
+              {
+                "Type": "Kubernetes Security Check",
+                "ID": "KSV-0023",
+                "Title": "hostPath volumes mounted",
+                "Description": "According to pod security standard 'HostPath Volumes', HostPath volumes must be forbidden.",
+                "Message": "Pod 'hostpath-pod' should not set 'spec.template.volumes.hostPath'",
+                "Namespace": "builtin.kubernetes.KSV023",
+                "Query": "data.builtin.kubernetes.KSV023.deny",
+                "Resolution": "Do not set 'spec.volumes[*].hostPath'.",
+                "Severity": "MEDIUM",
+                "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0023",
+                "References": [
+                  "https://kubernetes.io/docs/concepts/security/pod-security-standards/#baseline",
+                  "https://avd.aquasec.com/misconfig/ksv-0023"
+                ],
+                "Status": "FAIL",
+                "CauseMetadata": {
+                  "Provider": "Kubernetes",
+                  "Service": "general",
+                  "StartLine": 6,
+                  "EndLine": 34
+                },
+                "_raw_refs": [
+                  {
+                    "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+                    "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+                    "json_pointer": "/trivy_result/Results/0/Misconfigurations/0",
+                    "run_id": "0c847f7374fe47809dc13185da6a7896"
+                  }
+                ],
+                "Occurrences": 1
+              }
+            ]
+          },
+          {
+            "Target": "no-securitycontext-pod.yaml",
+            "Class": "config",
+            "Type": "kubernetes",
+            "MisconfSummary": {
+              "Successes": 87,
+              "Failures": 12
+            },
+            "Misconfigurations": [
+              {
+                "Type": "Kubernetes Security Check",
+                "ID": "KSV-0001",
+                "Title": "Can elevate its own privileges",
+                "Description": "A program inside the container can elevate its own privileges and run as root, which might give the program control over the container and node.",
+                "Message": "Container 'app' of Pod 'no-securitycontext-pod' should set 'securityContext.allowPrivilegeEscalation' to false",
+                "Namespace": "builtin.kubernetes.KSV001",
+                "Query": "data.builtin.kubernetes.KSV001.deny",
+                "Resolution": "Set 'set containers[].securityContext.allowPrivilegeEscalation' to 'false'.",
+                "Severity": "MEDIUM",
+                "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0001",
+                "References": [
+                  "https://kubernetes.io/docs/concepts/security/pod-security-standards/#restricted",
+                  "https://avd.aquasec.com/misconfig/ksv-0001"
+                ],
+                "Status": "FAIL",
+                "CauseMetadata": {
+                  "Provider": "Kubernetes",
+                  "Service": "general",
+                  "StartLine": 9,
+                  "EndLine": 14
+                },
+                "_raw_refs": [
+                  {
+                    "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+                    "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+                    "json_pointer": "/trivy_result/Results/1/Misconfigurations/0",
+                    "run_id": "0c847f7374fe47809dc13185da6a7896"
+                  }
+                ],
+                "Occurrences": 1
+              },
+              {
+                "Type": "Kubernetes Security Check",
+                "ID": "KSV-0003",
+                "Title": "Default capabilities: some containers do not drop all",
+                "Description": "The container should drop all default capabilities and add only those that are needed for its execution.",
+                "Message": "Container 'app' of Pod 'no-securitycontext-pod' should add 'ALL' to 'securityContext.capabilities.drop'",
+                "Namespace": "builtin.kubernetes.KSV003",
+                "Query": "data.builtin.kubernetes.KSV003.deny",
+                "Resolution": "Add 'ALL' to containers[].securityContext.capabilities.drop.",
+                "Severity": "LOW",
+                "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0003",
+                "References": [
+                  "https://kubesec.io/basics/containers-securitycontext-capabilities-drop-index-all/",
+                  "https://avd.aquasec.com/misconfig/ksv-0003"
+                ],
+                "Status": "FAIL",
+                "CauseMetadata": {
+                  "Provider": "Kubernetes",
+                  "Service": "general",
+                  "StartLine": 9,
+                  "EndLine": 14
+                },
+                "_raw_refs": [
+                  {
+                    "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+                    "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+                    "json_pointer": "/trivy_result/Results/1/Misconfigurations/1",
+                    "run_id": "0c847f7374fe47809dc13185da6a7896"
+                  }
+                ],
+                "Occurrences": 1
+              },
+              {
+                "Type": "Kubernetes Security Check",
+                "ID": "KSV-0004",
+                "Title": "Default capabilities: some containers do not drop any",
+                "Description": "Security best practices require containers to run with minimal required capabilities.",
+                "Message": "Container 'app' of 'pod' 'no-securitycontext-pod' in 'security-lab' namespace should set securityContext.capabilities.drop",
+                "Namespace": "builtin.kubernetes.KSV004",
+                "Query": "data.builtin.kubernetes.KSV004.deny",
+                "Resolution": "Specify at least one unneeded capability in 'containers[].securityContext.capabilities.drop'",
+                "Severity": "LOW",
+                "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0004",
+                "References": [
+                  "https://kubesec.io/basics/containers-securitycontext-capabilities-drop-index-all/",
+                  "https://avd.aquasec.com/misconfig/ksv-0004"
+                ],
+                "Status": "FAIL",
+                "CauseMetadata": {
+                  "Provider": "Kubernetes",
+                  "Service": "general",
+                  "StartLine": 9,
+                  "EndLine": 14
+                },
+                "_raw_refs": [
+                  {
+                    "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+                    "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+                    "json_pointer": "/trivy_result/Results/1/Misconfigurations/2",
+                    "run_id": "0c847f7374fe47809dc13185da6a7896"
+                  }
+                ],
+                "Occurrences": 1
+              },
+              {
+                "Type": "Kubernetes Security Check",
+                "ID": "KSV-0012",
+                "Title": "Runs as root user",
+                "Description": "Force the running image to run as a non-root user to ensure least privileges.",
+                "Message": "Container 'app' of Pod 'no-securitycontext-pod' should set 'securityContext.runAsNonRoot' to true",
+                "Namespace": "builtin.kubernetes.KSV012",
+                "Query": "data.builtin.kubernetes.KSV012.deny",
+                "Resolution": "Set 'containers[].securityContext.runAsNonRoot' to true.",
+                "Severity": "MEDIUM",
+                "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0012",
+                "References": [
+                  "https://kubernetes.io/docs/concepts/security/pod-security-standards/#restricted",
+                  "https://avd.aquasec.com/misconfig/ksv-0012"
+                ],
+                "Status": "FAIL",
+                "CauseMetadata": {
+                  "Provider": "Kubernetes",
+                  "Service": "general",
+                  "StartLine": 9,
+                  "EndLine": 14
+                },
+                "_raw_refs": [
+                  {
+                    "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+                    "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+                    "json_pointer": "/trivy_result/Results/1/Misconfigurations/3",
+                    "run_id": "0c847f7374fe47809dc13185da6a7896"
+                  }
+                ],
+                "Occurrences": 1
+              },
+              {
+                "Type": "Kubernetes Security Check",
+                "ID": "KSV-0014",
+                "Title": "Root file system is not read-only",
+                "Description": "An immutable root file system prevents applications from writing to their local disk. This can limit intrusions, as attackers will not be able to tamper with the file system or write foreign executables to disk.",
+                "Message": "Container 'app' of Pod 'no-securitycontext-pod' should set 'securityContext.readOnlyRootFilesystem' to true",
+                "Namespace": "builtin.kubernetes.KSV014",
+                "Query": "data.builtin.kubernetes.KSV014.deny",
+                "Resolution": "Change 'containers[].securityContext.readOnlyRootFilesystem' to 'true'.",
+                "Severity": "HIGH",
+                "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0014",
+                "References": [
+                  "https://kubesec.io/basics/containers-securitycontext-readonlyrootfilesystem-true/",
+                  "https://avd.aquasec.com/misconfig/ksv-0014"
+                ],
+                "Status": "FAIL",
+                "CauseMetadata": {
+                  "Provider": "Kubernetes",
+                  "Service": "general",
+                  "StartLine": 9,
+                  "EndLine": 14
+                },
+                "_raw_refs": [
+                  {
+                    "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+                    "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+                    "json_pointer": "/trivy_result/Results/1/Misconfigurations/4",
+                    "run_id": "0c847f7374fe47809dc13185da6a7896"
+                  }
+                ],
+                "Occurrences": 1
+              },
+              {
+                "Type": "Kubernetes Security Check",
+                "ID": "KSV-0020",
+                "Title": "Runs with UID <= 10000",
+                "Description": "Force the container to run with user ID > 10000 to avoid conflicts with the host’s user table.",
+                "Message": "Container 'app' of Pod 'no-securitycontext-pod' should set 'securityContext.runAsUser' > 10000",
+                "Namespace": "builtin.kubernetes.KSV020",
+                "Query": "data.builtin.kubernetes.KSV020.deny",
+                "Resolution": "Set 'containers[].securityContext.runAsUser' to an integer > 10000.",
+                "Severity": "LOW",
+                "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0020",
+                "References": [
+                  "https://kubesec.io/basics/containers-securitycontext-runasuser/",
+                  "https://avd.aquasec.com/misconfig/ksv-0020"
+                ],
+                "Status": "FAIL",
+                "CauseMetadata": {
+                  "Provider": "Kubernetes",
+                  "Service": "general",
+                  "StartLine": 9,
+                  "EndLine": 14
+                },
+                "_raw_refs": [
+                  {
+                    "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+                    "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+                    "json_pointer": "/trivy_result/Results/1/Misconfigurations/5",
+                    "run_id": "0c847f7374fe47809dc13185da6a7896"
+                  }
+                ],
+                "Occurrences": 1
+              },
+              {
+                "Type": "Kubernetes Security Check",
+                "ID": "KSV-0021",
+                "Title": "Runs with GID <= 10000",
+                "Description": "Force the container to run with group ID > 10000 to avoid conflicts with the host’s user table.",
+                "Message": "Container 'app' of Pod 'no-securitycontext-pod' should set 'securityContext.runAsGroup' > 10000",
+                "Namespace": "builtin.kubernetes.KSV021",
+                "Query": "data.builtin.kubernetes.KSV021.deny",
+                "Resolution": "Set 'containers[].securityContext.runAsGroup' to an integer > 10000.",
+                "Severity": "LOW",
+                "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0021",
+                "References": [
+                  "https://kubesec.io/basics/containers-securitycontext-runasuser/",
+                  "https://avd.aquasec.com/misconfig/ksv-0021"
+                ],
+                "Status": "FAIL",
+                "CauseMetadata": {
+                  "Provider": "Kubernetes",
+                  "Service": "general",
+                  "StartLine": 9,
+                  "EndLine": 14
+                },
+                "_raw_refs": [
+                  {
+                    "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+                    "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+                    "json_pointer": "/trivy_result/Results/1/Misconfigurations/6",
+                    "run_id": "0c847f7374fe47809dc13185da6a7896"
+                  }
+                ],
+                "Occurrences": 1
+              },
+              {
+                "Type": "Kubernetes Security Check",
+                "ID": "KSV-0030",
+                "Title": "Runtime/Default Seccomp profile not set",
+                "Description": "According to pod security standard 'Seccomp', the RuntimeDefault seccomp profile must be required, or allow specific additional profiles.",
+                "Message": "Either Pod or Container should set 'securityContext.seccompProfile.type' to 'RuntimeDefault'",
+                "Namespace": "builtin.kubernetes.KSV030",
+                "Query": "data.builtin.kubernetes.KSV030.deny",
+                "Resolution": "Set 'spec.securityContext.seccompProfile.type', 'spec.containers[*].securityContext.seccompProfile' and 'spec.initContainers[*].securityContext.seccompProfile' to 'RuntimeDefault' or undefined.",
+                "Severity": "LOW",
+                "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0030",
+                "References": [
+                  "https://kubernetes.io/docs/concepts/security/pod-security-standards/#restricted",
+                  "https://avd.aquasec.com/misconfig/ksv-0030"
+                ],
+                "Status": "FAIL",
+                "CauseMetadata": {
+                  "Provider": "Kubernetes",
+                  "Service": "general",
+                  "StartLine": 9,
+                  "EndLine": 14
+                },
+                "_raw_refs": [
+                  {
+                    "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+                    "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+                    "json_pointer": "/trivy_result/Results/1/Misconfigurations/7",
+                    "run_id": "0c847f7374fe47809dc13185da6a7896"
+                  }
+                ],
+                "Occurrences": 1
+              },
+              {
+                "Type": "Kubernetes Security Check",
+                "ID": "KSV-0104",
+                "Title": "Seccomp policies disabled",
+                "Description": "A program inside the container can bypass Seccomp protection policies.",
+                "Message": "container \"app\" of pod \"no-securitycontext-pod\" in \"security-lab\" namespace should specify a seccomp profile",
+                "Namespace": "builtin.kubernetes.KSV104",
+                "Query": "data.builtin.kubernetes.KSV104.deny",
+                "Resolution": "Specify seccomp either by annotation or by seccomp profile type having allowed values as per pod security standards",
+                "Severity": "MEDIUM",
+                "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0104",
+                "References": [
+                  "https://kubernetes.io/docs/concepts/security/pod-security-standards/#baseline",
+                  "https://avd.aquasec.com/misconfig/ksv-0104"
+                ],
+                "Status": "FAIL",
+                "CauseMetadata": {
+                  "Provider": "Kubernetes",
+                  "Service": "general",
+                  "StartLine": 9,
+                  "EndLine": 14
+                },
+                "_raw_refs": [
+                  {
+                    "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+                    "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+                    "json_pointer": "/trivy_result/Results/1/Misconfigurations/8",
+                    "run_id": "0c847f7374fe47809dc13185da6a7896"
+                  }
+                ],
+                "Occurrences": 1
+              },
+              {
+                "Type": "Kubernetes Security Check",
+                "ID": "KSV-0106",
+                "Title": "Container capabilities must only include NET_BIND_SERVICE",
+                "Description": "Containers must drop ALL capabilities, and are only permitted to add back the NET_BIND_SERVICE capability.",
+                "Message": "container should drop all",
+                "Namespace": "builtin.kubernetes.KSV106",
+                "Query": "data.builtin.kubernetes.KSV106.deny",
+                "Resolution": "Set 'spec.containers[*].securityContext.capabilities.drop' to 'ALL' and only add 'NET_BIND_SERVICE' to 'spec.containers[*].securityContext.capabilities.add'.",
+                "Severity": "LOW",
+                "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0106",
+                "References": [
+                  "https://kubernetes.io/docs/concepts/security/pod-security-standards/#restricted",
+                  "https://avd.aquasec.com/misconfig/ksv-0106"
+                ],
+                "Status": "FAIL",
+                "CauseMetadata": {
+                  "Provider": "Kubernetes",
+                  "Service": "general",
+                  "StartLine": 9,
+                  "EndLine": 14
+                },
+                "_raw_refs": [
+                  {
+                    "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+                    "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+                    "json_pointer": "/trivy_result/Results/1/Misconfigurations/9",
+                    "run_id": "0c847f7374fe47809dc13185da6a7896"
+                  }
+                ],
+                "Occurrences": 1
+              },
+              {
+                "Type": "Kubernetes Security Check",
+                "ID": "KSV-0118",
+                "Title": "Default security context configured",
+                "Description": "Security context controls the allocation of security parameters for the pod/container/volume, ensuring the appropriate level of protection. Relying on default security context may expose vulnerabilities to potential attacks that rely on privileged access.",
+                "Message": "container no-securitycontext-pod in security-lab namespace is using the default security context",
+                "Namespace": "builtin.kubernetes.KSV118",
+                "Query": "data.builtin.kubernetes.KSV118.deny",
+                "Resolution": "To enhance security, it is strongly recommended not to rely on the default security context. Instead, it is advisable to explicitly define the required security parameters (such as runAsNonRoot, capabilities, readOnlyRootFilesystem, etc.) within the security context.",
+                "Severity": "HIGH",
+                "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0118",
+                "References": [
+                  "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/",
+                  "https://avd.aquasec.com/misconfig/ksv-0118"
+                ],
+                "Status": "FAIL",
+                "CauseMetadata": {
+                  "Provider": "Kubernetes",
+                  "Service": "general",
+                  "StartLine": 9,
+                  "EndLine": 14
+                },
+                "_raw_refs": [
+                  {
+                    "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+                    "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+                    "json_pointer": "/trivy_result/Results/1/Misconfigurations/10",
+                    "run_id": "0c847f7374fe47809dc13185da6a7896"
+                  }
+                ],
+                "Occurrences": 1
+              },
+              {
+                "Type": "Kubernetes Security Check",
+                "ID": "KSV-0118",
+                "Title": "Default security context configured",
+                "Description": "Security context controls the allocation of security parameters for the pod/container/volume, ensuring the appropriate level of protection. Relying on default security context may expose vulnerabilities to potential attacks that rely on privileged access.",
+                "Message": "pod no-securitycontext-pod in security-lab namespace is using the default security context, which allows root privileges",
+                "Namespace": "builtin.kubernetes.KSV118",
+                "Query": "data.builtin.kubernetes.KSV118.deny",
+                "Resolution": "To enhance security, it is strongly recommended not to rely on the default security context. Instead, it is advisable to explicitly define the required security parameters (such as runAsNonRoot, capabilities, readOnlyRootFilesystem, etc.) within the security context.",
+                "Severity": "HIGH",
+                "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0118",
+                "References": [
+                  "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/",
+                  "https://avd.aquasec.com/misconfig/ksv-0118"
+                ],
+                "Status": "FAIL",
+                "CauseMetadata": {
+                  "Provider": "Kubernetes",
+                  "Service": "general",
+                  "StartLine": 6,
+                  "EndLine": 14
+                },
+                "_raw_refs": [
+                  {
+                    "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+                    "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+                    "json_pointer": "/trivy_result/Results/1/Misconfigurations/11",
+                    "run_id": "0c847f7374fe47809dc13185da6a7896"
+                  }
+                ],
+                "Occurrences": 1
+              }
+            ]
+          },
+          {
+            "Target": "privileged-pod.yaml",
+            "Class": "config",
+            "Type": "kubernetes",
+            "MisconfSummary": {
+              "Successes": 96,
+              "Failures": 2
+            },
+            "Misconfigurations": [
+              {
+                "Type": "Kubernetes Security Check",
+                "ID": "KSV-0001",
+                "Title": "Can elevate its own privileges",
+                "Description": "A program inside the container can elevate its own privileges and run as root, which might give the program control over the container and node.",
+                "Message": "Container 'app' of Pod 'privileged-pod' should set 'securityContext.allowPrivilegeEscalation' to false",
+                "Namespace": "builtin.kubernetes.KSV001",
+                "Query": "data.builtin.kubernetes.KSV001.deny",
+                "Resolution": "Set 'set containers[].securityContext.allowPrivilegeEscalation' to 'false'.",
+                "Severity": "MEDIUM",
+                "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0001",
+                "References": [
+                  "https://kubernetes.io/docs/concepts/security/pod-security-standards/#restricted",
+                  "https://avd.aquasec.com/misconfig/ksv-0001"
+                ],
+                "Status": "FAIL",
+                "CauseMetadata": {
+                  "Provider": "Kubernetes",
+                  "Service": "general",
+                  "StartLine": 15,
+                  "EndLine": 26
+                },
+                "_raw_refs": [
+                  {
+                    "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+                    "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+                    "json_pointer": "/trivy_result/Results/2/Misconfigurations/0",
+                    "run_id": "0c847f7374fe47809dc13185da6a7896"
+                  }
+                ],
+                "Occurrences": 1
+              },
+              {
+                "Type": "Kubernetes Security Check",
+                "ID": "KSV-0017",
+                "Title": "Privileged",
+                "Description": "Privileged containers share namespaces with the host system and do not offer any security. They should be used exclusively for system containers that require high privileges.",
+                "Message": "Container 'app' of Pod 'privileged-pod' should set 'securityContext.privileged' to false",
+                "Namespace": "builtin.kubernetes.KSV017",
+                "Query": "data.builtin.kubernetes.KSV017.deny",
+                "Resolution": "Change 'containers[].securityContext.privileged' to 'false'.",
+                "Severity": "HIGH",
+                "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0017",
+                "References": [
+                  "https://kubernetes.io/docs/concepts/security/pod-security-standards/#baseline",
+                  "https://avd.aquasec.com/misconfig/ksv-0017"
+                ],
+                "Status": "FAIL",
+                "CauseMetadata": {
+                  "Provider": "Kubernetes",
+                  "Service": "general",
+                  "StartLine": 15,
+                  "EndLine": 26
+                },
+                "_raw_refs": [
+                  {
+                    "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+                    "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+                    "json_pointer": "/trivy_result/Results/2/Misconfigurations/1",
+                    "run_id": "0c847f7374fe47809dc13185da6a7896"
+                  }
+                ],
+                "Occurrences": 1
+              }
+            ]
+          },
+          {
+            "Target": "secret-env-pod.yaml",
+            "Class": "config",
+            "Type": "kubernetes",
+            "MisconfSummary": {
+              "Successes": 98,
+              "Failures": 0
+            },
+            "Misconfigurations": []
+          }
+        ]
+      },
+      "detected_at": "2026-11-14T10:18:19.977704+00:00",
+      "diagnostics_incomplete": false,
+      "execution_status": "success",
+      "status": "success",
+      "payload_valid": true,
+      "security_summary": {
+        "finding_count": 15,
+        "severity_counts": {
+          "CRITICAL": 0,
+          "HIGH": 4,
+          "MEDIUM": 5,
+          "LOW": 6,
+          "UNKNOWN": 0
+        }
+      },
+      "coverage": {
+        "expected_manifest_files": [
+          "hostpath-pod.yaml",
+          "no-securitycontext-pod.yaml",
+          "privileged-pod.yaml",
+          "secret-env-pod.yaml"
+        ],
+        "reported_targets": [
+          "hostpath-pod.yaml",
+          "no-securitycontext-pod.yaml",
+          "privileged-pod.yaml",
+          "secret-env-pod.yaml"
+        ],
+        "expected_without_target_evidence": [],
+        "additional_reported_targets": [],
+        "note": "Vắng target cần xác minh; không tự kết luận đã quét sạch hoặc bỏ sót."
+      }
+    },
+    "secret": {
+      "source_tool": "trivy",
+      "run_id": "0c847f7374fe47809dc13185da6a7896",
+      "scan_type": "kubernetes_manifest_secret",
+      "target_object": "manifests",
+      "target_path": "/home/hung/thesis/manifests",
+      "expected_files": [
+        {
+          "path": "/home/hung/thesis/manifests/hostpath-pod.yaml",
+          "relative_path": "hostpath-pod.yaml",
+          "sha256": "80649b7c8728cb657115da87dd351833586435ceba5be14599826a5b948fc187"
+        },
+        {
+          "path": "/home/hung/thesis/manifests/no-securitycontext-pod.yaml",
+          "relative_path": "no-securitycontext-pod.yaml",
+          "sha256": "8ab6496f7147d60c9ea841b9c1392ad773a45ab40f314eba4f04dcf15d47317f"
+        },
+        {
+          "path": "/home/hung/thesis/manifests/privileged-pod.yaml",
+          "relative_path": "privileged-pod.yaml",
+          "sha256": "7cab0df826ce07602889dd2d3b9a6351871f104a167783619ece19cceede534e"
+        },
+        {
+          "path": "/home/hung/thesis/manifests/secret-env-pod.yaml",
+          "relative_path": "secret-env-pod.yaml",
+          "sha256": "f097d84aca27e8b2494069dd06bce15df6bd639a387d98e3687bd5f0a77b5a97"
+        }
+      ],
+      "metadata": {
+        "tool": {
+          "name": "trivy",
+          "executable": "/usr/local/bin/trivy",
+          "version": "Version: 0.75.0\nVulnerability DB:\n  Version: 2\n  UpdatedAt: 2026-11-14 07:01:20.721668732 +0000 UTC\n  NextUpdate: 2026-11-15 07:01:20.721668241 +0000 UTC\n  DownloadedAt: 2026-11-14 10:17:39.622349241 +0000 UTC\nJava DB:\n  Version: 1\n  UpdatedAt: 2026-10-04 01:44:08.185725365 +0000 UTC\n  NextUpdate: 2026-10-07 01:44:08.185724764 +0000 UTC\n  DownloadedAt: 2026-10-04 13:56:54.824317889 +0000 UTC\nCheck Bundle:\n  Digest: sha256:b591e9190cff4aa4e385b1a25bccfd9ecf178d3c77fd194e1410b7ce7e1df058\n  DownloadedAt: 2026-11-12 16:25:49.91415702 +0000 UTC",
+          "version_exit_code": 0
+        },
+        "cwd": "/home/hung/thesis",
+        "input_snapshot": "before_scan",
+        "policy_note": "Không cố định policy/cache; kết quả có thể khác khi policy thay đổi.",
+        "database_snapshot": {
+          "observed_at": "2026-11-14T10:18:20.213940+00:00",
+          "exit_code": 0,
+          "data": {
+            "Version": "0.75.0",
+            "VulnerabilityDB": {
+              "Version": 2,
+              "NextUpdate": "2026-11-15T07:01:20.721668241Z",
+              "UpdatedAt": "2026-11-14T07:01:20.721668732Z",
+              "DownloadedAt": "2026-11-14T10:17:39.622349241Z"
+            },
+            "JavaDB": {
+              "Version": 1,
+              "NextUpdate": "2026-10-07T01:44:08.185724764Z",
+              "UpdatedAt": "2026-10-04T01:44:08.185725365Z",
+              "DownloadedAt": "2026-10-04T13:56:54.824317889Z"
+            },
+            "CheckBundle": {
+              "Digest": "sha256:b591e9190cff4aa4e385b1a25bccfd9ecf178d3c77fd194e1410b7ce7e1df058",
+              "DownloadedAt": "2026-11-14T10:18:18.662494335Z"
+            }
+          }
+        },
+        "environment": {},
+        "configuration_files": [],
+        "configuration_note": "Danh sách cấu hình tham khảo, không phải toàn bộ cấu hình hiệu lực; không suy ra policy version từ phiên bản executable.",
+        "database_after": {
+          "observed_at": "2026-11-14T10:18:20.467380+00:00",
+          "exit_code": 0,
+          "data": {
+            "Version": "0.75.0",
+            "VulnerabilityDB": {
+              "Version": 2,
+              "NextUpdate": "2026-11-15T07:01:20.721668241Z",
+              "UpdatedAt": "2026-11-14T07:01:20.721668732Z",
+              "DownloadedAt": "2026-11-14T10:17:39.622349241Z"
+            },
+            "JavaDB": {
+              "Version": 1,
+              "NextUpdate": "2026-10-07T01:44:08.185724764Z",
+              "UpdatedAt": "2026-10-04T01:44:08.185725365Z",
+              "DownloadedAt": "2026-10-04T13:56:54.824317889Z"
+            },
+            "CheckBundle": {
+              "Digest": "sha256:b591e9190cff4aa4e385b1a25bccfd9ecf178d3c77fd194e1410b7ce7e1df058",
+              "DownloadedAt": "2026-11-14T10:18:18.662494335Z"
+            }
+          }
+        }
+      },
+      "command": [
+        "trivy",
+        "fs",
+        "--scanners",
+        "secret",
+        "--format",
+        "json",
+        "/home/hung/thesis/manifests"
+      ],
+      "cwd": "/home/hung/thesis",
+      "started_at": "2026-11-14T10:18:20.214117+00:00",
+      "timeout_seconds": 300.0,
+      "exit_code": 0,
+      "finished_at": "2026-11-14T10:18:20.347311+00:00",
+      "duration_seconds": 0.133204,
+      "trivy_result": {
+        "SchemaVersion": 2,
+        "Trivy": {
+          "Version": "0.75.0"
+        },
+        "ReportID": "01a1d990-af35-7ae0-a4f8-cf177b5f7ff6",
+        "CreatedAt": "2026-11-14T17:18:20.34171409+07:00",
+        "ArtifactName": "/home/hung/thesis/manifests",
+        "ArtifactType": "filesystem",
+        "Results": [
+          {
+            "Target": "secret-env-pod.yaml",
+            "Class": "secret",
+            "Secrets": [
+              {
+                "RuleID": "github-pat",
+                "Category": "GitHub",
+                "Severity": "CRITICAL",
+                "Title": "GitHub Personal Access Token",
+                "StartLine": 20,
+                "EndLine": 20,
+                "Offset": 418,
+                "_raw_refs": [
+                  {
+                    "file": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy-secret.json",
+                    "sha256": "2771157ddf54f571f2faa545486387a7532d9fcd0521e67e4798e4053aea9c87",
+                    "json_pointer": "/trivy_result/Results/0/Secrets/0",
+                    "run_id": "0c847f7374fe47809dc13185da6a7896"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "detected_at": "2026-11-14T10:18:20.347311+00:00",
+      "diagnostics_incomplete": false,
+      "execution_status": "success",
+      "status": "success",
+      "payload_valid": true,
+      "security_summary": {
+        "finding_count": 1,
+        "severity_counts": {
+          "CRITICAL": 1,
+          "HIGH": 0,
+          "MEDIUM": 0,
+          "LOW": 0,
+          "UNKNOWN": 0
+        }
+      },
+      "coverage": {
+        "expected_manifest_files": [
+          "hostpath-pod.yaml",
+          "no-securitycontext-pod.yaml",
+          "privileged-pod.yaml",
+          "secret-env-pod.yaml"
+        ],
+        "reported_targets": [
+          "secret-env-pod.yaml"
+        ],
+        "expected_without_target_evidence": [
+          "hostpath-pod.yaml",
+          "no-securitycontext-pod.yaml",
+          "privileged-pod.yaml"
+        ],
+        "additional_reported_targets": [],
+        "note": "Secret Results thường chỉ chứa file có finding; vắng target không chứng minh bỏ sót."
+      }
+    }
+  },
+  "warnings": [
+    "Secret Match/Code và diagnostics thô không được đưa vào artifact chuẩn hóa.",
+    "Nguồn YAML thiếu/hash đổi không được dùng để suy resource/container; xem unverified_manifest_contexts.",
+    "Đơn vị gộp gồm target, resource, check, scope Pod/Container, container và message; không gộp chỉ theo check ID."
+  ]
+}

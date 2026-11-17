@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -u
+SESSION_COMMAND=("$0" "$@")
  
 # ================================================================
 # Container Image Security Pipeline
@@ -13,9 +14,6 @@ PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 SCANNER="$PROJECT_ROOT/scanners/scan_image.py"
 REPORTER="$PROJECT_ROOT/report_module/generators/report_image.py"
 NORMALIZER="$PROJECT_ROOT/report_module/normalize/normalize_image.py"
-RESULT_DIR="$PROJECT_ROOT/results/image/raw/trivy"
-NORMALIZED_DIR="$PROJECT_ROOT/results/image/normalized"
-OUTPUT_DIR="$PROJECT_ROOT/reports/image"
  
 usage() {
     echo "Usage: $0 <image>"
@@ -52,7 +50,11 @@ if ! command -v python3 >/dev/null 2>&1; then
     exit 1
 fi
  
-export THESIS_RUN_ID="${THESIS_RUN_ID:-$(python3 -c 'import uuid; print(uuid.uuid4().hex)')}"
+source "$PROJECT_ROOT/scripts/session.sh"
+session_start "$PROJECT_ROOT" "image" || exit 1
+RESULT_DIR="$THESIS_RESULTS_DIR/raw/trivy"
+NORMALIZED_DIR="$THESIS_RESULTS_DIR/normalized"
+OUTPUT_DIR="$THESIS_REPORTS_DIR"
 
 if [[ ! -f "$SCANNER" ]]; then
     echo "[ERROR] Không tìm thấy scanner: $SCANNER"
@@ -101,7 +103,7 @@ printf '%s\n' '>>> [1/2] SCAN IMAGE'
 python3 "$SCANNER" "$IMAGE" --result-dir "$RESULT_DIR"
 SCAN_EXIT=$?
  
-if [[ $SCAN_EXIT -ne 0 ]]; then
+if [[ $SCAN_EXIT -ne 0 && $SCAN_EXIT -ne 3 ]]; then
     echo "[ERROR] scan_image.py thất bại, exit code: $SCAN_EXIT"
     exit "$SCAN_EXIT"
 fi
@@ -145,7 +147,7 @@ printf '%s\n' '>>> [2/2] NORMALIZE + GENERATE IMAGE REPORT'
 python3 "$REPORTER" --json "$JSON_FILE" --save-normalized "$NORMALIZED_FILE" --output-dir "$OUTPUT_DIR"
 REPORT_EXIT=$?
  
-if [[ $REPORT_EXIT -ne 0 ]]; then
+if [[ $REPORT_EXIT -ne 0 && $REPORT_EXIT -ne 3 ]]; then
     echo "[ERROR] report_image.py thất bại, exit code: $REPORT_EXIT"
     exit "$REPORT_EXIT"
 fi
@@ -159,4 +161,8 @@ printf 'JSON chuẩn : %s\n' "$NORMALIZED_FILE"
 printf 'Output     : %s\n' "$OUTPUT_DIR"
 printf '%s\n' '======================================================================'
  
-exit 0
+if [[ $REPORT_EXIT -eq 3 ]]; then
+    echo "[WARN] Đã sinh báo cáo cho dữ liệu partial; phiên trả exit 3."
+    exit 3
+fi
+exit "$SCAN_EXIT"

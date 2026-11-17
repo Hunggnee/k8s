@@ -1,0 +1,23 @@
+{
+  "nodes": [
+    {
+      "type": "Node/Master",
+      "location": "192.168.10.20"
+    }
+  ],
+  "services": [
+    {
+      "service": "Etcd",
+      "location": "192.168.10.20:2379"
+    },
+    {
+      "service": "Kubelet API",
+      "location": "192.168.10.20:10250"
+    },
+    {
+      "service": "Unrecognized K8s API",
+      "location": "192.168.10.20:6443"
+    }
+  ],
+  "vulnerabilities": []
+}

@@ -1,0 +1,255 @@
+{
+  "schema": "output-session/2",
+  "session_id": "20261114-101813-622009Z-cbac9ace",
+  "run_id": "0c847f7374fe47809dc13185da6a7896",
+  "kind": "manifest",
+  "timezone": "UTC",
+  "started_at": "2026-11-14T10:18:13.622049+00:00",
+  "finished_at": "2026-11-14T10:18:30.304225+00:00",
+  "status": "success",
+  "exit_code": 0,
+  "command": [
+    "/home/hung/thesis/scripts/run_manifest.sh"
+  ],
+  "results_dir": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace",
+  "reports_dir": "/home/hung/thesis/reports/manifest/20261114-101813-622009Z-cbac9ace",
+  "families": [
+    "manifest"
+  ],
+  "results_dirs": {
+    "manifest": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace"
+  },
+  "reports_dirs": {
+    "manifest": "/home/hung/thesis/reports/manifest/20261114-101813-622009Z-cbac9ace"
+  },
+  "output_roots": [
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace"
+    },
+    {
+      "area": "reports",
+      "path": "/home/hung/thesis/reports/manifest/20261114-101813-622009Z-cbac9ace"
+    }
+  ],
+  "stages": [
+    {
+      "schema": "output-stage/1",
+      "kind": "scan-manifest",
+      "started_at": "2026-11-14T10:18:13.710434+00:00",
+      "command": [
+        "/home/hung/thesis/scanners/scan_manifest.py",
+        "--manifest-dir",
+        "/home/hung/thesis/manifests",
+        "--result-dir",
+        "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw"
+      ],
+      "inputs": [
+        {
+          "path": "/home/hung/thesis/manifests/hostpath-pod.yaml",
+          "sha256": "80649b7c8728cb657115da87dd351833586435ceba5be14599826a5b948fc187",
+          "bytes": 811
+        },
+        {
+          "path": "/home/hung/thesis/manifests/no-securitycontext-pod.yaml",
+          "sha256": "8ab6496f7147d60c9ea841b9c1392ad773a45ab40f314eba4f04dcf15d47317f",
+          "bytes": 344
+        },
+        {
+          "path": "/home/hung/thesis/manifests/privileged-pod.yaml",
+          "sha256": "7cab0df826ce07602889dd2d3b9a6351871f104a167783619ece19cceede534e",
+          "bytes": 638
+        },
+        {
+          "path": "/home/hung/thesis/manifests/secret-env-pod.yaml",
+          "sha256": "f097d84aca27e8b2494069dd06bce15df6bd639a387d98e3687bd5f0a77b5a97",
+          "bytes": 714
+        }
+      ],
+      "session_id": "20261114-101813-622009Z-cbac9ace",
+      "run_id": "0c847f7374fe47809dc13185da6a7896",
+      "duration_seconds": 6.760556,
+      "finished_at": "2026-11-14T10:18:20.471026+00:00",
+      "exit_code": 0,
+      "status": "success",
+      "extra_output_dirs": []
+    },
+    {
+      "schema": "output-stage/1",
+      "kind": "normalize-manifest",
+      "started_at": "2026-11-14T10:18:20.561771+00:00",
+      "command": [
+        "/home/hung/thesis/report_module/normalize/normalize_manifest.py",
+        "--kubesec",
+        "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+        "--config",
+        "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+        "--secret",
+        "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy-secret.json",
+        "--output",
+        "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/normalized/manifest.normalized.json"
+      ],
+      "inputs": [
+        {
+          "path": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+          "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+          "bytes": 21253
+        },
+        {
+          "path": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+          "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+          "bytes": 72684
+        },
+        {
+          "path": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy-secret.json",
+          "sha256": "2771157ddf54f571f2faa545486387a7532d9fcd0521e67e4798e4053aea9c87",
+          "bytes": 7697
+        }
+      ],
+      "session_id": "20261114-101813-622009Z-cbac9ace",
+      "run_id": "0c847f7374fe47809dc13185da6a7896",
+      "duration_seconds": 0.042074,
+      "finished_at": "2026-11-14T10:18:20.603873+00:00",
+      "exit_code": 0,
+      "status": "success",
+      "extra_output_dirs": []
+    },
+    {
+      "schema": "output-stage/1",
+      "kind": "report-manifest",
+      "started_at": "2026-11-14T10:18:20.675636+00:00",
+      "command": [
+        "/home/hung/thesis/report_module/generators/report_manifest.py",
+        "--normalized",
+        "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/normalized/manifest.normalized.json",
+        "--output-dir",
+        "/home/hung/thesis/reports/manifest/20261114-101813-622009Z-cbac9ace"
+      ],
+      "inputs": [
+        {
+          "path": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/normalized/manifest.normalized.json",
+          "sha256": "5068b0c5d46bb057cdc57a2888af4427d15cd56d19f0b19f27593098362b6251",
+          "bytes": 139282
+        }
+      ],
+      "session_id": "20261114-101813-622009Z-cbac9ace",
+      "run_id": "0c847f7374fe47809dc13185da6a7896",
+      "duration_seconds": 9.579573,
+      "finished_at": "2026-11-14T10:18:30.255258+00:00",
+      "exit_code": 0,
+      "status": "success",
+      "extra_output_dirs": []
+    }
+  ],
+  "artifacts": [
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/normalized/manifest.normalized.json",
+      "relative_path": "normalized/manifest.normalized.json",
+      "sha256": "5068b0c5d46bb057cdc57a2888af4427d15cd56d19f0b19f27593098362b6251",
+      "bytes": 139282
+    },
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json",
+      "relative_path": "raw/kubesec/manifest-kubesec.json",
+      "sha256": "e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7",
+      "bytes": 21253
+    },
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy-secret.json",
+      "relative_path": "raw/trivy/manifest-trivy-secret.json",
+      "sha256": "2771157ddf54f571f2faa545486387a7532d9fcd0521e67e4798e4053aea9c87",
+      "bytes": 7697
+    },
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json",
+      "relative_path": "raw/trivy/manifest-trivy.json",
+      "sha256": "328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17",
+      "bytes": 72684
+    },
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/stages/7b1e2da2518b417eb1b8889c5501e56b.meta.json",
+      "relative_path": "stages/7b1e2da2518b417eb1b8889c5501e56b.meta.json",
+      "sha256": "e87ad9575bd1bbcee4fd4094fa747596131528c937a587b273b4131428570ef6",
+      "bytes": 1689
+    },
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/stages/87fa0e33705446098331ac4394400946.meta.json",
+      "relative_path": "stages/87fa0e33705446098331ac4394400946.meta.json",
+      "sha256": "6d25f4fda642dc37da775ba8eddfad1a35f0bf850dd3d1b3f17189f6bb876cdb",
+      "bytes": 1339
+    },
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/stages/e24b565ffbd04cdd8bbf7c0f34e13d50.meta.json",
+      "relative_path": "stages/e24b565ffbd04cdd8bbf7c0f34e13d50.meta.json",
+      "sha256": "bb0aadc8a0af1de4586f4dfce535f55b5a9a9dde92ca2a833abab8db78e50969",
+      "bytes": 939
+    },
+    {
+      "area": "reports",
+      "path": "/home/hung/thesis/reports/manifest/20261114-101813-622009Z-cbac9ace/manifest_report.html",
+      "relative_path": "manifest_report.html",
+      "sha256": "7ac47eb3d6ab530c2dee84b7f6bf2cf76c985fdf961aa5d5cce64b8edb2d0a6e",
+      "bytes": 92057
+    },
+    {
+      "area": "reports",
+      "path": "/home/hung/thesis/reports/manifest/20261114-101813-622009Z-cbac9ace/manifest_report.pdf",
+      "relative_path": "manifest_report.pdf",
+      "sha256": "fa2bbf0fba2e0fea419ded50cf2028ce818b160d43086bf0544e8696f0e702bd",
+      "bytes": 109095
+    },
+    {
+      "area": "reports",
+      "path": "/home/hung/thesis/reports/manifest/20261114-101813-622009Z-cbac9ace/manifest_report.pdf.meta.json",
+      "relative_path": "manifest_report.pdf.meta.json",
+      "sha256": "7015ad7f962575ac85fbe00fe01a19f7b49fb1409b462600b357b9c2a484343e",
+      "bytes": 809
+    },
+    {
+      "area": "reports",
+      "path": "/home/hung/thesis/reports/manifest/20261114-101813-622009Z-cbac9ace/manifest_report_kubesec.csv",
+      "relative_path": "manifest_report_kubesec.csv",
+      "sha256": "e2921a4d0e072427e7e30af8781a3f3c61122908c9848331daedd4429b2f1695",
+      "bytes": 34825
+    },
+    {
+      "area": "reports",
+      "path": "/home/hung/thesis/reports/manifest/20261114-101813-622009Z-cbac9ace/manifest_report_trivy_config.csv",
+      "relative_path": "manifest_report_trivy_config.csv",
+      "sha256": "21786faea1bb4600419c63f2f9e7f86343bbccd1db6d5c7bb3083c23d9127dd0",
+      "bytes": 11957
+    },
+    {
+      "area": "reports",
+      "path": "/home/hung/thesis/reports/manifest/20261114-101813-622009Z-cbac9ace/manifest_report_trivy_secret.csv",
+      "relative_path": "manifest_report_trivy_secret.csv",
+      "sha256": "0ed7a8b9fafa386238e7c6d3d0bee38934ac41390713ffaa01c8f7e0c3db5c7d",
+      "bytes": 764
+    }
+  ],
+  "checksum_note": "SHA256SUMS excludes session manifests/checksums and unfinished .tmp files; empty means no artifacts in this root.",
+  "duration_seconds": 16.682176,
+  "context": {
+    "manifest": {
+      "target": "4 manifest: hostpath-pod.yaml, no-securitycontext-pod.yaml, privileged-pod.yaml, secret-env-pod.yaml",
+      "scope": "all-manifests",
+      "summary": "15 misconfig; 1 secret",
+      "coverage": "reported",
+      "scan_status": "success",
+      "source_session_id": ""
+    }
+  },
+  "target": "4 manifest: hostpath-pod.yaml, no-securitycontext-pod.yaml, privileged-pod.yaml, secret-env-pod.yaml",
+  "scope": "all-manifests",
+  "summary": "15 misconfig; 1 secret",
+  "coverage": "reported",
+  "scan_status": "success",
+  "source_session_id": ""
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "output-stage/1",
+  "kind": "report-manifest",
+  "started_at": "2026-11-15T02:51:25.855777+00:00",
+  "command": [
+    "/home/hung/thesis/report_module/generators/report_manifest.py",
+    "--normalized",
+    "/home/hung/thesis/results/manifest/20261115-025120-154242Z-90ec9983/normalized/manifest.normalized.json",
+    "--output-dir",
+    "/home/hung/thesis/reports/manifest/20261115-025120-154242Z-90ec9983"
+  ],
+  "inputs": [
+    {
+      "path": "/home/hung/thesis/results/manifest/20261115-025120-154242Z-90ec9983/normalized/manifest.normalized.json",
+      "sha256": "8fee2861e4ee1d6e814433b72e2ac27f9d92076fe8c1a8eeff66b0cb4a823478",
+      "bytes": 139286
+    }
+  ],
+  "session_id": "20261115-025120-154242Z-90ec9983",
+  "run_id": "52b3e44337f344a7beccfa0fb812c465",
+  "duration_seconds": 9.883062,
+  "finished_at": "2026-11-15T02:51:35.738875+00:00",
+  "exit_code": 0,
+  "status": "success",
+  "extra_output_dirs": []
+}

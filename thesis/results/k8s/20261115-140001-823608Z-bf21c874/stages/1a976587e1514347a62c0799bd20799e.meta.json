@@ -1,0 +1,19 @@
+{
+  "schema": "output-stage/1",
+  "kind": "normalize-trivy-k8s",
+  "started_at": "2026-11-15T14:00:01.967888+00:00",
+  "command": [
+    "/home/hung/thesis/report_module/normalize/normalize_k8s.py",
+    "--rules",
+    "/home/hung/thesis/report_module/config/triage_rules.yaml",
+    "--validate"
+  ],
+  "inputs": [],
+  "session_id": "20261115-140001-823608Z-bf21c874",
+  "run_id": "e495b017859b4741972319781a71d014",
+  "duration_seconds": 0.043458,
+  "finished_at": "2026-11-15T14:00:02.011384+00:00",
+  "exit_code": 0,
+  "status": "success",
+  "extra_output_dirs": []
+}

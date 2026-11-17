@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Báo cáo kiểm tra bảo mật Kubernetes Manifest</title>
+<style>
+@page { size: A4; margin: 13mm 13mm 15mm 13mm; }
+* { box-sizing: border-box; }
+body { font-family: Arial, "DejaVu Sans", sans-serif; color: #222; font-size: 11px; line-height: 1.4; margin: 0; }
+h1 { font-size: 23px; margin: 0 0 5px; }
+h2 { font-size: 17px; border-bottom: 1px solid #aaa; padding-bottom: 5px; margin: 20px 0 9px; page-break-after: avoid; }
+h3 { font-size: 14px; margin: 14px 0 6px; }
+h4 { margin: 10px 0 5px; }
+.header { border-bottom: 2px solid #222; padding-bottom: 9px; }
+.meta { font-size: 9px; color: #666; }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 9px 0; }
+.metric { border: 1px solid #cfcfcf; padding: 7px; text-align: center; border-radius: 4px; }
+.metric b { display: block; font-size: 18px; }
+.metric span { font-size: 8px; color: #666; }
+.severity-card { border: 1px solid #ccc; padding: 6px; text-align: center; border-radius: 4px; }
+.severity-card b { display: block; font-size: 17px; }
+.severity-card span { font-size: 8px; font-weight: 700; }
+.risk-banner { display: flex; justify-content: space-between; align-items: center; border: 1px solid #bbb; border-left: 6px solid #777; padding: 8px 10px; margin: 9px 0; border-radius: 4px; }
+.risk-banner span { display: inline-block; margin-left: 8px; font-size: 15px; font-weight: 800; }
+.risk-count { font-weight: 700; }
+.risk-banner.danger { background: #fff0f0; border-left-color: #b00020; }
+.risk-banner.high-risk { background: #fff6e8; border-left-color: #d97706; }
+.risk-banner.medium-risk { background: #fffde7; border-left-color: #a67c00; }
+.risk-banner.low-risk, .risk-banner.ok { background: #eff9f0; border-left-color: #2e7d32; }
+table { width: 100%; border-collapse: collapse; margin: 6px 0 11px; page-break-inside: auto; }
+th, td { border: 1px solid #d0d0d0; padding: 4px 5px; vertical-align: top; overflow-wrap: anywhere; }
+th { background: #f1f1f1; text-align: left; font-size: 9px; }
+td { font-size: 9.5px; }
+.center { text-align: center; }
+.num { text-align: center; font-weight: 600; }
+.critical-cell { font-weight: 800; }
+.high-cell { font-weight: 800; }
+.score { font-size: 12px; }
+/* Bảng "Các lỗ hổng đáng chú ý": cố định độ rộng cột, cột ngắn không bị ngắt dòng */
+table.top-findings { table-layout: fixed; }
+table.top-findings th:nth-child(1), table.top-findings td:nth-child(1) { width: 4%; }
+table.top-findings th:nth-child(2), table.top-findings td:nth-child(2) { width: 18%; overflow-wrap: break-word; }
+table.top-findings th:nth-child(3), table.top-findings td:nth-child(3) { width: 10%; }
+table.top-findings th:nth-child(4), table.top-findings td:nth-child(4) { width: 11%; }
+table.top-findings th:nth-child(5), table.top-findings td:nth-child(5) { width: 20%; overflow-wrap: break-word; }
+table.top-findings th:nth-child(6), table.top-findings td:nth-child(6) { width: 7%; }
+table.top-findings th:nth-child(7), table.top-findings td:nth-child(7) { width: 30%; overflow-wrap: break-word; }
+table.top-findings th, table.top-findings td:nth-child(1), table.top-findings td:nth-child(3),
+table.top-findings td:nth-child(4), table.top-findings td:nth-child(6) { white-space: nowrap; overflow-wrap: normal; }
+/* Bảng ma trận: tiêu đề và cột số/badge không ngắt dòng */
+table.matrix th, table.matrix td.num, table.matrix td.center { white-space: nowrap; overflow-wrap: normal; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; font-size: 8px; }
+code { font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: 8.5px; }
+.badge { display: inline-block; padding: 2px 6px; border: 1px solid #999; border-radius: 9px; font-size: 8px; font-weight: 700; white-space: nowrap; }
+.ok { background: #e8f5e9; }
+.danger { background: #ffebee; }
+.neutral { background: #f5f5f5; }
+.critical { background: #ffebee; }
+.high { background: #fff3e0; }
+.medium { background: #fffde7; }
+.low { background: #f1f8e9; }
+.unknown { background: #f5f5f5; }
+.note { background: #f7f7f7; border-left: 4px solid #777; padding: 7px 9px; margin: 8px 0; font-size: 9.5px; }
+.empty { border: 1px dashed #aaa; padding: 9px; color: #666; margin: 6px 0 10px; }
+.muted { color: #777; }
+.section-note { font-size: 9px; color: #666; margin: 3px 0 6px; }
+.appendix { page-break-before: always; }
+details { border: 1px solid #d2d2d2; margin: 6px 0; border-radius: 4px; page-break-inside: avoid; }
+summary { padding: 6px 8px; background: #f7f7f7; cursor: pointer; }
+.detail { padding: 3px 8px 7px; }
+.finding-meta th { width: 18%; }
+table.code td { border: none; padding: 1px 5px; }
+table.code td.ln { width: 34px; color: #888; text-align: right; }
+table.code tr.hit td { background: #ffebee; }
+a { word-break: break-all; color: #333; }
+ul { margin-top: 4px; }
+.footer { margin-top: 18px; border-top: 1px solid #ddd; padding-top: 6px; color: #777; font-size: 8px; }
+.page-break { page-break-before: always; }
+@media print {
+  a { color: #222; text-decoration: none; }
+  tr { page-break-inside: avoid; }
+}
+</style>
+<style>
+.report-navigation{border:1px solid #cbd5e1;background:#f8fafc;padding:12px 16px;margin:18px 0}
+.report-navigation ol{columns:2;column-gap:28px;margin:6px 0;padding-left:20px}
+.report-navigation li{margin:4px 0;break-inside:avoid}
+.report-navigation a{color:#164c8c;text-decoration:underline;overflow-wrap:anywhere}
+.report-navigation p{margin:4px 0 8px}.report-files{font-size:11px}
+.scan-status{border-left:3px solid #52799b;background:#f1f5f9;padding:8px 10px;font-size:12px}
+h2[id]{scroll-margin-top:12px}
+@media print{.report-files{display:none}.report-navigation{break-inside:avoid}}
+</style></head>
+<body>
+
+<div class="header">
+<h1>Báo cáo kiểm tra bảo mật Kubernetes Manifest</h1>
+<div class="meta">
+Generated: 14/11/2026 17:18:20 +0700<br>
+Target directory: <code>/home/hung/thesis/manifests</code> &nbsp;|&nbsp; Manifest: <b>4</b>
+</div>
+</div>
+
+<div class="grid">
+<div class="metric"><b>4</b><span>MANIFEST</span></div>
+<div class="metric"><b>15</b><span>TRIVY MISCONFIG</span></div>
+<div class="metric"><b>5</b><span>CRITICAL + HIGH</span></div>
+<div class="metric"><b>1</b><span>TRIVY SECRETS</span></div>
+</div>
+
+<div class="risk-banner danger"><div><b>Mức cao nhất Trivy (Config + Secret)</b><span>CRITICAL</span></div><div class="risk-count">5 Critical/High finding</div></div>
+
+
+<div class="note"><b>Nguồn dữ liệu:</b> báo cáo được tạo từ file JSON chỉ định: <code>manifest</code>. Công cụ không có file đầu vào hiển thị là "-" hoặc "Không có input" — điều đó không có nghĩa là không phát hiện lỗi.</div><div class="note">
+<b>Cách đọc:</b> phần đầu báo cáo chỉ giữ thống kê và finding quan trọng để nhìn nhanh tình trạng bảo mật.
+Kubesec score được ghi nhận theo từng Manifest; điểm trung bình chỉ mang ý nghĩa thống kê, không phải điểm an toàn tổng thể.
+Toàn bộ mô tả/khuyến nghị chi tiết và dữ liệu scanner được giữ ở <b>Phụ lục</b>.
+</div>
+
+<div class="note"><b>Dữ liệu đã chuẩn hóa:</b> 15 → 15 misconfiguration; run ID <code>cd3baf1f4e704984a698d97a4b716b30</code>. Giữ scope Pod/Container; bỏ Code/Match của secret.</div><nav class="report-navigation" aria-label="Mục lục báo cáo"><p><b>Phiên xử lý:</b> <code>20261114-101813-622009Z-cbac9ace</code></p><p class="report-files"><a href="../index.html">Chỉ mục các phiên manifest</a> · <a href="../../../results/manifest/20261114-101813-622009Z-cbac9ace/normalized/manifest.normalized.json">JSON: manifest.normalized.json</a> · <a href="../../../results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json">JSON: manifest-kubesec.json</a> · <a href="../../../results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json">JSON: manifest-trivy.json</a> · <a href="../../../results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy-secret.json">JSON: manifest-trivy-secret.json</a> · <a href="manifest_report_trivy_config.csv">CSV: manifest_report_trivy_config.csv</a> · <a href="manifest_report_trivy_secret.csv">CSV: manifest_report_trivy_secret.csv</a> · <a href="manifest_report_kubesec.csv">CSV: manifest_report_kubesec.csv</a> · <a href="../../../results/manifest/20261114-101813-622009Z-cbac9ace/session.meta.json">Metadata phiên</a></p><b>Mục lục</b><ol><li><a href="#section-1">1. Tổng quan kết quả</a></li><li><a href="#section-2">2. Finding theo Manifest — nhìn nhanh</a></li><li><a href="#section-3">3. Các lỗ hổng đáng chú ý</a></li><li><a href="#section-4">4. Kết quả Kubesec</a></li><li><a href="#section-5">5. Secret Detection</a></li><li><a href="#section-6">Phụ lục A — Chi tiết Kubesec</a></li><li><a href="#section-7">Phụ lục B — Toàn bộ Trivy Config Findings</a></li><li><a href="#section-8">Phụ lục C — Chi tiết Trivy Secret</a></li><li><a href="#section-9">Phụ lục D — Đối chiếu theo Manifest</a></li><li><a href="#section-10">Phụ lục E — Metadata và bằng chứng thực thi</a></li><li><a href="#section-11">Ghi chú</a></li></ol></nav><h2 id="section-1">1. Tổng quan kết quả</h2>
+<p class="section-note">Severity cộng các bản ghi Trivy Config + Secret; không quy đổi Kubesec critical thành Trivy Critical.</p>
+<div class="grid"><div class="severity-card critical"><b>1</b><span>CRITICAL</span></div><div class="severity-card high"><b>4</b><span>HIGH</span></div><div class="severity-card medium"><b>5</b><span>MEDIUM</span></div><div class="severity-card low"><b>6</b><span>LOW</span></div></div>
+<table>
+<thead><tr><th>Công cụ</th><th>Kết quả</th><th>Execution</th></tr></thead>
+<tbody>
+<tr><td><b>Kubesec</b></td><td>4 file; 4/4 resource valid; score trung bình/resource -3.0</td><td><span class="badge ok">SUCCESS</span></td></tr>
+<tr><td><b>Trivy Config</b></td><td>15 Misconfiguration finding; Critical 0, High 4, Medium 5, Low 6</td><td><span class="badge ok">SUCCESS</span></td></tr>
+<tr><td><b>Trivy Secret</b></td><td>1</td><td><span class="badge ok">SUCCESS</span></td></tr>
+</tbody>
+</table>
+
+<h2 id="section-2">2. Finding theo Manifest — nhìn nhanh</h2>
+<p class="section-note">Mỗi dòng là một Manifest; severity gồm Config + Secret. Config/Secret là số bản ghi từng loại. UNKNOWN/PARTIAL nghĩa là thiếu bằng chứng hoặc có lỗi; 0 secret chỉ nghĩa là không có secret được báo cáo. Scores theo thứ tự resource ở phần Kubesec.</p>
+<table class="matrix"><thead><tr><th>Manifest</th><th>Scores</th><th>Valid</th><th>Critical</th><th>High</th><th>Medium</th><th>Low</th><th>Config</th><th>Secret</th><th>Mức cao nhất</th></tr></thead><tbody><tr><td><b>hostpath-pod.yaml</b></td><td>7</td><td><span class="badge ok">VALID</span></td><td class='num'>0</td><td class='num'>0</td><td class='num'>1</td><td class='num'>0</td><td class='num'>1</td><td class='num'>0</td><td><span class="badge medium-risk">MEDIUM</span></td></tr><tr><td><b>no-securitycontext-pod.yaml</b></td><td>4</td><td><span class="badge ok">VALID</span></td><td class='num'>0</td><td class='num'>3</td><td class='num'>3</td><td class='num'>6</td><td class='num'>12</td><td class='num'>0</td><td><span class="badge high-risk">HIGH</span></td></tr><tr><td><b>privileged-pod.yaml</b></td><td>-30</td><td><span class="badge ok">VALID</span></td><td class='num'>0</td><td class='num'>1</td><td class='num'>1</td><td class='num'>0</td><td class='num'>2</td><td class='num'>0</td><td><span class="badge danger">HIGH; Kubesec critical: 2</span></td></tr><tr><td><b>secret-env-pod.yaml</b></td><td>7</td><td><span class="badge ok">VALID</span></td><td class='num'>1</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>1</td><td><span class="badge danger">CRITICAL</span></td></tr></tbody></table>
+
+<h2 id="section-3">3. Các lỗ hổng đáng chú ý</h2>
+<p class="section-note">Ưu tiên Critical → High → Medium → Low. Bảng chính không lặp lại toàn bộ Description/References để tránh dài dòng.</p>
+<table class="top-findings"><thead><tr><th>#</th><th>Manifest</th><th>ID</th><th>Severity</th><th>Lỗ hổng / Misconfiguration</th><th>Dòng</th><th>Khuyến nghị ngắn</th></tr></thead><tbody><tr><td class='center'><b>1</b></td><td><code>secret-env-pod.yaml</code></td><td><b>github-pat</b></td><td><span class="badge critical">CRITICAL</span></td><td><b>GitHub Personal Access Token</b></td><td>20–20</td><td>Xác minh credential; loại khỏi YAML và dùng cơ chế quản lý secret phù hợp.</td></tr><tr><td class='center'><b>2</b></td><td><code>no-securitycontext-pod.yaml</code></td><td><b>KSV-0014</b></td><td><span class="badge high">HIGH</span></td><td><b>Root file system is not read-only</b></td><td>9–14</td><td>Change &#x27;containers[].securityContext.readOnlyRootFilesystem&#x27; to &#x27;true&#x27;.</td></tr><tr><td class='center'><b>3</b></td><td><code>privileged-pod.yaml</code></td><td><b>KSV-0017</b></td><td><span class="badge high">HIGH</span></td><td><b>Privileged</b></td><td>15–26</td><td>Change &#x27;containers[].securityContext.privileged&#x27; to &#x27;false&#x27;.</td></tr><tr><td class='center'><b>4</b></td><td><code>no-securitycontext-pod.yaml</code></td><td><b>KSV-0118</b></td><td><span class="badge high">HIGH</span></td><td><b>Default security context configured</b></td><td>9–14</td><td>To enhance security, it is strongly recommended not to rely on the default security context. Instead, it is advisable to explicitly define the requir…</td></tr><tr><td class='center'><b>5</b></td><td><code>no-securitycontext-pod.yaml</code></td><td><b>KSV-0118</b></td><td><span class="badge high">HIGH</span></td><td><b>Default security context configured</b></td><td>6–14</td><td>To enhance security, it is strongly recommended not to rely on the default security context. Instead, it is advisable to explicitly define the requir…</td></tr><tr><td class='center'><b>6</b></td><td><code>no-securitycontext-pod.yaml</code></td><td><b>KSV-0001</b></td><td><span class="badge medium">MEDIUM</span></td><td><b>Can elevate its own privileges</b></td><td>9–14</td><td>Set &#x27;set containers[].securityContext.allowPrivilegeEscalation&#x27; to &#x27;false&#x27;.</td></tr><tr><td class='center'><b>7</b></td><td><code>privileged-pod.yaml</code></td><td><b>KSV-0001</b></td><td><span class="badge medium">MEDIUM</span></td><td><b>Can elevate its own privileges</b></td><td>15–26</td><td>Set &#x27;set containers[].securityContext.allowPrivilegeEscalation&#x27; to &#x27;false&#x27;.</td></tr><tr><td class='center'><b>8</b></td><td><code>no-securitycontext-pod.yaml</code></td><td><b>KSV-0012</b></td><td><span class="badge medium">MEDIUM</span></td><td><b>Runs as root user</b></td><td>9–14</td><td>Set &#x27;containers[].securityContext.runAsNonRoot&#x27; to true.</td></tr><tr><td class='center'><b>9</b></td><td><code>hostpath-pod.yaml</code></td><td><b>KSV-0023</b></td><td><span class="badge medium">MEDIUM</span></td><td><b>hostPath volumes mounted</b></td><td>6–34</td><td>Do not set &#x27;spec.volumes[*].hostPath&#x27;.</td></tr><tr><td class='center'><b>10</b></td><td><code>no-securitycontext-pod.yaml</code></td><td><b>KSV-0104</b></td><td><span class="badge medium">MEDIUM</span></td><td><b>Seccomp policies disabled</b></td><td>9–14</td><td>Specify seccomp either by annotation or by seccomp profile type having allowed values as per pod security standards</td></tr></tbody></table><p class="section-note">Hiển thị 10/16 finding quan trọng nhất. Chi tiết đầy đủ xem Phụ lục.</p>
+
+<h2 id="section-4">4. Kết quả Kubesec</h2>
+<table><thead><tr><th>Manifest</th><th>Resource</th><th>Score</th><th>Valid</th><th>Kubesec critical</th><th>Advice</th><th>Execution</th></tr></thead><tbody><tr><td><code>hostpath-pod.yaml</code></td><td>Pod/hostpath-pod.security-lab</td><td>7</td><td><span class="badge ok">VALID</span></td><td class='num'>0</td><td class='num'>5</td><td><span class="badge ok">SUCCESS</span></td></tr><tr><td><code>no-securitycontext-pod.yaml</code></td><td>Pod/no-securitycontext-pod.security-lab</td><td>4</td><td><span class="badge ok">VALID</span></td><td class='num'>0</td><td class='num'>8</td><td><span class="badge ok">SUCCESS</span></td></tr><tr><td><code>privileged-pod.yaml</code></td><td>Pod/privileged-pod.security-lab</td><td>-30</td><td><span class="badge ok">VALID</span></td><td class='num'>2</td><td class='num'>5</td><td><span class="badge ok">SUCCESS</span></td></tr><tr><td><code>secret-env-pod.yaml</code></td><td>Pod/secret-env-pod.security-lab</td><td>7</td><td><span class="badge ok">VALID</span></td><td class='num'>0</td><td class='num'>5</td><td><span class="badge ok">SUCCESS</span></td></tr></tbody></table>
+<p class="section-note">Kubesec critical là nhóm rule riêng, không tương đương Trivy Critical. Mỗi resource có một score; score không phải xếp hạng an toàn tổng thể.</p>
+
+<h2 id="section-5">5. Secret Detection</h2>
+<table><thead><tr><th>Manifest</th><th>Rule ID</th><th>Severity</th><th>Secret type</th><th>Category</th><th>Line</th></tr></thead><tbody><tr><td><code>secret-env-pod.yaml</code></td><td><b>github-pat</b></td><td><span class="badge critical">CRITICAL</span></td><td>GitHub Personal Access Token</td><td>GitHub</td><td>20</td></tr></tbody></table>
+<p class="section-note">Giá trị secret không được đưa vào báo cáo. Chi tiết code context nếu có nằm trong phụ lục và phụ thuộc vào output Trivy.</p>
+
+<div class="appendix">
+<h2 id="section-6">Phụ lục A — Chi tiết Kubesec</h2>
+<p class="section-note">Dữ liệu chi tiết được lấy trực tiếp từ manifest-kubesec.json; không thực hiện lại scan.</p>
+
+<details>
+<summary><b>hostpath-pod.yaml</b> — score 7</summary>
+<div class="detail">
+<p><b>Object:</b> Pod/hostpath-pod.security-lab &nbsp; <b>Valid:</b> <span class="badge ok">YES</span></p>
+<p><b>Execution:</b> <span class="badge ok">SUCCESS</span>
+&nbsp; <b>Error type:</b> -</p>
+<h4>Kubesec critical (0)</h4>
+<table><thead><tr><th>ID</th><th>Selector</th><th>Reason</th><th>Points</th><th>Tham chiếu raw</th></tr></thead>
+<tbody><tr><td colspan="5" class="muted">Không có dữ liệu.</td></tr></tbody></table>
+<h4>Passed checks (7)</h4>
+<table><thead><tr><th>ID</th><th>Selector</th><th>Reason</th><th>Points</th><th>Tham chiếu raw</th></tr></thead>
+<tbody><tr><td>LimitsCPU</td><td><code>containers[] .resources .limits .cpu</code></td><td>Enforcing CPU limits prevents DOS via resource exhaustion</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/0/scan/0/scoring/passed/0</code> <span class="small">[verified]</span></td></tr><tr><td>LimitsMemory</td><td><code>containers[] .resources .limits .memory</code></td><td>Enforcing memory limits prevents DOS via resource exhaustion</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/0/scan/0/scoring/passed/1</code> <span class="small">[verified]</span></td></tr><tr><td>RequestsCPU</td><td><code>containers[] .resources .requests .cpu</code></td><td>Enforcing CPU requests aids a fair balancing of resources across the cluster</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/0/scan/0/scoring/passed/2</code> <span class="small">[verified]</span></td></tr><tr><td>RequestsMemory</td><td><code>containers[] .resources .requests .memory</code></td><td>Enforcing memory requests aids a fair balancing of resources across the cluster</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/0/scan/0/scoring/passed/3</code> <span class="small">[verified]</span></td></tr><tr><td>CapDropAny</td><td><code>containers[] .securityContext .capabilities .drop</code></td><td>Reducing kernel capabilities available to a container limits its attack surface</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/0/scan/0/scoring/passed/4</code> <span class="small">[verified]</span></td></tr><tr><td>CapDropAll</td><td><code>containers[] .securityContext .capabilities .drop | index(&quot;ALL&quot;)</code></td><td>Drop all capabilities and add only those required to reduce syscall attack surface</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/0/scan/0/scoring/passed/5</code> <span class="small">[verified]</span></td></tr><tr><td>ReadOnlyRootFilesystem</td><td><code>containers[] .securityContext .readOnlyRootFilesystem == true</code></td><td>An immutable root filesystem can prevent malicious binaries being added to PATH and increase attack cost</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/0/scan/0/scoring/passed/6</code> <span class="small">[verified]</span></td></tr></tbody></table>
+<h4>Advice (5)</h4>
+<table><thead><tr><th>ID</th><th>Selector</th><th>Reason</th><th>Points</th><th>Tham chiếu raw</th></tr></thead>
+<tbody><tr><td>ApparmorAny</td><td><code>.metadata .annotations .&quot;container.apparmor.security.beta.kubernetes.io/nginx&quot;</code></td><td>Well defined AppArmor policies may provide greater protection from unknown threats. WARNING: NOT PRODUCTION READY</td><td>3</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/0/scan/0/scoring/advise/0</code> <span class="small">[verified]</span></td></tr><tr><td>ServiceAccountName</td><td><code>.spec .serviceAccountName</code></td><td>Service accounts restrict Kubernetes API access and should be configured with least privilege</td><td>3</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/0/scan/0/scoring/advise/1</code> <span class="small">[verified]</span></td></tr><tr><td>SeccompAny</td><td><code>.metadata .annotations .&quot;container.seccomp.security.alpha.kubernetes.io/pod&quot;</code></td><td>Seccomp profiles set minimum privilege and secure against unknown threats</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/0/scan/0/scoring/advise/2</code> <span class="small">[verified]</span></td></tr><tr><td>RunAsNonRoot</td><td><code>containers[] .securityContext .runAsNonRoot == true</code></td><td>Force the running image to run as a non-root user to ensure least privilege</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/0/scan/0/scoring/advise/3</code> <span class="small">[verified]</span></td></tr><tr><td>RunAsUser</td><td><code>containers[] .securityContext .runAsUser -gt 10000</code></td><td>Run as a high-UID user to avoid conflicts with the host&#x27;s user table</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/0/scan/0/scoring/advise/4</code> <span class="small">[verified]</span></td></tr></tbody></table>
+</div>
+</details>
+
+
+<details>
+<summary><b>no-securitycontext-pod.yaml</b> — score 4</summary>
+<div class="detail">
+<p><b>Object:</b> Pod/no-securitycontext-pod.security-lab &nbsp; <b>Valid:</b> <span class="badge ok">YES</span></p>
+<p><b>Execution:</b> <span class="badge ok">SUCCESS</span>
+&nbsp; <b>Error type:</b> -</p>
+<h4>Kubesec critical (0)</h4>
+<table><thead><tr><th>ID</th><th>Selector</th><th>Reason</th><th>Points</th><th>Tham chiếu raw</th></tr></thead>
+<tbody><tr><td colspan="5" class="muted">Không có dữ liệu.</td></tr></tbody></table>
+<h4>Passed checks (4)</h4>
+<table><thead><tr><th>ID</th><th>Selector</th><th>Reason</th><th>Points</th><th>Tham chiếu raw</th></tr></thead>
+<tbody><tr><td>LimitsCPU</td><td><code>containers[] .resources .limits .cpu</code></td><td>Enforcing CPU limits prevents DOS via resource exhaustion</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/1/scan/0/scoring/passed/0</code> <span class="small">[verified]</span></td></tr><tr><td>LimitsMemory</td><td><code>containers[] .resources .limits .memory</code></td><td>Enforcing memory limits prevents DOS via resource exhaustion</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/1/scan/0/scoring/passed/1</code> <span class="small">[verified]</span></td></tr><tr><td>RequestsCPU</td><td><code>containers[] .resources .requests .cpu</code></td><td>Enforcing CPU requests aids a fair balancing of resources across the cluster</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/1/scan/0/scoring/passed/2</code> <span class="small">[verified]</span></td></tr><tr><td>RequestsMemory</td><td><code>containers[] .resources .requests .memory</code></td><td>Enforcing memory requests aids a fair balancing of resources across the cluster</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/1/scan/0/scoring/passed/3</code> <span class="small">[verified]</span></td></tr></tbody></table>
+<h4>Advice (8)</h4>
+<table><thead><tr><th>ID</th><th>Selector</th><th>Reason</th><th>Points</th><th>Tham chiếu raw</th></tr></thead>
+<tbody><tr><td>ApparmorAny</td><td><code>.metadata .annotations .&quot;container.apparmor.security.beta.kubernetes.io/nginx&quot;</code></td><td>Well defined AppArmor policies may provide greater protection from unknown threats. WARNING: NOT PRODUCTION READY</td><td>3</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/1/scan/0/scoring/advise/0</code> <span class="small">[verified]</span></td></tr><tr><td>ServiceAccountName</td><td><code>.spec .serviceAccountName</code></td><td>Service accounts restrict Kubernetes API access and should be configured with least privilege</td><td>3</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/1/scan/0/scoring/advise/1</code> <span class="small">[verified]</span></td></tr><tr><td>SeccompAny</td><td><code>.metadata .annotations .&quot;container.seccomp.security.alpha.kubernetes.io/pod&quot;</code></td><td>Seccomp profiles set minimum privilege and secure against unknown threats</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/1/scan/0/scoring/advise/2</code> <span class="small">[verified]</span></td></tr><tr><td>CapDropAny</td><td><code>containers[] .securityContext .capabilities .drop</code></td><td>Reducing kernel capabilities available to a container limits its attack surface</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/1/scan/0/scoring/advise/3</code> <span class="small">[verified]</span></td></tr><tr><td>CapDropAll</td><td><code>containers[] .securityContext .capabilities .drop | index(&quot;ALL&quot;)</code></td><td>Drop all capabilities and add only those required to reduce syscall attack surface</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/1/scan/0/scoring/advise/4</code> <span class="small">[verified]</span></td></tr><tr><td>ReadOnlyRootFilesystem</td><td><code>containers[] .securityContext .readOnlyRootFilesystem == true</code></td><td>An immutable root filesystem can prevent malicious binaries being added to PATH and increase attack cost</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/1/scan/0/scoring/advise/5</code> <span class="small">[verified]</span></td></tr><tr><td>RunAsNonRoot</td><td><code>containers[] .securityContext .runAsNonRoot == true</code></td><td>Force the running image to run as a non-root user to ensure least privilege</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/1/scan/0/scoring/advise/6</code> <span class="small">[verified]</span></td></tr><tr><td>RunAsUser</td><td><code>containers[] .securityContext .runAsUser -gt 10000</code></td><td>Run as a high-UID user to avoid conflicts with the host&#x27;s user table</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/1/scan/0/scoring/advise/7</code> <span class="small">[verified]</span></td></tr></tbody></table>
+</div>
+</details>
+
+
+<details>
+<summary><b>privileged-pod.yaml</b> — score -30</summary>
+<div class="detail">
+<p><b>Object:</b> Pod/privileged-pod.security-lab &nbsp; <b>Valid:</b> <span class="badge ok">YES</span></p>
+<p><b>Execution:</b> <span class="badge ok">SUCCESS</span>
+&nbsp; <b>Error type:</b> -</p>
+<h4>Kubesec critical (2)</h4>
+<table><thead><tr><th>ID</th><th>Selector</th><th>Reason</th><th>Points</th><th>Tham chiếu raw</th></tr></thead>
+<tbody><tr><td>Privileged</td><td><code>containers[] .securityContext .privileged == true</code></td><td>Privileged containers can allow almost completely unrestricted host access</td><td>-30</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/2/scan/0/scoring/critical/0</code> <span class="small">[verified]</span></td></tr><tr><td>AllowPrivilegeEscalation</td><td><code>containers[] .securityContext .allowPrivilegeEscalation == true</code></td><td>Ensure a non-root process can not gain more privileges</td><td>-7</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/2/scan/0/scoring/critical/1</code> <span class="small">[verified]</span></td></tr></tbody></table>
+<h4>Passed checks (7)</h4>
+<table><thead><tr><th>ID</th><th>Selector</th><th>Reason</th><th>Points</th><th>Tham chiếu raw</th></tr></thead>
+<tbody><tr><td>LimitsCPU</td><td><code>containers[] .resources .limits .cpu</code></td><td>Enforcing CPU limits prevents DOS via resource exhaustion</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/2/scan/0/scoring/passed/0</code> <span class="small">[verified]</span></td></tr><tr><td>LimitsMemory</td><td><code>containers[] .resources .limits .memory</code></td><td>Enforcing memory limits prevents DOS via resource exhaustion</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/2/scan/0/scoring/passed/1</code> <span class="small">[verified]</span></td></tr><tr><td>RequestsCPU</td><td><code>containers[] .resources .requests .cpu</code></td><td>Enforcing CPU requests aids a fair balancing of resources across the cluster</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/2/scan/0/scoring/passed/2</code> <span class="small">[verified]</span></td></tr><tr><td>RequestsMemory</td><td><code>containers[] .resources .requests .memory</code></td><td>Enforcing memory requests aids a fair balancing of resources across the cluster</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/2/scan/0/scoring/passed/3</code> <span class="small">[verified]</span></td></tr><tr><td>CapDropAny</td><td><code>containers[] .securityContext .capabilities .drop</code></td><td>Reducing kernel capabilities available to a container limits its attack surface</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/2/scan/0/scoring/passed/4</code> <span class="small">[verified]</span></td></tr><tr><td>CapDropAll</td><td><code>containers[] .securityContext .capabilities .drop | index(&quot;ALL&quot;)</code></td><td>Drop all capabilities and add only those required to reduce syscall attack surface</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/2/scan/0/scoring/passed/5</code> <span class="small">[verified]</span></td></tr><tr><td>ReadOnlyRootFilesystem</td><td><code>containers[] .securityContext .readOnlyRootFilesystem == true</code></td><td>An immutable root filesystem can prevent malicious binaries being added to PATH and increase attack cost</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/2/scan/0/scoring/passed/6</code> <span class="small">[verified]</span></td></tr></tbody></table>
+<h4>Advice (5)</h4>
+<table><thead><tr><th>ID</th><th>Selector</th><th>Reason</th><th>Points</th><th>Tham chiếu raw</th></tr></thead>
+<tbody><tr><td>ApparmorAny</td><td><code>.metadata .annotations .&quot;container.apparmor.security.beta.kubernetes.io/nginx&quot;</code></td><td>Well defined AppArmor policies may provide greater protection from unknown threats. WARNING: NOT PRODUCTION READY</td><td>3</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/2/scan/0/scoring/advise/0</code> <span class="small">[verified]</span></td></tr><tr><td>ServiceAccountName</td><td><code>.spec .serviceAccountName</code></td><td>Service accounts restrict Kubernetes API access and should be configured with least privilege</td><td>3</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/2/scan/0/scoring/advise/1</code> <span class="small">[verified]</span></td></tr><tr><td>SeccompAny</td><td><code>.metadata .annotations .&quot;container.seccomp.security.alpha.kubernetes.io/pod&quot;</code></td><td>Seccomp profiles set minimum privilege and secure against unknown threats</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/2/scan/0/scoring/advise/2</code> <span class="small">[verified]</span></td></tr><tr><td>RunAsNonRoot</td><td><code>containers[] .securityContext .runAsNonRoot == true</code></td><td>Force the running image to run as a non-root user to ensure least privilege</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/2/scan/0/scoring/advise/3</code> <span class="small">[verified]</span></td></tr><tr><td>RunAsUser</td><td><code>containers[] .securityContext .runAsUser -gt 10000</code></td><td>Run as a high-UID user to avoid conflicts with the host&#x27;s user table</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/2/scan/0/scoring/advise/4</code> <span class="small">[verified]</span></td></tr></tbody></table>
+</div>
+</details>
+
+
+<details>
+<summary><b>secret-env-pod.yaml</b> — score 7</summary>
+<div class="detail">
+<p><b>Object:</b> Pod/secret-env-pod.security-lab &nbsp; <b>Valid:</b> <span class="badge ok">YES</span></p>
+<p><b>Execution:</b> <span class="badge ok">SUCCESS</span>
+&nbsp; <b>Error type:</b> -</p>
+<h4>Kubesec critical (0)</h4>
+<table><thead><tr><th>ID</th><th>Selector</th><th>Reason</th><th>Points</th><th>Tham chiếu raw</th></tr></thead>
+<tbody><tr><td colspan="5" class="muted">Không có dữ liệu.</td></tr></tbody></table>
+<h4>Passed checks (7)</h4>
+<table><thead><tr><th>ID</th><th>Selector</th><th>Reason</th><th>Points</th><th>Tham chiếu raw</th></tr></thead>
+<tbody><tr><td>LimitsCPU</td><td><code>containers[] .resources .limits .cpu</code></td><td>Enforcing CPU limits prevents DOS via resource exhaustion</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/3/scan/0/scoring/passed/0</code> <span class="small">[verified]</span></td></tr><tr><td>LimitsMemory</td><td><code>containers[] .resources .limits .memory</code></td><td>Enforcing memory limits prevents DOS via resource exhaustion</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/3/scan/0/scoring/passed/1</code> <span class="small">[verified]</span></td></tr><tr><td>RequestsCPU</td><td><code>containers[] .resources .requests .cpu</code></td><td>Enforcing CPU requests aids a fair balancing of resources across the cluster</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/3/scan/0/scoring/passed/2</code> <span class="small">[verified]</span></td></tr><tr><td>RequestsMemory</td><td><code>containers[] .resources .requests .memory</code></td><td>Enforcing memory requests aids a fair balancing of resources across the cluster</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/3/scan/0/scoring/passed/3</code> <span class="small">[verified]</span></td></tr><tr><td>CapDropAny</td><td><code>containers[] .securityContext .capabilities .drop</code></td><td>Reducing kernel capabilities available to a container limits its attack surface</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/3/scan/0/scoring/passed/4</code> <span class="small">[verified]</span></td></tr><tr><td>CapDropAll</td><td><code>containers[] .securityContext .capabilities .drop | index(&quot;ALL&quot;)</code></td><td>Drop all capabilities and add only those required to reduce syscall attack surface</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/3/scan/0/scoring/passed/5</code> <span class="small">[verified]</span></td></tr><tr><td>ReadOnlyRootFilesystem</td><td><code>containers[] .securityContext .readOnlyRootFilesystem == true</code></td><td>An immutable root filesystem can prevent malicious binaries being added to PATH and increase attack cost</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/3/scan/0/scoring/passed/6</code> <span class="small">[verified]</span></td></tr></tbody></table>
+<h4>Advice (5)</h4>
+<table><thead><tr><th>ID</th><th>Selector</th><th>Reason</th><th>Points</th><th>Tham chiếu raw</th></tr></thead>
+<tbody><tr><td>ApparmorAny</td><td><code>.metadata .annotations .&quot;container.apparmor.security.beta.kubernetes.io/nginx&quot;</code></td><td>Well defined AppArmor policies may provide greater protection from unknown threats. WARNING: NOT PRODUCTION READY</td><td>3</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/3/scan/0/scoring/advise/0</code> <span class="small">[verified]</span></td></tr><tr><td>ServiceAccountName</td><td><code>.spec .serviceAccountName</code></td><td>Service accounts restrict Kubernetes API access and should be configured with least privilege</td><td>3</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/3/scan/0/scoring/advise/1</code> <span class="small">[verified]</span></td></tr><tr><td>SeccompAny</td><td><code>.metadata .annotations .&quot;container.seccomp.security.alpha.kubernetes.io/pod&quot;</code></td><td>Seccomp profiles set minimum privilege and secure against unknown threats</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/3/scan/0/scoring/advise/2</code> <span class="small">[verified]</span></td></tr><tr><td>RunAsNonRoot</td><td><code>containers[] .securityContext .runAsNonRoot == true</code></td><td>Force the running image to run as a non-root user to ensure least privilege</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/3/scan/0/scoring/advise/3</code> <span class="small">[verified]</span></td></tr><tr><td>RunAsUser</td><td><code>containers[] .securityContext .runAsUser -gt 10000</code></td><td>Run as a high-UID user to avoid conflicts with the host&#x27;s user table</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/kubesec/manifest-kubesec.json; SHA-256: e7eabb45bb52f8110f661cb86305fc488602fa371f7e315469799b3c201adce7; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-kubesec.json#/results/3/scan/0/scoring/advise/4</code> <span class="small">[verified]</span></td></tr></tbody></table>
+</div>
+</details>
+
+
+<h2 id="section-7">Phụ lục B — Toàn bộ Trivy Config Findings</h2>
+<p class="section-note">Bao gồm Title, Message, Description, Resolution, source line và references khi output cung cấp.</p>
+
+<details>
+<summary><b>#1 hostpath-pod.yaml</b> — KSV-0023 — <span class="badge medium">MEDIUM</span></summary>
+<div class="detail">
+<table class="finding-meta">
+<tr><th>Title</th><td>hostPath volumes mounted</td></tr>
+<tr><th>Message</th><td>Pod &#x27;hostpath-pod&#x27; should not set &#x27;spec.template.volumes.hostPath&#x27;</td></tr>
+<tr><th>Description</th><td>According to pod security standard &#x27;HostPath Volumes&#x27;, HostPath volumes must be forbidden.</td></tr>
+<tr><th>Resolution</th><td>Do not set &#x27;spec.volumes[*].hostPath&#x27;.</td></tr>
+<tr><th>Source lines</th><td>6–34</td></tr>
+<tr><th>Tham chiếu raw</th><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json; SHA-256: 328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-trivy.json#/trivy_result/Results/0/Misconfigurations/0</code> <span class="small">[verified]</span></td></tr>
+</table>
+<p><b>References:</b></p><ul><li><a href="https://kubernetes.io/docs/concepts/security/pod-security-standards/#baseline">https://kubernetes.io/docs/concepts/security/pod-security-standards/#baseline</a></li><li><a href="https://avd.aquasec.com/misconfig/ksv-0023">https://avd.aquasec.com/misconfig/ksv-0023</a></li></ul>
+</div>
+</details>
+
+
+<details>
+<summary><b>#2 no-securitycontext-pod.yaml</b> — KSV-0001 — <span class="badge medium">MEDIUM</span></summary>
+<div class="detail">
+<table class="finding-meta">
+<tr><th>Title</th><td>Can elevate its own privileges</td></tr>
+<tr><th>Message</th><td>Container &#x27;app&#x27; of Pod &#x27;no-securitycontext-pod&#x27; should set &#x27;securityContext.allowPrivilegeEscalation&#x27; to false</td></tr>
+<tr><th>Description</th><td>A program inside the container can elevate its own privileges and run as root, which might give the program control over the container and node.</td></tr>
+<tr><th>Resolution</th><td>Set &#x27;set containers[].securityContext.allowPrivilegeEscalation&#x27; to &#x27;false&#x27;.</td></tr>
+<tr><th>Source lines</th><td>9–14</td></tr>
+<tr><th>Tham chiếu raw</th><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json; SHA-256: 328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-trivy.json#/trivy_result/Results/1/Misconfigurations/0</code> <span class="small">[verified]</span></td></tr>
+</table>
+<p><b>References:</b></p><ul><li><a href="https://kubernetes.io/docs/concepts/security/pod-security-standards/#restricted">https://kubernetes.io/docs/concepts/security/pod-security-standards/#restricted</a></li><li><a href="https://avd.aquasec.com/misconfig/ksv-0001">https://avd.aquasec.com/misconfig/ksv-0001</a></li></ul>
+</div>
+</details>
+
+
+<details>
+<summary><b>#3 no-securitycontext-pod.yaml</b> — KSV-0003 — <span class="badge low">LOW</span></summary>
+<div class="detail">
+<table class="finding-meta">
+<tr><th>Title</th><td>Default capabilities: some containers do not drop all</td></tr>
+<tr><th>Message</th><td>Container &#x27;app&#x27; of Pod &#x27;no-securitycontext-pod&#x27; should add &#x27;ALL&#x27; to &#x27;securityContext.capabilities.drop&#x27;</td></tr>
+<tr><th>Description</th><td>The container should drop all default capabilities and add only those that are needed for its execution.</td></tr>
+<tr><th>Resolution</th><td>Add &#x27;ALL&#x27; to containers[].securityContext.capabilities.drop.</td></tr>
+<tr><th>Source lines</th><td>9–14</td></tr>
+<tr><th>Tham chiếu raw</th><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json; SHA-256: 328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-trivy.json#/trivy_result/Results/1/Misconfigurations/1</code> <span class="small">[verified]</span></td></tr>
+</table>
+<p><b>References:</b></p><ul><li><a href="https://kubesec.io/basics/containers-securitycontext-capabilities-drop-index-all/">https://kubesec.io/basics/containers-securitycontext-capabilities-drop-index-all/</a></li><li><a href="https://avd.aquasec.com/misconfig/ksv-0003">https://avd.aquasec.com/misconfig/ksv-0003</a></li></ul>
+</div>
+</details>
+
+
+<details>
+<summary><b>#4 no-securitycontext-pod.yaml</b> — KSV-0004 — <span class="badge low">LOW</span></summary>
+<div class="detail">
+<table class="finding-meta">
+<tr><th>Title</th><td>Default capabilities: some containers do not drop any</td></tr>
+<tr><th>Message</th><td>Container &#x27;app&#x27; of &#x27;pod&#x27; &#x27;no-securitycontext-pod&#x27; in &#x27;security-lab&#x27; namespace should set securityContext.capabilities.drop</td></tr>
+<tr><th>Description</th><td>Security best practices require containers to run with minimal required capabilities.</td></tr>
+<tr><th>Resolution</th><td>Specify at least one unneeded capability in &#x27;containers[].securityContext.capabilities.drop&#x27;</td></tr>
+<tr><th>Source lines</th><td>9–14</td></tr>
+<tr><th>Tham chiếu raw</th><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json; SHA-256: 328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-trivy.json#/trivy_result/Results/1/Misconfigurations/2</code> <span class="small">[verified]</span></td></tr>
+</table>
+<p><b>References:</b></p><ul><li><a href="https://kubesec.io/basics/containers-securitycontext-capabilities-drop-index-all/">https://kubesec.io/basics/containers-securitycontext-capabilities-drop-index-all/</a></li><li><a href="https://avd.aquasec.com/misconfig/ksv-0004">https://avd.aquasec.com/misconfig/ksv-0004</a></li></ul>
+</div>
+</details>
+
+
+<details>
+<summary><b>#5 no-securitycontext-pod.yaml</b> — KSV-0012 — <span class="badge medium">MEDIUM</span></summary>
+<div class="detail">
+<table class="finding-meta">
+<tr><th>Title</th><td>Runs as root user</td></tr>
+<tr><th>Message</th><td>Container &#x27;app&#x27; of Pod &#x27;no-securitycontext-pod&#x27; should set &#x27;securityContext.runAsNonRoot&#x27; to true</td></tr>
+<tr><th>Description</th><td>Force the running image to run as a non-root user to ensure least privileges.</td></tr>
+<tr><th>Resolution</th><td>Set &#x27;containers[].securityContext.runAsNonRoot&#x27; to true.</td></tr>
+<tr><th>Source lines</th><td>9–14</td></tr>
+<tr><th>Tham chiếu raw</th><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json; SHA-256: 328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-trivy.json#/trivy_result/Results/1/Misconfigurations/3</code> <span class="small">[verified]</span></td></tr>
+</table>
+<p><b>References:</b></p><ul><li><a href="https://kubernetes.io/docs/concepts/security/pod-security-standards/#restricted">https://kubernetes.io/docs/concepts/security/pod-security-standards/#restricted</a></li><li><a href="https://avd.aquasec.com/misconfig/ksv-0012">https://avd.aquasec.com/misconfig/ksv-0012</a></li></ul>
+</div>
+</details>
+
+
+<details>
+<summary><b>#6 no-securitycontext-pod.yaml</b> — KSV-0014 — <span class="badge high">HIGH</span></summary>
+<div class="detail">
+<table class="finding-meta">
+<tr><th>Title</th><td>Root file system is not read-only</td></tr>
+<tr><th>Message</th><td>Container &#x27;app&#x27; of Pod &#x27;no-securitycontext-pod&#x27; should set &#x27;securityContext.readOnlyRootFilesystem&#x27; to true</td></tr>
+<tr><th>Description</th><td>An immutable root file system prevents applications from writing to their local disk. This can limit intrusions, as attackers will not be able to tamper with the file system or write foreign executables to disk.</td></tr>
+<tr><th>Resolution</th><td>Change &#x27;containers[].securityContext.readOnlyRootFilesystem&#x27; to &#x27;true&#x27;.</td></tr>
+<tr><th>Source lines</th><td>9–14</td></tr>
+<tr><th>Tham chiếu raw</th><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json; SHA-256: 328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-trivy.json#/trivy_result/Results/1/Misconfigurations/4</code> <span class="small">[verified]</span></td></tr>
+</table>
+<p><b>References:</b></p><ul><li><a href="https://kubesec.io/basics/containers-securitycontext-readonlyrootfilesystem-true/">https://kubesec.io/basics/containers-securitycontext-readonlyrootfilesystem-true/</a></li><li><a href="https://avd.aquasec.com/misconfig/ksv-0014">https://avd.aquasec.com/misconfig/ksv-0014</a></li></ul>
+</div>
+</details>
+
+
+<details>
+<summary><b>#7 no-securitycontext-pod.yaml</b> — KSV-0020 — <span class="badge low">LOW</span></summary>
+<div class="detail">
+<table class="finding-meta">
+<tr><th>Title</th><td>Runs with UID &lt;= 10000</td></tr>
+<tr><th>Message</th><td>Container &#x27;app&#x27; of Pod &#x27;no-securitycontext-pod&#x27; should set &#x27;securityContext.runAsUser&#x27; &gt; 10000</td></tr>
+<tr><th>Description</th><td>Force the container to run with user ID &gt; 10000 to avoid conflicts with the host’s user table.</td></tr>
+<tr><th>Resolution</th><td>Set &#x27;containers[].securityContext.runAsUser&#x27; to an integer &gt; 10000.</td></tr>
+<tr><th>Source lines</th><td>9–14</td></tr>
+<tr><th>Tham chiếu raw</th><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json; SHA-256: 328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-trivy.json#/trivy_result/Results/1/Misconfigurations/5</code> <span class="small">[verified]</span></td></tr>
+</table>
+<p><b>References:</b></p><ul><li><a href="https://kubesec.io/basics/containers-securitycontext-runasuser/">https://kubesec.io/basics/containers-securitycontext-runasuser/</a></li><li><a href="https://avd.aquasec.com/misconfig/ksv-0020">https://avd.aquasec.com/misconfig/ksv-0020</a></li></ul>
+</div>
+</details>
+
+
+<details>
+<summary><b>#8 no-securitycontext-pod.yaml</b> — KSV-0021 — <span class="badge low">LOW</span></summary>
+<div class="detail">
+<table class="finding-meta">
+<tr><th>Title</th><td>Runs with GID &lt;= 10000</td></tr>
+<tr><th>Message</th><td>Container &#x27;app&#x27; of Pod &#x27;no-securitycontext-pod&#x27; should set &#x27;securityContext.runAsGroup&#x27; &gt; 10000</td></tr>
+<tr><th>Description</th><td>Force the container to run with group ID &gt; 10000 to avoid conflicts with the host’s user table.</td></tr>
+<tr><th>Resolution</th><td>Set &#x27;containers[].securityContext.runAsGroup&#x27; to an integer &gt; 10000.</td></tr>
+<tr><th>Source lines</th><td>9–14</td></tr>
+<tr><th>Tham chiếu raw</th><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json; SHA-256: 328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-trivy.json#/trivy_result/Results/1/Misconfigurations/6</code> <span class="small">[verified]</span></td></tr>
+</table>
+<p><b>References:</b></p><ul><li><a href="https://kubesec.io/basics/containers-securitycontext-runasuser/">https://kubesec.io/basics/containers-securitycontext-runasuser/</a></li><li><a href="https://avd.aquasec.com/misconfig/ksv-0021">https://avd.aquasec.com/misconfig/ksv-0021</a></li></ul>
+</div>
+</details>
+
+
+<details>
+<summary><b>#9 no-securitycontext-pod.yaml</b> — KSV-0030 — <span class="badge low">LOW</span></summary>
+<div class="detail">
+<table class="finding-meta">
+<tr><th>Title</th><td>Runtime/Default Seccomp profile not set</td></tr>
+<tr><th>Message</th><td>Either Pod or Container should set &#x27;securityContext.seccompProfile.type&#x27; to &#x27;RuntimeDefault&#x27;</td></tr>
+<tr><th>Description</th><td>According to pod security standard &#x27;Seccomp&#x27;, the RuntimeDefault seccomp profile must be required, or allow specific additional profiles.</td></tr>
+<tr><th>Resolution</th><td>Set &#x27;spec.securityContext.seccompProfile.type&#x27;, &#x27;spec.containers[*].securityContext.seccompProfile&#x27; and &#x27;spec.initContainers[*].securityContext.seccompProfile&#x27; to &#x27;RuntimeDefault&#x27; or undefined.</td></tr>
+<tr><th>Source lines</th><td>9–14</td></tr>
+<tr><th>Tham chiếu raw</th><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json; SHA-256: 328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-trivy.json#/trivy_result/Results/1/Misconfigurations/7</code> <span class="small">[verified]</span></td></tr>
+</table>
+<p><b>References:</b></p><ul><li><a href="https://kubernetes.io/docs/concepts/security/pod-security-standards/#restricted">https://kubernetes.io/docs/concepts/security/pod-security-standards/#restricted</a></li><li><a href="https://avd.aquasec.com/misconfig/ksv-0030">https://avd.aquasec.com/misconfig/ksv-0030</a></li></ul>
+</div>
+</details>
+
+
+<details>
+<summary><b>#10 no-securitycontext-pod.yaml</b> — KSV-0104 — <span class="badge medium">MEDIUM</span></summary>
+<div class="detail">
+<table class="finding-meta">
+<tr><th>Title</th><td>Seccomp policies disabled</td></tr>
+<tr><th>Message</th><td>container &quot;app&quot; of pod &quot;no-securitycontext-pod&quot; in &quot;security-lab&quot; namespace should specify a seccomp profile</td></tr>
+<tr><th>Description</th><td>A program inside the container can bypass Seccomp protection policies.</td></tr>
+<tr><th>Resolution</th><td>Specify seccomp either by annotation or by seccomp profile type having allowed values as per pod security standards</td></tr>
+<tr><th>Source lines</th><td>9–14</td></tr>
+<tr><th>Tham chiếu raw</th><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json; SHA-256: 328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-trivy.json#/trivy_result/Results/1/Misconfigurations/8</code> <span class="small">[verified]</span></td></tr>
+</table>
+<p><b>References:</b></p><ul><li><a href="https://kubernetes.io/docs/concepts/security/pod-security-standards/#baseline">https://kubernetes.io/docs/concepts/security/pod-security-standards/#baseline</a></li><li><a href="https://avd.aquasec.com/misconfig/ksv-0104">https://avd.aquasec.com/misconfig/ksv-0104</a></li></ul>
+</div>
+</details>
+
+
+<details>
+<summary><b>#11 no-securitycontext-pod.yaml</b> — KSV-0106 — <span class="badge low">LOW</span></summary>
+<div class="detail">
+<table class="finding-meta">
+<tr><th>Title</th><td>Container capabilities must only include NET_BIND_SERVICE</td></tr>
+<tr><th>Message</th><td>container should drop all</td></tr>
+<tr><th>Description</th><td>Containers must drop ALL capabilities, and are only permitted to add back the NET_BIND_SERVICE capability.</td></tr>
+<tr><th>Resolution</th><td>Set &#x27;spec.containers[*].securityContext.capabilities.drop&#x27; to &#x27;ALL&#x27; and only add &#x27;NET_BIND_SERVICE&#x27; to &#x27;spec.containers[*].securityContext.capabilities.add&#x27;.</td></tr>
+<tr><th>Source lines</th><td>9–14</td></tr>
+<tr><th>Tham chiếu raw</th><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json; SHA-256: 328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-trivy.json#/trivy_result/Results/1/Misconfigurations/9</code> <span class="small">[verified]</span></td></tr>
+</table>
+<p><b>References:</b></p><ul><li><a href="https://kubernetes.io/docs/concepts/security/pod-security-standards/#restricted">https://kubernetes.io/docs/concepts/security/pod-security-standards/#restricted</a></li><li><a href="https://avd.aquasec.com/misconfig/ksv-0106">https://avd.aquasec.com/misconfig/ksv-0106</a></li></ul>
+</div>
+</details>
+
+
+<details>
+<summary><b>#12 no-securitycontext-pod.yaml</b> — KSV-0118 — <span class="badge high">HIGH</span></summary>
+<div class="detail">
+<table class="finding-meta">
+<tr><th>Title</th><td>Default security context configured</td></tr>
+<tr><th>Message</th><td>container no-securitycontext-pod in security-lab namespace is using the default security context</td></tr>
+<tr><th>Description</th><td>Security context controls the allocation of security parameters for the pod/container/volume, ensuring the appropriate level of protection. Relying on default security context may expose vulnerabilities to potential attacks that rely on privileged access.</td></tr>
+<tr><th>Resolution</th><td>To enhance security, it is strongly recommended not to rely on the default security context. Instead, it is advisable to explicitly define the required security parameters (such as runAsNonRoot, capabilities, readOnlyRootFilesystem, etc.) within the security context.</td></tr>
+<tr><th>Source lines</th><td>9–14</td></tr>
+<tr><th>Tham chiếu raw</th><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json; SHA-256: 328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-trivy.json#/trivy_result/Results/1/Misconfigurations/10</code> <span class="small">[verified]</span></td></tr>
+</table>
+<p><b>References:</b></p><ul><li><a href="https://kubernetes.io/docs/tasks/configure-pod-container/security-context/">https://kubernetes.io/docs/tasks/configure-pod-container/security-context/</a></li><li><a href="https://avd.aquasec.com/misconfig/ksv-0118">https://avd.aquasec.com/misconfig/ksv-0118</a></li></ul>
+</div>
+</details>
+
+
+<details>
+<summary><b>#13 no-securitycontext-pod.yaml</b> — KSV-0118 — <span class="badge high">HIGH</span></summary>
+<div class="detail">
+<table class="finding-meta">
+<tr><th>Title</th><td>Default security context configured</td></tr>
+<tr><th>Message</th><td>pod no-securitycontext-pod in security-lab namespace is using the default security context, which allows root privileges</td></tr>
+<tr><th>Description</th><td>Security context controls the allocation of security parameters for the pod/container/volume, ensuring the appropriate level of protection. Relying on default security context may expose vulnerabilities to potential attacks that rely on privileged access.</td></tr>
+<tr><th>Resolution</th><td>To enhance security, it is strongly recommended not to rely on the default security context. Instead, it is advisable to explicitly define the required security parameters (such as runAsNonRoot, capabilities, readOnlyRootFilesystem, etc.) within the security context.</td></tr>
+<tr><th>Source lines</th><td>6–14</td></tr>
+<tr><th>Tham chiếu raw</th><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json; SHA-256: 328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-trivy.json#/trivy_result/Results/1/Misconfigurations/11</code> <span class="small">[verified]</span></td></tr>
+</table>
+<p><b>References:</b></p><ul><li><a href="https://kubernetes.io/docs/tasks/configure-pod-container/security-context/">https://kubernetes.io/docs/tasks/configure-pod-container/security-context/</a></li><li><a href="https://avd.aquasec.com/misconfig/ksv-0118">https://avd.aquasec.com/misconfig/ksv-0118</a></li></ul>
+</div>
+</details>
+
+
+<details>
+<summary><b>#14 privileged-pod.yaml</b> — KSV-0001 — <span class="badge medium">MEDIUM</span></summary>
+<div class="detail">
+<table class="finding-meta">
+<tr><th>Title</th><td>Can elevate its own privileges</td></tr>
+<tr><th>Message</th><td>Container &#x27;app&#x27; of Pod &#x27;privileged-pod&#x27; should set &#x27;securityContext.allowPrivilegeEscalation&#x27; to false</td></tr>
+<tr><th>Description</th><td>A program inside the container can elevate its own privileges and run as root, which might give the program control over the container and node.</td></tr>
+<tr><th>Resolution</th><td>Set &#x27;set containers[].securityContext.allowPrivilegeEscalation&#x27; to &#x27;false&#x27;.</td></tr>
+<tr><th>Source lines</th><td>15–26</td></tr>
+<tr><th>Tham chiếu raw</th><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json; SHA-256: 328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-trivy.json#/trivy_result/Results/2/Misconfigurations/0</code> <span class="small">[verified]</span></td></tr>
+</table>
+<p><b>References:</b></p><ul><li><a href="https://kubernetes.io/docs/concepts/security/pod-security-standards/#restricted">https://kubernetes.io/docs/concepts/security/pod-security-standards/#restricted</a></li><li><a href="https://avd.aquasec.com/misconfig/ksv-0001">https://avd.aquasec.com/misconfig/ksv-0001</a></li></ul>
+</div>
+</details>
+
+
+<details>
+<summary><b>#15 privileged-pod.yaml</b> — KSV-0017 — <span class="badge high">HIGH</span></summary>
+<div class="detail">
+<table class="finding-meta">
+<tr><th>Title</th><td>Privileged</td></tr>
+<tr><th>Message</th><td>Container &#x27;app&#x27; of Pod &#x27;privileged-pod&#x27; should set &#x27;securityContext.privileged&#x27; to false</td></tr>
+<tr><th>Description</th><td>Privileged containers share namespaces with the host system and do not offer any security. They should be used exclusively for system containers that require high privileges.</td></tr>
+<tr><th>Resolution</th><td>Change &#x27;containers[].securityContext.privileged&#x27; to &#x27;false&#x27;.</td></tr>
+<tr><th>Source lines</th><td>15–26</td></tr>
+<tr><th>Tham chiếu raw</th><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy.json; SHA-256: 328655e3b42bbbb1516eb3ad1604b35d72db5888a3962dfe9200daebe59aca17; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-trivy.json#/trivy_result/Results/2/Misconfigurations/1</code> <span class="small">[verified]</span></td></tr>
+</table>
+<p><b>References:</b></p><ul><li><a href="https://kubernetes.io/docs/concepts/security/pod-security-standards/#baseline">https://kubernetes.io/docs/concepts/security/pod-security-standards/#baseline</a></li><li><a href="https://avd.aquasec.com/misconfig/ksv-0017">https://avd.aquasec.com/misconfig/ksv-0017</a></li></ul>
+</div>
+</details>
+
+
+<h2 id="section-8">Phụ lục C — Chi tiết Trivy Secret</h2>
+
+<details>
+<summary><b>#1 secret-env-pod.yaml</b> — github-pat — <span class="badge critical">CRITICAL</span></summary>
+<div class="detail">
+<table class="finding-meta">
+<tr><th>Title</th><td>GitHub Personal Access Token</td></tr>
+<tr><th>Category</th><td>GitHub</td></tr>
+<tr><th>Line</th><td>20</td></tr>
+<tr><th>Match</th><td>Đã lược bỏ giá trị secret.</td></tr>
+<tr><th>Tham chiếu raw</th><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261114-101813-622009Z-cbac9ace/raw/trivy/manifest-trivy-secret.json; SHA-256: 2771157ddf54f571f2faa545486387a7532d9fcd0521e67e4798e4053aea9c87; scan run_id: 0c847f7374fe47809dc13185da6a7896; run_id verification: verified; xác minh: verified">manifest-trivy-secret.json#/trivy_result/Results/0/Secrets/0</code> <span class="small">[verified]</span></td></tr>
+</table>
+<p class="section-note">Code context được lược bỏ để không đưa giá trị secret vào báo cáo.</p>
+</div>
+</details>
+
+
+<h2 id="section-9">Phụ lục D — Đối chiếu theo Manifest</h2>
+<table class="matrix"><thead><tr><th>Manifest</th><th>Scores</th><th>Valid</th><th>Critical</th><th>High</th><th>Medium</th><th>Low</th><th>Config</th><th>Secret</th><th>Mức cao nhất</th></tr></thead><tbody><tr><td><b>hostpath-pod.yaml</b></td><td>7</td><td><span class="badge ok">VALID</span></td><td class='num'>0</td><td class='num'>0</td><td class='num'>1</td><td class='num'>0</td><td class='num'>1</td><td class='num'>0</td><td><span class="badge medium-risk">MEDIUM</span></td></tr><tr><td><b>no-securitycontext-pod.yaml</b></td><td>4</td><td><span class="badge ok">VALID</span></td><td class='num'>0</td><td class='num'>3</td><td class='num'>3</td><td class='num'>6</td><td class='num'>12</td><td class='num'>0</td><td><span class="badge high-risk">HIGH</span></td></tr><tr><td><b>privileged-pod.yaml</b></td><td>-30</td><td><span class="badge ok">VALID</span></td><td class='num'>0</td><td class='num'>1</td><td class='num'>1</td><td class='num'>0</td><td class='num'>2</td><td class='num'>0</td><td><span class="badge danger">HIGH; Kubesec critical: 2</span></td></tr><tr><td><b>secret-env-pod.yaml</b></td><td>7</td><td><span class="badge ok">VALID</span></td><td class='num'>1</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>1</td><td><span class="badge danger">CRITICAL</span></td></tr></tbody></table>
+
+<h2 id="section-10">Phụ lục E — Metadata và bằng chứng thực thi</h2>
+<h3>Kubesec</h3><table class='finding-meta'><tr><th>Scan run ID được ghi trong raw</th><td><pre>0c847f7374fe47809dc13185da6a7896</pre></td></tr><tr><th>Scan timestamp (UTC)</th><td><pre>2026-11-14T10:18:17.651635+00:00</pre></td></tr><tr><th>Status / execution_status</th><td><pre>success / success</pre></td></tr><tr><th>Complete / completed / expected</th><td><pre>True / 4 / 4</pre></td></tr><tr><th>Executable</th><td><pre>/usr/local/bin/kubesec</pre></td></tr><tr><th>Tool version</th><td><pre>version unknown
+git commit unknown
+build date unknown</pre></td></tr><tr><th>Working directory</th><td><pre>/home/hung/thesis</pre></td></tr><tr><th>Policy/cache</th><td><pre>Không cố định policy/cache; kết quả có thể khác khi policy thay đổi.</pre></td></tr><tr><th>Configuration note</th><td><pre>N/A</pre></td></tr><tr><th>Selected environment</th><td><pre>{}</pre></td></tr></table><table><thead><tr><th>Target</th><th>Start / End UTC</th><th>Seconds</th><th>Exit</th><th>Payload valid</th><th>Error type</th><th>Command</th></tr></thead><tbody><tr><td>hostpath-pod.yaml</td><td>2026-11-14T10:18:13.783682+00:00<br>2026-11-14T10:18:15.196384+00:00</td><td>1.41272</td><td>0</td><td>True</td><td>-</td><td><code>[&quot;kubesec&quot;, &quot;scan&quot;, &quot;/home/hung/thesis/manifests/hostpath-pod.yaml&quot;]</code></td></tr><tr><td>no-securitycontext-pod.yaml</td><td>2026-11-14T10:18:15.199191+00:00<br>2026-11-14T10:18:16.200061+00:00</td><td>1.000875</td><td>0</td><td>True</td><td>-</td><td><code>[&quot;kubesec&quot;, &quot;scan&quot;, &quot;/home/hung/thesis/manifests/no-securitycontext-pod.yaml&quot;]</code></td></tr><tr><td>privileged-pod.yaml</td><td>2026-11-14T10:18:16.202986+00:00<br>2026-11-14T10:18:16.897447+00:00</td><td>0.69447</td><td>2</td><td>True</td><td>-</td><td><code>[&quot;kubesec&quot;, &quot;scan&quot;, &quot;/home/hung/thesis/manifests/privileged-pod.yaml&quot;]</code></td></tr><tr><td>secret-env-pod.yaml</td><td>2026-11-14T10:18:16.901265+00:00<br>2026-11-14T10:18:17.651405+00:00</td><td>0.750147</td><td>0</td><td>True</td><td>-</td><td><code>[&quot;kubesec&quot;, &quot;scan&quot;, &quot;/home/hung/thesis/manifests/secret-env-pod.yaml&quot;]</code></td></tr></tbody></table><table><thead><tr><th>Expected input</th><th>SHA-256 trước scan</th><th>Read error</th></tr></thead><tbody><tr><td>hostpath-pod.yaml</td><td><code>80649b7c8728cb657115da87dd351833586435ceba5be14599826a5b948fc187</code></td><td>-</td></tr><tr><td>no-securitycontext-pod.yaml</td><td><code>8ab6496f7147d60c9ea841b9c1392ad773a45ab40f314eba4f04dcf15d47317f</code></td><td>-</td></tr><tr><td>privileged-pod.yaml</td><td><code>7cab0df826ce07602889dd2d3b9a6351871f104a167783619ece19cceede534e</code></td><td>-</td></tr><tr><td>secret-env-pod.yaml</td><td><code>f097d84aca27e8b2494069dd06bce15df6bd639a387d98e3687bd5f0a77b5a97</code></td><td>-</td></tr></tbody></table><h3>Trivy Config</h3><table class='finding-meta'><tr><th>Scan run ID được ghi trong raw</th><td><pre>0c847f7374fe47809dc13185da6a7896</pre></td></tr><tr><th>Scan timestamp (UTC)</th><td><pre>2026-11-14T10:18:19.977704+00:00</pre></td></tr><tr><th>Status / execution_status</th><td><pre>success / success</pre></td></tr><tr><th>Complete / completed / expected</th><td><pre>N/A / N/A / N/A</pre></td></tr><tr><th>Executable</th><td><pre>/usr/local/bin/trivy</pre></td></tr><tr><th>Tool version</th><td><pre>Version: 0.75.0
+Vulnerability DB:
+  Version: 2
+  UpdatedAt: 2026-11-14 07:01:20.721668732 +0000 UTC
+  NextUpdate: 2026-11-15 07:01:20.721668241 +0000 UTC
+  DownloadedAt: 2026-11-14 10:17:39.622349241 +0000 UTC
+Java DB:
+  Version: 1
+  UpdatedAt: 2026-10-04 01:44:08.185725365 +0000 UTC
+  NextUpdate: 2026-10-07 01:44:08.185724764 +0000 UTC
+  DownloadedAt: 2026-10-04 13:56:54.824317889 +0000 UTC
+Check Bundle:
+  Digest: sha256:b591e9190cff4aa4e385b1a25bccfd9ecf178d3c77fd194e1410b7ce7e1df058
+  DownloadedAt: 2026-11-12 16:25:49.91415702 +0000 UTC</pre></td></tr><tr><th>Working directory</th><td><pre>/home/hung/thesis</pre></td></tr><tr><th>Policy/cache</th><td><pre>Không cố định policy/cache; kết quả có thể khác khi policy thay đổi.</pre></td></tr><tr><th>Configuration note</th><td><pre>Danh sách cấu hình tham khảo, không phải toàn bộ cấu hình hiệu lực; không suy ra policy version từ phiên bản executable.</pre></td></tr><tr><th>Selected environment</th><td><pre>{}</pre></td></tr></table><table><thead><tr><th>Target</th><th>Start / End UTC</th><th>Seconds</th><th>Exit</th><th>Payload valid</th><th>Error type</th><th>Command</th></tr></thead><tbody><tr><td>manifests</td><td>2026-11-14T10:18:17.897763+00:00<br>2026-11-14T10:18:19.977704+00:00</td><td>2.079958</td><td>0</td><td>True</td><td>-</td><td><code>[&quot;trivy&quot;, &quot;config&quot;, &quot;--format&quot;, &quot;json&quot;, &quot;/home/hung/thesis/manifests&quot;]</code></td></tr></tbody></table><table><thead><tr><th>Expected input</th><th>SHA-256 trước scan</th><th>Read error</th></tr></thead><tbody><tr><td>hostpath-pod.yaml</td><td><code>80649b7c8728cb657115da87dd351833586435ceba5be14599826a5b948fc187</code></td><td>-</td></tr><tr><td>no-securitycontext-pod.yaml</td><td><code>8ab6496f7147d60c9ea841b9c1392ad773a45ab40f314eba4f04dcf15d47317f</code></td><td>-</td></tr><tr><td>privileged-pod.yaml</td><td><code>7cab0df826ce07602889dd2d3b9a6351871f104a167783619ece19cceede534e</code></td><td>-</td></tr><tr><td>secret-env-pod.yaml</td><td><code>f097d84aca27e8b2494069dd06bce15df6bd639a387d98e3687bd5f0a77b5a97</code></td><td>-</td></tr></tbody></table><h4>Coverage</h4><table class="finding-meta"><tr><th>expected_manifest_files</th><td>hostpath-pod.yaml, no-securitycontext-pod.yaml, privileged-pod.yaml, secret-env-pod.yaml</td></tr><tr><th>reported_targets</th><td>hostpath-pod.yaml, no-securitycontext-pod.yaml, privileged-pod.yaml, secret-env-pod.yaml</td></tr><tr><th>expected_without_target_evidence</th><td></td></tr><tr><th>additional_reported_targets</th><td></td></tr><tr><th>note</th><td>Vắng target cần xác minh; không tự kết luận đã quét sạch hoặc bỏ sót.</td></tr></table><h3>Trivy Secret</h3><table class='finding-meta'><tr><th>Scan run ID được ghi trong raw</th><td><pre>0c847f7374fe47809dc13185da6a7896</pre></td></tr><tr><th>Scan timestamp (UTC)</th><td><pre>2026-11-14T10:18:20.347311+00:00</pre></td></tr><tr><th>Status / execution_status</th><td><pre>success / success</pre></td></tr><tr><th>Complete / completed / expected</th><td><pre>N/A / N/A / N/A</pre></td></tr><tr><th>Executable</th><td><pre>/usr/local/bin/trivy</pre></td></tr><tr><th>Tool version</th><td><pre>Version: 0.75.0
+Vulnerability DB:
+  Version: 2
+  UpdatedAt: 2026-11-14 07:01:20.721668732 +0000 UTC
+  NextUpdate: 2026-11-15 07:01:20.721668241 +0000 UTC
+  DownloadedAt: 2026-11-14 10:17:39.622349241 +0000 UTC
+Java DB:
+  Version: 1
+  UpdatedAt: 2026-10-04 01:44:08.185725365 +0000 UTC
+  NextUpdate: 2026-10-07 01:44:08.185724764 +0000 UTC
+  DownloadedAt: 2026-10-04 13:56:54.824317889 +0000 UTC
+Check Bundle:
+  Digest: sha256:b591e9190cff4aa4e385b1a25bccfd9ecf178d3c77fd194e1410b7ce7e1df058
+  DownloadedAt: 2026-11-12 16:25:49.91415702 +0000 UTC</pre></td></tr><tr><th>Working directory</th><td><pre>/home/hung/thesis</pre></td></tr><tr><th>Policy/cache</th><td><pre>Không cố định policy/cache; kết quả có thể khác khi policy thay đổi.</pre></td></tr><tr><th>Configuration note</th><td><pre>Danh sách cấu hình tham khảo, không phải toàn bộ cấu hình hiệu lực; không suy ra policy version từ phiên bản executable.</pre></td></tr><tr><th>Selected environment</th><td><pre>{}</pre></td></tr></table><table><thead><tr><th>Target</th><th>Start / End UTC</th><th>Seconds</th><th>Exit</th><th>Payload valid</th><th>Error type</th><th>Command</th></tr></thead><tbody><tr><td>manifests</td><td>2026-11-14T10:18:20.214117+00:00<br>2026-11-14T10:18:20.347311+00:00</td><td>0.133204</td><td>0</td><td>True</td><td>-</td><td><code>[&quot;trivy&quot;, &quot;fs&quot;, &quot;--scanners&quot;, &quot;secret&quot;, &quot;--format&quot;, &quot;json&quot;, &quot;/home/hung/thesis/manifests&quot;]</code></td></tr></tbody></table><table><thead><tr><th>Expected input</th><th>SHA-256 trước scan</th><th>Read error</th></tr></thead><tbody><tr><td>hostpath-pod.yaml</td><td><code>80649b7c8728cb657115da87dd351833586435ceba5be14599826a5b948fc187</code></td><td>-</td></tr><tr><td>no-securitycontext-pod.yaml</td><td><code>8ab6496f7147d60c9ea841b9c1392ad773a45ab40f314eba4f04dcf15d47317f</code></td><td>-</td></tr><tr><td>privileged-pod.yaml</td><td><code>7cab0df826ce07602889dd2d3b9a6351871f104a167783619ece19cceede534e</code></td><td>-</td></tr><tr><td>secret-env-pod.yaml</td><td><code>f097d84aca27e8b2494069dd06bce15df6bd639a387d98e3687bd5f0a77b5a97</code></td><td>-</td></tr></tbody></table><h4>Coverage</h4><table class="finding-meta"><tr><th>expected_manifest_files</th><td>hostpath-pod.yaml, no-securitycontext-pod.yaml, privileged-pod.yaml, secret-env-pod.yaml</td></tr><tr><th>reported_targets</th><td>secret-env-pod.yaml</td></tr><tr><th>expected_without_target_evidence</th><td>hostpath-pod.yaml, no-securitycontext-pod.yaml, privileged-pod.yaml</td></tr><tr><th>additional_reported_targets</th><td></td></tr><tr><th>note</th><td>Secret Results thường chỉ chứa file có finding; vắng target không chứng minh bỏ sót.</td></tr></table>
+
+<p class="section-note">CSV Trivy config/secret chứa finding; CSV Kubesec chứa các nhóm critical, advise và passed, giữ score riêng.</p><h2 id="section-11">Ghi chú</h2>
+<ul>
+<li>Script này chỉ làm reporting, không chạy lại Kubesec/Trivy và không sửa JSON scanner gốc.</li>
+<li>Trivy Config được trình bày từ trường <code>Misconfigurations</code>; không tự suy diễn thêm finding.</li>
+<li>Trivy Secret được trình bày từ trường <code>Secrets</code>; secret value không được hiển thị.</li>
+<li>Báo cáo là lớp trình bày kết quả, không thay thế bước phân tích và đánh giá thủ công.</li>
+</ul>
+</div>
+
+<div class="footer">Generated from manifest</div>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "schema": "output-stage/1",
+  "kind": "scan-trivy-k8s",
+  "started_at": "2026-11-15T14:31:37.255453+00:00",
+  "command": [
+    "/home/hung/thesis/scanners/cluster/scan_trivy_k8s.py",
+    "--result-dir",
+    "/home/hung/thesis/results/k8s/20261115-143137-071634Z-556615f0/raw"
+  ],
+  "inputs": [],
+  "session_id": "20261115-143137-071634Z-556615f0",
+  "run_id": "97ca89ee0cbc40d1addfbcd39877dbd2",
+  "duration_seconds": 65.051046,
+  "finished_at": "2026-11-15T14:32:42.306574+00:00",
+  "exit_code": 0,
+  "status": "success",
+  "extra_output_dirs": []
+}

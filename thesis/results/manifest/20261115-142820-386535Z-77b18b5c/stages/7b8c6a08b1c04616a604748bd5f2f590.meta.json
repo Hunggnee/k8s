@@ -1,0 +1,25 @@
+{
+  "schema": "output-stage/1",
+  "kind": "scan-manifest",
+  "started_at": "2026-11-15T14:28:20.487399+00:00",
+  "command": [
+    "/home/hung/thesis/scanners/scan_manifest.py",
+    "/home/hung/thesis/fixtures/security_review/02-privileged-with-restrictions.yaml",
+    "--result-dir",
+    "/home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw"
+  ],
+  "inputs": [
+    {
+      "path": "/home/hung/thesis/fixtures/security_review/02-privileged-with-restrictions.yaml",
+      "sha256": "28d8d642301573a6af29c6a0544c1103c18ae1916eb5496fbd941c9a86b40568",
+      "bytes": 789
+    }
+  ],
+  "session_id": "20261115-142820-386535Z-77b18b5c",
+  "run_id": "3d791e4b0d224dba94a6d503e9861c19",
+  "duration_seconds": 2.979548,
+  "finished_at": "2026-11-15T14:28:23.466985+00:00",
+  "exit_code": 0,
+  "status": "success",
+  "extra_output_dirs": []
+}

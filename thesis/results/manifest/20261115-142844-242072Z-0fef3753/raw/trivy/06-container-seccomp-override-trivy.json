@@ -1,0 +1,386 @@
+{
+  "source_tool": "trivy",
+  "run_id": "6008f59cee784847b146b8d89bdd86db",
+  "scan_type": "kubernetes_manifest",
+  "target_object": "06-container-seccomp-override.yaml",
+  "target_path": "/home/hung/thesis/fixtures/security_review/06-container-seccomp-override.yaml",
+  "expected_files": [
+    {
+      "path": "/home/hung/thesis/fixtures/security_review/06-container-seccomp-override.yaml",
+      "relative_path": "06-container-seccomp-override.yaml",
+      "sha256": "8a8ba35a2cf895ecd792dc7a0f840b33958fdf525a58dbdc18dadc9f37c154f5"
+    }
+  ],
+  "metadata": {
+    "tool": {
+      "name": "trivy",
+      "executable": "/usr/local/bin/trivy",
+      "version": "Version: 0.75.0\nVulnerability DB:\n  Version: 2\n  UpdatedAt: 2026-11-15 07:02:44.492376642 +0000 UTC\n  NextUpdate: 2026-11-16 07:02:44.492376261 +0000 UTC\n  DownloadedAt: 2026-11-15 13:31:07.670949704 +0000 UTC\nJava DB:\n  Version: 1\n  UpdatedAt: 2026-10-04 01:44:08.185725365 +0000 UTC\n  NextUpdate: 2026-10-07 01:44:08.185724764 +0000 UTC\n  DownloadedAt: 2026-10-04 13:56:54.824317889 +0000 UTC\nCheck Bundle:\n  Digest: sha256:b591e9190cff4aa4e385b1a25bccfd9ecf178d3c77fd194e1410b7ce7e1df058\n  DownloadedAt: 2026-11-15 13:30:03.885695926 +0000 UTC",
+      "version_exit_code": 0
+    },
+    "cwd": "/home/hung/thesis",
+    "input_snapshot": "before_scan",
+    "policy_note": "Không cố định policy/cache; kết quả có thể khác khi policy thay đổi.",
+    "database_snapshot": {
+      "observed_at": "2026-11-15T14:28:45.448827+00:00",
+      "exit_code": 0,
+      "data": {
+        "Version": "0.75.0",
+        "VulnerabilityDB": {
+          "Version": 2,
+          "NextUpdate": "2026-11-16T07:02:44.492376261Z",
+          "UpdatedAt": "2026-11-15T07:02:44.492376642Z",
+          "DownloadedAt": "2026-11-15T13:31:07.670949704Z"
+        },
+        "JavaDB": {
+          "Version": 1,
+          "NextUpdate": "2026-10-07T01:44:08.185724764Z",
+          "UpdatedAt": "2026-10-04T01:44:08.185725365Z",
+          "DownloadedAt": "2026-10-04T13:56:54.824317889Z"
+        },
+        "CheckBundle": {
+          "Digest": "sha256:b591e9190cff4aa4e385b1a25bccfd9ecf178d3c77fd194e1410b7ce7e1df058",
+          "DownloadedAt": "2026-11-15T13:30:03.885695926Z"
+        }
+      }
+    },
+    "environment": {},
+    "configuration_files": [],
+    "configuration_note": "Danh sách cấu hình tham khảo, không phải toàn bộ cấu hình hiệu lực; không suy ra policy version từ phiên bản executable.",
+    "database_after": {
+      "observed_at": "2026-11-15T14:28:46.784281+00:00",
+      "exit_code": 0,
+      "data": {
+        "Version": "0.75.0",
+        "VulnerabilityDB": {
+          "Version": 2,
+          "NextUpdate": "2026-11-16T07:02:44.492376261Z",
+          "UpdatedAt": "2026-11-15T07:02:44.492376642Z",
+          "DownloadedAt": "2026-11-15T13:31:07.670949704Z"
+        },
+        "JavaDB": {
+          "Version": 1,
+          "NextUpdate": "2026-10-07T01:44:08.185724764Z",
+          "UpdatedAt": "2026-10-04T01:44:08.185725365Z",
+          "DownloadedAt": "2026-10-04T13:56:54.824317889Z"
+        },
+        "CheckBundle": {
+          "Digest": "sha256:b591e9190cff4aa4e385b1a25bccfd9ecf178d3c77fd194e1410b7ce7e1df058",
+          "DownloadedAt": "2026-11-15T13:30:03.885695926Z"
+        }
+      }
+    }
+  },
+  "command": [
+    "trivy",
+    "config",
+    "--format",
+    "json",
+    "/home/hung/thesis/fixtures/security_review/06-container-seccomp-override.yaml"
+  ],
+  "cwd": "/home/hung/thesis",
+  "started_at": "2026-11-15T14:28:45.448973+00:00",
+  "timeout_seconds": 300.0,
+  "exit_code": 0,
+  "stderr": "2026-11-15T21:28:45+07:00\tINFO\t[misconfig] Misconfiguration scanning is enabled\n2026-11-15T21:28:45+07:00\tINFO\t[checks-client] Using existing checks from cache\tpath=\"/home/hung/.cache/trivy/policy/content\"\n2026-11-15T21:28:46+07:00\tINFO\tDetected config files\tnum=1\n\n📣 \u001b[34mNotices:\u001b[0m\n  - Version 0.76.2 of Trivy is now available, current version is 0.75.0\n\nTo suppress version checks, run Trivy scans with the --skip-version-check flag\n\n",
+  "finished_at": "2026-11-15T14:28:46.632280+00:00",
+  "duration_seconds": 1.18332,
+  "trivy_result": {
+    "SchemaVersion": 2,
+    "Trivy": {
+      "Version": "0.75.0"
+    },
+    "ReportID": "01a1df9c-539a-7497-a2fa-02a0a035cfbc",
+    "CreatedAt": "2026-11-15T21:28:46.618302715+07:00",
+    "ArtifactName": "/home/hung/thesis/fixtures/security_review/06-container-seccomp-override.yaml",
+    "ArtifactType": "filesystem",
+    "Results": [
+      {
+        "Target": "06-container-seccomp-override.yaml",
+        "Class": "config",
+        "Type": "kubernetes",
+        "MisconfSummary": {
+          "Successes": 96,
+          "Failures": 2
+        },
+        "Misconfigurations": [
+          {
+            "Type": "Kubernetes Security Check",
+            "ID": "KSV-0030",
+            "Title": "Runtime/Default Seccomp profile not set",
+            "Description": "According to pod security standard 'Seccomp', the RuntimeDefault seccomp profile must be required, or allow specific additional profiles.",
+            "Message": "Either Pod or Container should set 'securityContext.seccompProfile.type' to 'RuntimeDefault'",
+            "Namespace": "builtin.kubernetes.KSV030",
+            "Query": "data.builtin.kubernetes.KSV030.deny",
+            "Resolution": "Set 'spec.securityContext.seccompProfile.type', 'spec.containers[*].securityContext.seccompProfile' and 'spec.initContainers[*].securityContext.seccompProfile' to 'RuntimeDefault' or undefined.",
+            "Severity": "LOW",
+            "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0030",
+            "References": [
+              "https://kubernetes.io/docs/concepts/security/pod-security-standards/#restricted",
+              "https://avd.aquasec.com/misconfig/ksv-0030"
+            ],
+            "Status": "FAIL",
+            "CauseMetadata": {
+              "Provider": "Kubernetes",
+              "Service": "general",
+              "StartLine": 40,
+              "EndLine": 64,
+              "Code": {
+                "Lines": [
+                  {
+                    "Number": 40,
+                    "Content": "  - name: sidecar",
+                    "IsCause": true,
+                    "Annotation": "",
+                    "Truncated": false,
+                    "Highlighted": "  - \u001b[38;5;33mname\u001b[0m: sidecar",
+                    "FirstCause": true,
+                    "LastCause": false
+                  },
+                  {
+                    "Number": 41,
+                    "Content": "    image: busybox:1.36.1",
+                    "IsCause": true,
+                    "Annotation": "",
+                    "Truncated": false,
+                    "Highlighted": "    \u001b[38;5;33mimage\u001b[0m: busybox:1.36.1",
+                    "FirstCause": false,
+                    "LastCause": false
+                  },
+                  {
+                    "Number": 42,
+                    "Content": "    command:",
+                    "IsCause": true,
+                    "Annotation": "",
+                    "Truncated": false,
+                    "Highlighted": "    \u001b[38;5;33mcommand\u001b[0m:",
+                    "FirstCause": false,
+                    "LastCause": false
+                  },
+                  {
+                    "Number": 43,
+                    "Content": "    - sh",
+                    "IsCause": true,
+                    "Annotation": "",
+                    "Truncated": false,
+                    "Highlighted": "    - sh",
+                    "FirstCause": false,
+                    "LastCause": false
+                  },
+                  {
+                    "Number": 44,
+                    "Content": "    - -c",
+                    "IsCause": true,
+                    "Annotation": "",
+                    "Truncated": false,
+                    "Highlighted": "    - -c",
+                    "FirstCause": false,
+                    "LastCause": false
+                  },
+                  {
+                    "Number": 45,
+                    "Content": "    - sleep 3600",
+                    "IsCause": true,
+                    "Annotation": "",
+                    "Truncated": false,
+                    "Highlighted": "    - sleep 3600",
+                    "FirstCause": false,
+                    "LastCause": false
+                  },
+                  {
+                    "Number": 46,
+                    "Content": "    securityContext:",
+                    "IsCause": true,
+                    "Annotation": "",
+                    "Truncated": false,
+                    "Highlighted": "    \u001b[38;5;33msecurityContext\u001b[0m:",
+                    "FirstCause": false,
+                    "LastCause": false
+                  },
+                  {
+                    "Number": 47,
+                    "Content": "      runAsNonRoot: true",
+                    "IsCause": true,
+                    "Annotation": "",
+                    "Truncated": false,
+                    "Highlighted": "      \u001b[38;5;33mrunAsNonRoot\u001b[0m: \u001b[38;5;166mtrue",
+                    "FirstCause": false,
+                    "LastCause": false
+                  },
+                  {
+                    "Number": 48,
+                    "Content": "      runAsUser: 10001",
+                    "IsCause": true,
+                    "Annotation": "",
+                    "Truncated": false,
+                    "Highlighted": "\u001b[0m      \u001b[38;5;33mrunAsUser\u001b[0m: \u001b[38;5;37m10001",
+                    "FirstCause": false,
+                    "LastCause": true
+                  },
+                  {
+                    "Number": 49,
+                    "Content": "",
+                    "IsCause": false,
+                    "Annotation": "",
+                    "Truncated": true,
+                    "FirstCause": false,
+                    "LastCause": false
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "Type": "Kubernetes Security Check",
+            "ID": "KSV-0104",
+            "Title": "Seccomp policies disabled",
+            "Description": "A program inside the container can bypass Seccomp protection policies.",
+            "Message": "container \"sidecar\" of pod \"06-container-seccomp-override\" in \"security-lab\" namespace should specify a seccomp profile",
+            "Namespace": "builtin.kubernetes.KSV104",
+            "Query": "data.builtin.kubernetes.KSV104.deny",
+            "Resolution": "Specify seccomp either by annotation or by seccomp profile type having allowed values as per pod security standards",
+            "Severity": "MEDIUM",
+            "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0104",
+            "References": [
+              "https://kubernetes.io/docs/concepts/security/pod-security-standards/#baseline",
+              "https://avd.aquasec.com/misconfig/ksv-0104"
+            ],
+            "Status": "FAIL",
+            "CauseMetadata": {
+              "Provider": "Kubernetes",
+              "Service": "general",
+              "StartLine": 40,
+              "EndLine": 64,
+              "Code": {
+                "Lines": [
+                  {
+                    "Number": 40,
+                    "Content": "  - name: sidecar",
+                    "IsCause": true,
+                    "Annotation": "",
+                    "Truncated": false,
+                    "Highlighted": "  - \u001b[38;5;33mname\u001b[0m: sidecar",
+                    "FirstCause": true,
+                    "LastCause": false
+                  },
+                  {
+                    "Number": 41,
+                    "Content": "    image: busybox:1.36.1",
+                    "IsCause": true,
+                    "Annotation": "",
+                    "Truncated": false,
+                    "Highlighted": "    \u001b[38;5;33mimage\u001b[0m: busybox:1.36.1",
+                    "FirstCause": false,
+                    "LastCause": false
+                  },
+                  {
+                    "Number": 42,
+                    "Content": "    command:",
+                    "IsCause": true,
+                    "Annotation": "",
+                    "Truncated": false,
+                    "Highlighted": "    \u001b[38;5;33mcommand\u001b[0m:",
+                    "FirstCause": false,
+                    "LastCause": false
+                  },
+                  {
+                    "Number": 43,
+                    "Content": "    - sh",
+                    "IsCause": true,
+                    "Annotation": "",
+                    "Truncated": false,
+                    "Highlighted": "    - sh",
+                    "FirstCause": false,
+                    "LastCause": false
+                  },
+                  {
+                    "Number": 44,
+                    "Content": "    - -c",
+                    "IsCause": true,
+                    "Annotation": "",
+                    "Truncated": false,
+                    "Highlighted": "    - -c",
+                    "FirstCause": false,
+                    "LastCause": false
+                  },
+                  {
+                    "Number": 45,
+                    "Content": "    - sleep 3600",
+                    "IsCause": true,
+                    "Annotation": "",
+                    "Truncated": false,
+                    "Highlighted": "    - sleep 3600",
+                    "FirstCause": false,
+                    "LastCause": false
+                  },
+                  {
+                    "Number": 46,
+                    "Content": "    securityContext:",
+                    "IsCause": true,
+                    "Annotation": "",
+                    "Truncated": false,
+                    "Highlighted": "    \u001b[38;5;33msecurityContext\u001b[0m:",
+                    "FirstCause": false,
+                    "LastCause": false
+                  },
+                  {
+                    "Number": 47,
+                    "Content": "      runAsNonRoot: true",
+                    "IsCause": true,
+                    "Annotation": "",
+                    "Truncated": false,
+                    "Highlighted": "      \u001b[38;5;33mrunAsNonRoot\u001b[0m: \u001b[38;5;166mtrue",
+                    "FirstCause": false,
+                    "LastCause": false
+                  },
+                  {
+                    "Number": 48,
+                    "Content": "      runAsUser: 10001",
+                    "IsCause": true,
+                    "Annotation": "",
+                    "Truncated": false,
+                    "Highlighted": "\u001b[0m      \u001b[38;5;33mrunAsUser\u001b[0m: \u001b[38;5;37m10001",
+                    "FirstCause": false,
+                    "LastCause": true
+                  },
+                  {
+                    "Number": 49,
+                    "Content": "",
+                    "IsCause": false,
+                    "Annotation": "",
+                    "Truncated": true,
+                    "FirstCause": false,
+                    "LastCause": false
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "detected_at": "2026-11-15T14:28:46.632280+00:00",
+  "diagnostics_incomplete": false,
+  "execution_status": "success",
+  "status": "success",
+  "payload_valid": true,
+  "security_summary": {
+    "finding_count": 2,
+    "severity_counts": {
+      "LOW": 1,
+      "MEDIUM": 1
+    }
+  },
+  "coverage": {
+    "expected_manifest_files": [
+      "06-container-seccomp-override.yaml"
+    ],
+    "reported_targets": [
+      "06-container-seccomp-override.yaml"
+    ],
+    "expected_without_target_evidence": [],
+    "additional_reported_targets": [],
+    "note": "Vắng target cần xác minh; không tự kết luận đã quét sạch hoặc bỏ sót."
+  }
+}

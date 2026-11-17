@@ -1,0 +1,28 @@
+====================================================================
+ Kubernetes Cluster Scanner (kube-hunter)
+====================================================================
+master : 192.168.10.20  ->  /home/hung/thesis/results/kube-hunter/20261115-140001-823608Z-bf21c874/raw/kube-hunter-master.json
+worker : 192.168.10.30  ->  /home/hung/thesis/results/kube-hunter/20261115-140001-823608Z-bf21c874/raw/kube-hunter-worker.json
+
+  [kube-hunter] master: 192.168.10.20
+    OK: 1 node, 3 service, 1 vulnerability -> /home/hung/thesis/results/kube-hunter/20261115-140001-823608Z-bf21c874/raw/kube-hunter-master.json
+  [kube-hunter] worker: 192.168.10.30
+    OK: 1 node, 1 service, 0 vulnerability -> /home/hung/thesis/results/kube-hunter/20261115-140001-823608Z-bf21c874/raw/kube-hunter-worker.json
+
+====================================================================
+ KẾT QUẢ
+====================================================================
+master : 192.168.10.20    OK
+worker : 192.168.10.30    OK
+====================================================================
+Normalized JSON: /home/hung/thesis/results/kube-hunter/20261115-140001-823608Z-bf21c874/normalized/kube-hunter.normalized.json
+====================================================================
+ Kubernetes Cluster Report (kube-hunter)
+====================================================================
+Master  : 192.168.10.20    1 vuln, 3 service  [kube-hunter-master.json]
+Worker  : 192.168.10.30    0 vuln, 1 service  [kube-hunter-worker.json]
+Findings : 1 (CRITICAL 0, HIGH 1, MEDIUM 0, LOW 0)
+HTML output   : /home/hung/thesis/reports/kube-hunter/20261115-140001-823608Z-bf21c874/kube_hunter_report.html
+CSV output    : /home/hung/thesis/reports/kube-hunter/20261115-140001-823608Z-bf21c874/kube_hunter_report.csv
+PDF output    : /home/hung/thesis/reports/kube-hunter/20261115-140001-823608Z-bf21c874/kube_hunter_report.pdf
+====================================================================

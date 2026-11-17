@@ -1,0 +1,103 @@
+2026-11-15 20:30:01 [INFO] ===== Bắt đầu Trivy K8s + kube-hunter: 20261115-133001-941088Z-656466f0 =====
+2026-11-15 20:30:01 [INFO] Venv cron: /home/hung/thesis-env; python3=/home/hung/thesis-env/bin/python3
+File luật hợp lệ: /home/hung/thesis/report_module/config/triage_rules.yaml (15 luật)
+2026-11-15 20:30:02 [INFO] Cluster context: kubernetes-admin@kubernetes
+2026-11-15 20:30:02 [INFO] Node status:
+NAME         STATUS   ROLES           AGE    VERSION   INTERNAL-IP     EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION               CONTAINER-RUNTIME
+k8s-master   Ready    control-plane   157d   v1.36.6   192.168.10.20   <none>        Ubuntu 22.04.5 LTS   5.15.0-203-generic (amd64)   containerd://2.3.6
+worker       Ready    <none>          157d   v1.36.6   192.168.10.30   <none>        Ubuntu 22.04.5 LTS   5.15.0-203-generic (amd64)   containerd://2.3.6
+2026-11-15 20:30:02 [INFO] [1/5] Gọi scanner: /home/hung/thesis/scanners/cluster/scan_trivy_k8s.py
+[trivy k8s] Context=kubernetes-admin@kubernetes; run_id=21e5dc7af4a543a4a37da2ab8c316d0a; output=/home/hung/thesis/results/k8s/20261115-133001-941088Z-656466f0/raw/trivy-k8s.json
+[Trivy diagnostics] Xem raw metadata có quyền hạn chế: /home/hung/thesis/results/k8s/20261115-133001-941088Z-656466f0/raw/trivy-k8s.meta.json
+Misconfig=249; vulnerability=769; secret=0
+Coverage=complete; metadata=/home/hung/thesis/results/k8s/20261115-133001-941088Z-656466f0/raw/trivy-k8s.meta.json
+2026-11-15 20:31:55 [INFO] Trivy K8s scan thành công: /home/hung/thesis/results/k8s/20261115-133001-941088Z-656466f0/raw/trivy-k8s.json
+2026-11-15 20:31:55 [INFO] [2/5] Chuẩn hóa JSON: /home/hung/thesis/report_module/normalize/normalize_k8s.py
+Cluster        : kubernetes-admin@kubernetes
+Misconfig      : 249 -> 211 sau gộp trùng
+Vulnerability  : 769 -> 769 sau gộp trùng (263 advisory ID; 250 CVE)
+Nguyên nhân gốc: 99 (package, version), 23 có bản vá ở mức HIGH/CRITICAL
+Secrets        : 0
+
+Misconfig theo nhãn xử lý:
+  Nhãn             CRIT  HIGH   MED   LOW   UNK   Tổng
+  ACTIONABLE          0     2     4     8     0     14
+  UPGRADE             0     0     0     0     0      0
+  BY_DESIGN          15    25    48    52     0    140
+  NO_FIX              0     0     0     0     0      0
+  NOT_APPLICABLE      0     0    12     1     0     13
+  REVIEW              0     8     9    27     0     44
+
+Vulnerability theo nhãn xử lý:
+  Nhãn             CRIT  HIGH   MED   LOW   UNK   Tổng
+  ACTIONABLE          1    11    25     4     2     43
+  UPGRADE             0    93   145    32    55    325
+  BY_DESIGN           0     0     0     0     0      0
+  NO_FIX              2   100   165   127     7    401
+  NOT_APPLICABLE      0     0     0     0     0      0
+  REVIEW              0     0     0     0     0      0
+
+Luật chưa khớp finding nào: coredns-hardening
+CẢNH BÁO: golang.org/x/crypto v0.53.0: Cần đánh giá: có finding chỉ ghi mốc prerelease hoặc định dạng chưa hỗ trợ
+CẢNH BÁO: zlib 1.3.2-r0: Cần đánh giá: có finding chỉ ghi mốc prerelease hoặc định dạng chưa hỗ trợ
+CẢNH BÁO: golang.org/x/crypto v0.55.0: Cần đánh giá: có finding chỉ ghi mốc prerelease hoặc định dạng chưa hỗ trợ
+CẢNH BÁO: zlib 1.3.2-r1: Cần đánh giá: có finding chỉ ghi mốc prerelease hoặc định dạng chưa hỗ trợ
+CẢNH BÁO: golang.org/x/crypto v0.57.0: Cần đánh giá: có finding chỉ ghi mốc prerelease hoặc định dạng chưa hỗ trợ
+CẢNH BÁO: golang.org/x/crypto v0.58.0: Cần đánh giá: có finding chỉ ghi mốc prerelease hoặc định dạng chưa hỗ trợ
+CẢNH BÁO: BY_DESIGN/NOT_APPLICABLE là nhãn theo giả định luật, chưa xác minh cấu hình/RBAC thực tế; không xác nhận an toàn/false positive.
+
+Đã ghi: /home/hung/thesis/results/k8s/20261115-133001-941088Z-656466f0/normalized/trivy-k8s.normalized.json
+2026-11-15 20:31:56 [INFO] Chuẩn hóa thành công: /home/hung/thesis/results/k8s/20261115-133001-941088Z-656466f0/normalized/trivy-k8s.normalized.json
+2026-11-15 20:31:56 [INFO] [3/5] Gọi report script: /home/hung/thesis/report_module/generators/report_k8s.py
+====================================================================
+ Kubernetes Cluster Security Report (Trivy)
+====================================================================
+Input         : /home/hung/thesis/results/k8s/20261115-133001-941088Z-656466f0/normalized/trivy-k8s.normalized.json
+Cluster       : kubernetes-admin@kubernetes
+Misconfig     : 211 (CRITICAL 15, HIGH 35, MEDIUM 73, LOW 88, UNKNOWN 0)
+Node (CIS)    : 2 node, 4 finding
+Vulnerability : 769 (CRITICAL 3, HIGH 204, MEDIUM 335, LOW 163, UNKNOWN 64) | secrets 0
+Cần xử lý     : misconfig 58/211, vulnerability 368/769 (ACTIONABLE + UPGRADE + REVIEW)
+Nhãn misconfig : ACTIONABLE 14, UPGRADE 0, REVIEW 44, NO_FIX 0, BY_DESIGN 140, NOT_APPLICABLE 13
+Nhãn vuln      : ACTIONABLE 43, UPGRADE 325, REVIEW 0, NO_FIX 401, BY_DESIGN 0, NOT_APPLICABLE 0
+HTML output   : /home/hung/thesis/reports/k8s/20261115-133001-941088Z-656466f0/k8s_report_kubernetes-admin_kubernetes.html
+CSV output    : /home/hung/thesis/reports/k8s/20261115-133001-941088Z-656466f0/k8s_report_kubernetes-admin_kubernetes_misconfigurations.csv
+CSV output    : /home/hung/thesis/reports/k8s/20261115-133001-941088Z-656466f0/k8s_report_kubernetes-admin_kubernetes_vulnerabilities.csv
+PDF output    : /home/hung/thesis/reports/k8s/20261115-133001-941088Z-656466f0/k8s_report_kubernetes-admin_kubernetes.pdf
+====================================================================
+2026-11-15 20:32:05 [INFO] Sinh report thành công.
+2026-11-15 20:32:05 [INFO] [4/5] Gọi kube-hunter: /home/hung/thesis/scanners/cluster/scan_kube_hunter.py
+2026-11-15 20:32:07 [INFO] kube-hunter quét thành công mọi mục tiêu.
+2026-11-15 20:32:07 [INFO] [5/5] Gọi report kube-hunter: /home/hung/thesis/report_module/generators/report_kube_hunter.py
+2026-11-15 20:32:08 [INFO] Sinh report kube-hunter thành công: /home/hung/thesis/results/kube-hunter/20261115-133001-941088Z-656466f0/raw
+====================================================================
+ Kubernetes Cluster Scanner (kube-hunter)
+====================================================================
+master : 192.168.10.20  ->  /home/hung/thesis/results/kube-hunter/20261115-133001-941088Z-656466f0/raw/kube-hunter-master.json
+worker : 192.168.10.30  ->  /home/hung/thesis/results/kube-hunter/20261115-133001-941088Z-656466f0/raw/kube-hunter-worker.json
+
+  [kube-hunter] master: 192.168.10.20
+    OK: 1 node, 3 service, 1 vulnerability -> /home/hung/thesis/results/kube-hunter/20261115-133001-941088Z-656466f0/raw/kube-hunter-master.json
+  [kube-hunter] worker: 192.168.10.30
+    OK: 1 node, 1 service, 0 vulnerability -> /home/hung/thesis/results/kube-hunter/20261115-133001-941088Z-656466f0/raw/kube-hunter-worker.json
+
+====================================================================
+ KẾT QUẢ
+====================================================================
+master : 192.168.10.20    OK
+worker : 192.168.10.30    OK
+====================================================================
+Normalized JSON: /home/hung/thesis/results/kube-hunter/20261115-133001-941088Z-656466f0/normalized/kube-hunter.normalized.json
+====================================================================
+ Kubernetes Cluster Report (kube-hunter)
+====================================================================
+Master  : 192.168.10.20    1 vuln, 3 service  [kube-hunter-master.json]
+Worker  : 192.168.10.30    0 vuln, 1 service  [kube-hunter-worker.json]
+Findings : 1 (CRITICAL 0, HIGH 1, MEDIUM 0, LOW 0)
+HTML output   : /home/hung/thesis/reports/kube-hunter/20261115-133001-941088Z-656466f0/kube_hunter_report.html
+CSV output    : /home/hung/thesis/reports/kube-hunter/20261115-133001-941088Z-656466f0/kube_hunter_report.csv
+PDF output    : /home/hung/thesis/reports/kube-hunter/20261115-133001-941088Z-656466f0/kube_hunter_report.pdf
+====================================================================
+2026-11-15 20:32:08 [INFO] ===== Hoàn tất sau 127s =====
+2026-11-15 20:32:08 [INFO] History: /home/hung/thesis/history/20261115-133001-941088Z-656466f0
+Retention: 0 managed history directories; applied

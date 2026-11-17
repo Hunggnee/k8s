@@ -2,7 +2,7 @@
 """
 scan_image.py
 
-Quét MỘT Container Image bằng Trivy và lưu JSON thô vào results/image/raw/trivy/.
+Quét MỘT Container Image bằng Trivy và lưu JSON thô vào results/image/<session>/raw/trivy/.
 
 Cách dùng:
     python3 scanners/scan_image.py nginx:1.25
@@ -12,8 +12,8 @@ Cách dùng:
     scripts/run_image.sh vulnerables/web-dvwa:latest
 
 Đầu ra mặc định:
-    ~/thesis/results/image/raw/trivy/<tên-image-đã-làm-sạch>.json
-    vd. vulnerables/web-dvwa:latest -> results/image/raw/trivy/vulnerables_web-dvwa_latest.json
+    ~/thesis/results/image/<session>/raw/trivy/<tên-image-đã-làm-sạch>.json
+    vd. vulnerables/web-dvwa:latest -> results/image/<session>/raw/trivy/vulnerables_web-dvwa_latest.json
     (ký tự không phải chữ/số/'.'/'_'/'-' được đổi thành '_', giống quy tắc đặt
      tên của report_module/generators/report_image.py)
 
@@ -22,17 +22,17 @@ Thiết kế:
       không đọc danh sách image từ file.
     - File JSON là output NGUYÊN BẢN của `trivy image --format json`, dùng
       trực tiếp được cho:
-          python3 report_module/generators/report_image.py --json results/image/raw/trivy/<file>.json
+          python3 report_module/generators/report_image.py --json results/image/<session>/raw/trivy/<file>.json
     - Không build/pull image thủ công (Trivy tự lấy image); không sinh HTML/PDF.
     - Ghi file an toàn: Trivy ghi ra file tạm rồi mới đổi tên. Nếu quét lỗi thì
       file JSON cũ (nếu có) không bị đụng tới.
     - Quét có finding bảo mật KHÔNG phải là lỗi (exit 0). Exit 1 chỉ khi việc quét
       thất bại (không có trivy, image không quét được, timeout, output không hợp lệ).
     - Không dùng --severity mặc định để giữ dữ liệu đầy đủ; báo cáo tự lọc theo mức.
-    - Metadata/diagnostics ghi vào <stem>.meta.json, tên cố định và ghi đè.
+    - Metadata/diagnostics ghi vào <stem>.meta.json trong phiên timestamp riêng.
       JSON Trivy gốc không bị bọc hay cắt trường; phiên bản DB được quan sát trước/sau.
     - --timeout truyền vào Trivy; Python chờ thêm 30 giây. --gzip tạo thêm .json.gz.
-    - Giữ tên file tạm <output>.tmp; không thay đổi cơ chế xử lý xung đột.
+    - Mỗi lần gọi tạo phiên riêng, file tạm nằm cùng thư mục JSON.
 """
 
 from __future__ import annotations
@@ -53,7 +53,16 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from report_module.sessions import (
+    session_entrypoint,
+    result_path,
+    output_directory as session_dir,
+    output_file as session_file,
+    ensure_new_files,
+)
 from report_module.paths import PROJECT_ROOT
+from report_module.common import new_run_id, diagnostics_incomplete
+from report_module.contracts import validate_image_payload
 
 DEFAULT_TIMEOUT = 900  # giây, truyền trực tiếp cho Trivy
 PROCESS_TIMEOUT_GRACE = 30  # cho Trivy thời gian kết thúc và ghi diagnostics
@@ -84,7 +93,7 @@ def validate_image(image: str) -> str | None:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Quét 1 Container Image bằng Trivy, lưu JSON thô vào results/image/raw/trivy/."
+        description="Quét 1 Container Image bằng Trivy, lưu JSON thô vào results/image/<session>/raw/trivy/."
     )
     parser.add_argument(
         "image",
@@ -94,7 +103,7 @@ def parse_args() -> argparse.Namespace:
         "--result-dir",
         type=Path,
         default=None,
-        help="Thư mục lưu JSON (mặc định: <project>/results/image/raw/trivy).",
+        help="Thư mục lưu JSON (mặc định: <project>/results/image/<session>/raw/trivy).",
     )
     parser.add_argument(
         "--output",
@@ -151,6 +160,7 @@ def trivy_command(
         "json",
         "--scanners",
         "vuln,secret",
+        "--list-all-pkgs",
         "--timeout",
         f"{timeout}s",
         "--output",
@@ -246,8 +256,12 @@ def configuration_snapshot() -> dict[str, Any]:
                "TRIVY_SKIP_DIRS", "TRIVY_DETECTION_PRIORITY", "TRIVY_VULN_TYPE",
                "TRIVY_PKG_TYPES", "TRIVY_SKIP_DB_UPDATE", "TRIVY_PLATFORM",
                "TRIVY_IMAGE_SRC", "TRIVY_EXIT_CODE")
+    allowed += ('TRIVY_CACHE_DIR', 'TRIVY_SKIP_JAVA_DB_UPDATE', 'TRIVY_SKIP_CHECK_UPDATE',
+                'TRIVY_INCLUDE_NAMESPACES', 'TRIVY_EXCLUDE_NAMESPACES', 'TRIVY_INCLUDE_KINDS',
+                'TRIVY_EXCLUDE_KINDS', 'TRIVY_SKIP_IMAGES', 'TRIVY_DISABLE_NODE_COLLECTOR',
+                'TRIVY_EXCLUDE_NODES', 'TRIVY_NODE_COLLECTOR_IMAGEREF', 'TRIVY_NODE_COLLECTOR_NAMESPACE')
     paths = [Path.cwd() / "trivy.yaml", Path.cwd() / ".trivyignore",
-             Path.cwd() / ".trivyignore.yaml"]
+             Path.cwd() / ".trivyignore.yaml", Path.cwd() / 'trivy-secret.yaml']
     for name in ("TRIVY_CONFIG", "TRIVY_IGNOREFILE", "TRIVY_SECRET_CONFIG"):
         if os.environ.get(name):
             paths.append(Path(os.environ[name]).expanduser().resolve())
@@ -264,52 +278,11 @@ def configuration_snapshot() -> dict[str, Any]:
 
 
 def validate_payload(data: Any) -> str | None:
-    """Chấp nhận image không có finding; không bắt buộc Results phải có phần tử."""
-    if not isinstance(data, dict):
-        return "JSON root phải là object."
-    if type(data.get("SchemaVersion")) is not int or data["SchemaVersion"] < 1:
-        return "SchemaVersion phải là số nguyên dương."
-    if data.get("ArtifactType") != "container_image":
-        return "ArtifactType phải là container_image."
-    if not isinstance(data.get("ArtifactName"), str) or not data["ArtifactName"]:
-        return "Thiếu ArtifactName hợp lệ."
-    if not isinstance(data.get("Metadata"), dict):
-        return "Metadata phải là object."
-    results = data.get("Results")
-    if results is None:
+    try:
+        validate_image_payload(data, strict=True)
         return None
-    if not isinstance(results, list):
-        return "Results phải là array hoặc null."
-    for index, result in enumerate(results):
-        if not isinstance(result, dict) or not isinstance(result.get("Target"), str):
-            return f"Results[{index}] thiếu Target hợp lệ."
-        for field in ("Class", "Type"):
-            if field in result and not isinstance(result[field], str):
-                return f"Results[{index}].{field} phải là chuỗi."
-        for field in ("Packages", "Vulnerabilities", "Secrets"):
-            values = result.get(field)
-            if values is None:
-                continue
-            if not isinstance(values, list) or not all(isinstance(x, dict) for x in values):
-                return f"Results[{index}].{field} phải là array các object hoặc null."
-            for item in values:
-                if field == "Vulnerabilities":
-                    # DLA/TEMP/GHSA cũng là ID hợp lệ, không ép mọi ID thành CVE.
-                    for name in ("VulnerabilityID", "PkgName"):
-                        if not isinstance(item.get(name), str) or not item[name]:
-                            return f"Finding thiếu {name} hợp lệ."
-                    if not isinstance(item.get("InstalledVersion"), str):
-                        return "InstalledVersion phải là chuỗi."
-                elif field == "Packages":
-                    for name in ("ID", "Name", "Version", "SrcName", "SrcVersion"):
-                        if name in item and not isinstance(item[name], str):
-                            return f"Package.{name} phải là chuỗi."
-                if field != "Packages":
-                    severity = item.get("Severity")
-                    if severity is not None and (not isinstance(severity, str)
-                            or (severity and severity.upper() not in VALID_SEVERITIES)):
-                        return "Finding có Severity không hợp lệ."
-    return None
+    except ValueError as exc:
+        return str(exc)
 
 
 def result_summary(data: dict[str, Any]) -> dict[str, Any]:
@@ -346,6 +319,23 @@ class ScanFailure(Exception):
         super().__init__(message)
 
 
+def create_metadata(image: str, output_file: Path, args: argparse.Namespace) -> dict[str, Any]:
+    return {
+        "schema": "image-scan-metadata/1", "run_id": new_run_id(), "requested_image": image,
+        "output_path": str(output_file), "started_at": utc_now(), "cwd": str(Path.cwd()),
+        "status": "error", "scanner_exit_code": None, "wrapper_exit_code": 1,
+        "raw_output_updated": False, "executable": shutil.which("trivy"),
+        "configuration": configuration_snapshot(),
+        "requested_options": {"scanners": ["vuln", "secret"], "severity": args.severity,
+                              "list_all_packages": True,
+                              "skip_db_update": args.skip_db_update,
+                              "trivy_timeout_seconds": args.timeout,
+                              "process_timeout_seconds": args.timeout + PROCESS_TIMEOUT_GRACE},
+        "database_note": "Snapshots trước/sau là quan sát metadata DB; không khẳng định DB bất biến trong lúc quét.",
+    }
+
+
+@session_entrypoint("scan-image")
 def main() -> int:
     args = parse_args()
     image = args.image.strip()
@@ -353,26 +343,16 @@ def main() -> int:
     if error:
         return fail(error)
     if args.output is not None:
-        output_file = args.output.expanduser().resolve()
+        output_file = session_file(args.output)
     else:
-        result_dir = args.result_dir or find_project_root() / "results" / "image" / "raw" / "trivy"
+        result_dir = session_dir(args.result_dir) if args.result_dir else result_path("image", "raw", "trivy")
         output_file = result_dir.expanduser().resolve() / f"{safe_stem(image)}.json"
-    # Giữ nguyên tên file tạm và cơ chế ghi đè theo yêu cầu.
-    tmp_file = output_file.with_name(output_file.name + ".tmp")
+    # File tạm nằm trong đúng phiên, không dùng lại output của lần quét cũ.
+    tmp_file = output_file.with_name(output_file.name + "." + new_run_id() + ".tmp")
     meta_file = output_file.with_suffix(".meta.json")
+    ensure_new_files(output_file, meta_file, output_file.with_name(output_file.name + ".gz"))
     started = time.monotonic()
-    metadata: dict[str, Any] = {
-        "schema": "image-scan-metadata/1", "requested_image": image,
-        "output_path": str(output_file), "started_at": utc_now(), "cwd": str(Path.cwd()),
-        "status": "error", "scanner_exit_code": None, "wrapper_exit_code": 1,
-        "raw_output_updated": False, "executable": shutil.which("trivy"),
-        "configuration": configuration_snapshot(),
-        "requested_options": {"scanners": ["vuln", "secret"], "severity": args.severity,
-                              "skip_db_update": args.skip_db_update,
-                              "trivy_timeout_seconds": args.timeout,
-                              "process_timeout_seconds": args.timeout + PROCESS_TIMEOUT_GRACE},
-        "database_note": "Snapshots trước/sau là quan sát metadata DB; không khẳng định DB bất biến trong lúc quét.",
-    }
+    metadata = create_metadata(image, output_file, args)
     cleanup_required = False
     exit_code = 1
     print("=" * 68)
@@ -389,7 +369,6 @@ def main() -> int:
             raise ScanFailure("unavailable", "Không tìm thấy trivy trong PATH.")
         metadata["tool_before"] = version_snapshot()
         cleanup_required = True
-        tmp_file.unlink(missing_ok=True)
         metadata["command"] = trivy_command(image, tmp_file, args.severity, args.timeout, args.skip_db_update)
         metadata["scan_started_at"] = utc_now()
         scan_started = time.monotonic()
@@ -420,6 +399,10 @@ def main() -> int:
         if error:
             raise ScanFailure("invalid_output", error)
         metadata["summary"] = result_summary(data)
+        incomplete = diagnostics_incomplete(metadata.get('stderr'))
+        metadata['coverage'] = {'status': 'partial' if incomplete else 'reported' if metadata['summary']['reported_targets'] else 'unknown',
+                                'scope': 'reported_image_targets', 'diagnostics_incomplete': incomplete,
+                                'note': 'Reported targets/inventory không chứng minh đã kiểm tra mọi file/package.'}
         metadata["image_identity"] = {key: data["Metadata"].get(key) for key in ("ImageID", "RepoDigests", "RepoTags", "OS")}
         metadata["report_id"] = data.get("ReportID")
         metadata["report_created_at"] = data.get("CreatedAt")
@@ -438,10 +421,10 @@ def main() -> int:
                 raise ScanFailure("compression_error", str(exc)) from exc
             metadata["compression"].update(status="success", bytes=compressed.stat().st_size)
         metadata["status"] = "success"
-        exit_code = 0
+        exit_code = 0 if metadata['coverage']['status'] == 'reported' else 3
     except ScanFailure as exc:
         metadata.update(error_type=exc.kind, error_message=str(exc))
-        fail(str(exc), tail(metadata.get("stderr", "")))
+        fail(str(exc))
     except OSError as exc:
         metadata.update(error_type="io_error", error_message=str(exc))
         fail(f"Lỗi đọc/ghi kết quả: {exc}")
@@ -464,7 +447,7 @@ def main() -> int:
         return exit_code
     if metadata.get("stderr"):
         print("[INFO] Diagnostics Trivy đã lưu trong metadata:", file=sys.stderr)
-        print(tail(metadata["stderr"]), file=sys.stderr)
+        print("Xem raw sidecar (quyền truy cập hạn chế); không in diagnostics vào terminal.", file=sys.stderr)
     summary = metadata["summary"]
     breakdown = ", ".join(f"{level} {summary['severity_counts'][level]}" for level in ("CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN"))
     print(f"    Findings: {summary['vulnerability_records']} bản ghi ({breakdown}) | {summary['secret_records']} secret")

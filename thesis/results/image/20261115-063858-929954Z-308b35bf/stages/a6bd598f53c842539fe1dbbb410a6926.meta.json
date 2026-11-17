@@ -1,0 +1,19 @@
+{
+  "schema": "output-stage/1",
+  "kind": "scan-image",
+  "started_at": "2026-11-15T06:38:59.043974+00:00",
+  "command": [
+    "/home/hung/thesis/scanners/scan_image.py",
+    "ubuntu:14.04",
+    "--result-dir",
+    "/home/hung/thesis/results/image/20261115-063858-929954Z-308b35bf/raw/trivy"
+  ],
+  "inputs": [],
+  "session_id": "20261115-063858-929954Z-308b35bf",
+  "run_id": "8819afe4415943aab4556b1e47fdc172",
+  "duration_seconds": 49.360174,
+  "finished_at": "2026-11-15T06:39:48.404187+00:00",
+  "exit_code": 0,
+  "status": "success",
+  "extra_output_dirs": []
+}

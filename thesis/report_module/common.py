@@ -10,6 +10,8 @@ import shutil
 import subprocess
 import tempfile
 import uuid
+from report_module.privacy import sanitized
+from report_module.contracts import scan_metadata, text_fields
 
 
 def now_iso():
@@ -18,6 +20,84 @@ def now_iso():
 
 def new_run_id():
     return os.environ.get('THESIS_RUN_ID') or uuid.uuid4().hex
+
+
+def processing_run_id():
+    """Identity of a transformation/render, independent of the scan/session."""
+    return uuid.uuid4().hex
+
+
+def diagnostics_incomplete(stderr):
+    """Conservative execution signal, independent of finding severity/counts.
+
+    Keep full diagnostics in restricted raw metadata, never copy log lines into
+    reports. Ordinary informational warnings do not constitute this signal.
+    """
+    return bool(re.search(r'\b(?:ERROR|FATAL)\b|\bWARN(?:ING)?\b[^\n]*\b(?:failed|unable|forbidden|denied|incomplete|timeout)\b',
+                          stderr or '', re.I))
+
+
+def report_exit_code(scan):
+    """Rendering success cannot erase a known collection/coverage failure."""
+    scan = scan or {}
+    if (scan.get('status') in ('error', 'partial') or scan.get('attempt_status') == 'error'
+            or scan.get('verification') in ('mismatch', 'invalid')
+            or (scan.get('coverage') or {}).get('status') in ('partial', 'inconclusive')):
+        return 3
+    if scan.get('verification') == 'matched' and (scan.get('coverage') or {}).get('status') == 'unknown':
+        return 3
+    return 0
+
+
+def hunter_report_state(targets):
+    """One collection status for Hunter JSON, HTML, exit code and catalog.
+
+    Legacy observations without metadata remain readable as unknown. Their
+    report-only exit code stays zero; this does not establish scan success.
+    """
+    states, coverages = [], []
+    for target in targets:
+        scan = target.get('scan') or {}
+        coverage = (scan.get('coverage') or {}).get('status', 'unknown')
+        native_exit = scan.get('scanner_exit_code')
+        wrapper_exit = scan.get('wrapper_exit_code')
+        failed = (target.get('missing') or target.get('stale') or target.get('error_type')
+                  or scan.get('status') in ('error', 'failed', 'timeout')
+                  or scan.get('attempt_status') in ('error', 'failed', 'timeout')
+                  or scan.get('verification') in ('mismatch', 'invalid')
+                  or scan.get('payload_valid') is False
+                  or (native_exit is not None and (type(native_exit) is not int or native_exit != 0))
+                  or wrapper_exit not in (None, 0, 3))
+        if failed:
+            state = 'error'
+        elif report_exit_code(scan) or wrapper_exit == 3:
+            state = 'partial'
+        elif (scan.get('status') == 'success' and scan.get('verification') == 'matched'
+              and coverage == 'observed'):
+            state = 'success'
+        else:
+            state = 'unknown'
+        states.append(state)
+        coverages.append(coverage)
+    if not states:
+        return {'status': 'unknown', 'coverage': 'unknown', 'exit_code': 1}
+    if all(state == 'error' for state in states):
+        return {'status': 'error', 'coverage': 'unknown', 'exit_code': 1}
+    if all(state == 'success' for state in states):
+        status = 'success'
+    elif all(state == 'unknown' for state in states):
+        status = 'unknown'
+    else:
+        status = 'partial'
+    if all(value == 'inconclusive' for value in coverages) and 'error' not in states:
+        coverage = 'inconclusive'
+    elif status == 'partial':
+        coverage = 'partial'
+    elif all(value == 'observed' for value in coverages):
+        coverage = 'observed'
+    else:
+        coverage = 'unknown'
+    return {'status': status, 'coverage': coverage, 'exit_code': 3 if status == 'partial' else 0}
 
 
 def sha256(path):
@@ -76,7 +156,8 @@ def read_scan_metadata(path):
         if not matched or meta.get('status') != 'success':
             out['status'] = 'unknown'
             out['note'] = 'Không xác minh dữ liệu của lần quét thành công mới nhất; không dùng JSON cũ như kết quả mới.'
-        return out
+        scan_metadata(out)
+        return sanitized(out)
     except (OSError, ValueError, TypeError) as exc:
         return {'verification': 'invalid', 'status': 'unknown', 'note': str(exc)}
 
@@ -106,6 +187,7 @@ def validate_hunter_payload(data):
         if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
             raise ValueError(f'kube-hunter.{key} phải là array object')
         for row in rows:
+            text_fields(row, 'description evidence hunter category avd_reference', 'kube-hunter.' + key)
             if not isinstance(row.get('location'), str) or not row['location']:
                 raise ValueError(f'kube-hunter.{key} thiếu location')
             required = ('service',) if key == 'services' else ('vid', 'vulnerability', 'severity') if key == 'vulnerabilities' else ('type',)
@@ -116,16 +198,21 @@ def validate_hunter_payload(data):
     return data
 
 
-def render_pdf_atomic(html_text, pdf_path, runner=None):
+def render_pdf_atomic(html_text, pdf_path, runner=None, *, source_ids=None):
     """Keep previous PDF on every failure; report sidecar identifies failed attempts."""
     pdf_path = Path(pdf_path)
     pdf_path.parent.mkdir(parents=True, exist_ok=True)
     metadata_path = pdf_path.with_suffix('.pdf.meta.json')
-    meta = {'schema': 'pdf-render/1', 'run_id': new_run_id(), 'started_at': now_iso(),
-            'status': 'error', 'html_sha256': hashlib.sha256(html_text.encode()).hexdigest()}
+    render_id = processing_run_id()
+    meta = {'schema': 'pdf-render/1', 'run_id': render_id, 'pdf_render_id': render_id,
+            'session_run_id': os.environ.get('THESIS_RUN_ID'), 'started_at': now_iso(),
+            'source_ids': source_ids or {},
+            'status': 'error', 'session_id': os.environ.get('THESIS_SESSION_ID'),
+            'html_sha256': hashlib.sha256(html_text.encode()).hexdigest()}
     source_path = temporary_pdf = None
     try:
         executable = shutil.which('weasyprint')
+        meta['renderer_executable'] = executable
         if not executable:
             raise OSError('Không tìm thấy weasyprint trong PATH')
         with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=pdf_path.parent,
@@ -134,9 +221,9 @@ def render_pdf_atomic(html_text, pdf_path, runner=None):
             handle.write(html_text)
         temporary_pdf = source_path.with_suffix('.pdf')
         proc = (runner or subprocess.run)([executable, str(source_path), str(temporary_pdf)],
-                                          capture_output=True, text=True, check=False)
+                                          capture_output=True, text=True, check=False, timeout=180)
         meta['renderer_exit_code'] = proc.returncode
-        meta['diagnostics'] = (proc.stderr or '')[-12000:]
+        meta['diagnostics'] = sanitized((proc.stderr or '')[-12000:])
         if proc.returncode != 0:
             raise ValueError('WeasyPrint trả mã lỗi ' + str(proc.returncode))
         content = temporary_pdf.read_bytes()
@@ -146,8 +233,10 @@ def render_pdf_atomic(html_text, pdf_path, runner=None):
         meta.update(status='success', pdf_sha256=sha256(pdf_path), bytes=pdf_path.stat().st_size)
         return True
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
-        meta['error'] = str(exc)
-        print('[ERROR] PDF: ' + str(exc))
+        meta['error'] = sanitized(str(exc))
+        meta['previous_pdf_retained'] = pdf_path.is_file()
+        meta['retained_pdf_sha256'] = sha256(pdf_path) if pdf_path.is_file() else None
+        print('[ERROR] PDF: ' + meta['error'])
         return False
     finally:
         for path in (source_path, temporary_pdf):

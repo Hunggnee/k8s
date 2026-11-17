@@ -1,0 +1,474 @@
+{
+  "schema": "output-session/2",
+  "session_id": "20261115-133001-941088Z-656466f0",
+  "run_id": "21e5dc7af4a543a4a37da2ab8c316d0a",
+  "kind": "health-check",
+  "timezone": "UTC",
+  "started_at": "2026-11-15T13:30:01.941132+00:00",
+  "finished_at": "2026-11-15T13:32:09.088424+00:00",
+  "status": "success",
+  "exit_code": 0,
+  "command": [
+    "/home/hung/thesis/health_check.sh"
+  ],
+  "results_dir": "/home/hung/thesis/results/k8s/20261115-133001-941088Z-656466f0",
+  "reports_dir": "/home/hung/thesis/reports/k8s/20261115-133001-941088Z-656466f0",
+  "families": [
+    "k8s",
+    "kube-hunter"
+  ],
+  "results_dirs": {
+    "k8s": "/home/hung/thesis/results/k8s/20261115-133001-941088Z-656466f0",
+    "kube-hunter": "/home/hung/thesis/results/kube-hunter/20261115-133001-941088Z-656466f0"
+  },
+  "reports_dirs": {
+    "k8s": "/home/hung/thesis/reports/k8s/20261115-133001-941088Z-656466f0",
+    "kube-hunter": "/home/hung/thesis/reports/kube-hunter/20261115-133001-941088Z-656466f0"
+  },
+  "output_roots": [
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/k8s/20261115-133001-941088Z-656466f0"
+    },
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/kube-hunter/20261115-133001-941088Z-656466f0"
+    },
+    {
+      "area": "reports",
+      "path": "/home/hung/thesis/reports/k8s/20261115-133001-941088Z-656466f0"
+    },
+    {
+      "area": "reports",
+      "path": "/home/hung/thesis/reports/kube-hunter/20261115-133001-941088Z-656466f0"
+    },
+    {
+      "area": "history",
+      "path": "/home/hung/thesis/history/20261115-133001-941088Z-656466f0"
+    }
+  ],
+  "stages": [
+    {
+      "schema": "output-stage/1",
+      "kind": "normalize-trivy-k8s",
+      "started_at": "2026-11-15T13:30:02.057702+00:00",
+      "command": [
+        "/home/hung/thesis/report_module/normalize/normalize_k8s.py",
+        "--rules",
+        "/home/hung/thesis/report_module/config/triage_rules.yaml",
+        "--validate"
+      ],
+      "inputs": [],
+      "session_id": "20261115-133001-941088Z-656466f0",
+      "run_id": "21e5dc7af4a543a4a37da2ab8c316d0a",
+      "duration_seconds": 0.024916,
+      "finished_at": "2026-11-15T13:30:02.082647+00:00",
+      "exit_code": 0,
+      "status": "success",
+      "extra_output_dirs": []
+    },
+    {
+      "schema": "output-stage/1",
+      "kind": "scan-trivy-k8s",
+      "started_at": "2026-11-15T13:30:02.509588+00:00",
+      "command": [
+        "/home/hung/thesis/scanners/cluster/scan_trivy_k8s.py",
+        "--context",
+        "kubernetes-admin@kubernetes",
+        "--result-dir",
+        "/home/hung/thesis/results/k8s/20261115-133001-941088Z-656466f0/raw"
+      ],
+      "inputs": [],
+      "session_id": "20261115-133001-941088Z-656466f0",
+      "run_id": "21e5dc7af4a543a4a37da2ab8c316d0a",
+      "duration_seconds": 112.557634,
+      "finished_at": "2026-11-15T13:31:55.067275+00:00",
+      "exit_code": 0,
+      "status": "success",
+      "extra_output_dirs": []
+    },
+    {
+      "schema": "output-stage/1",
+      "kind": "normalize-trivy-k8s",
+      "started_at": "2026-11-15T13:31:55.338462+00:00",
+      "command": [
+        "/home/hung/thesis/report_module/normalize/normalize_k8s.py",
+        "--json",
+        "/home/hung/thesis/results/k8s/20261115-133001-941088Z-656466f0/raw/trivy-k8s.json",
+        "--rules",
+        "/home/hung/thesis/report_module/config/triage_rules.yaml",
+        "--output",
+        "/home/hung/thesis/results/k8s/20261115-133001-941088Z-656466f0/normalized/trivy-k8s.normalized.json"
+      ],
+      "inputs": [
+        {
+          "path": "/home/hung/thesis/results/k8s/20261115-133001-941088Z-656466f0/raw/trivy-k8s.json",
+          "sha256": "f3944ddb5e63c2d9cc684001bae7cc3631fd810b641c0500d4cffbf610c5d07a",
+          "bytes": 6463909
+        },
+        {
+          "path": "/home/hung/thesis/report_module/config/triage_rules.yaml",
+          "sha256": "d54f604e30a44d991eae466a2a39f7e66d7af777c031cf3b4012ee73ca646179",
+          "bytes": 10941
+        },
+        {
+          "path": "/home/hung/thesis/results/k8s/20261115-133001-941088Z-656466f0/raw/trivy-k8s.meta.json",
+          "sha256": "024f73085afc515ee225e69011c1c083e6cd21bb56aa728fa22f1b68fbf80ee6",
+          "bytes": 42341
+        }
+      ],
+      "session_id": "20261115-133001-941088Z-656466f0",
+      "run_id": "21e5dc7af4a543a4a37da2ab8c316d0a",
+      "duration_seconds": 0.901447,
+      "finished_at": "2026-11-15T13:31:56.239955+00:00",
+      "exit_code": 0,
+      "status": "success",
+      "extra_output_dirs": []
+    },
+    {
+      "schema": "output-stage/1",
+      "kind": "report-trivy-k8s",
+      "started_at": "2026-11-15T13:31:56.566876+00:00",
+      "command": [
+        "/home/hung/thesis/report_module/generators/report_k8s.py",
+        "--json",
+        "/home/hung/thesis/results/k8s/20261115-133001-941088Z-656466f0/normalized/trivy-k8s.normalized.json",
+        "--output-dir",
+        "/home/hung/thesis/reports/k8s/20261115-133001-941088Z-656466f0"
+      ],
+      "inputs": [
+        {
+          "path": "/home/hung/thesis/results/k8s/20261115-133001-941088Z-656466f0/normalized/trivy-k8s.normalized.json",
+          "sha256": "2816bd96cdb30c1d3464034c6e6827e088d9dae29ff4d61b3e40b8fb9a6bb081",
+          "bytes": 4240361
+        }
+      ],
+      "session_id": "20261115-133001-941088Z-656466f0",
+      "run_id": "21e5dc7af4a543a4a37da2ab8c316d0a",
+      "duration_seconds": 9.183695,
+      "finished_at": "2026-11-15T13:32:05.750609+00:00",
+      "exit_code": 0,
+      "status": "success",
+      "extra_output_dirs": []
+    },
+    {
+      "schema": "output-stage/1",
+      "kind": "scan-kube-hunter",
+      "started_at": "2026-11-15T13:32:05.810254+00:00",
+      "command": [
+        "/home/hung/thesis/scanners/cluster/scan_kube_hunter.py",
+        "--result-dir",
+        "/home/hung/thesis/results/kube-hunter/20261115-133001-941088Z-656466f0/raw"
+      ],
+      "inputs": [],
+      "session_id": "20261115-133001-941088Z-656466f0",
+      "run_id": "21e5dc7af4a543a4a37da2ab8c316d0a",
+      "duration_seconds": 1.686042,
+      "finished_at": "2026-11-15T13:32:07.496331+00:00",
+      "exit_code": 0,
+      "status": "success",
+      "extra_output_dirs": []
+    },
+    {
+      "schema": "output-stage/1",
+      "kind": "report-kube-hunter",
+      "started_at": "2026-11-15T13:32:07.558617+00:00",
+      "command": [
+        "/home/hung/thesis/report_module/generators/report_kube_hunter.py",
+        "--input-dir",
+        "/home/hung/thesis/results/kube-hunter/20261115-133001-941088Z-656466f0/raw",
+        "--output-dir",
+        "/home/hung/thesis/reports/kube-hunter/20261115-133001-941088Z-656466f0"
+      ],
+      "inputs": [
+        {
+          "path": "/home/hung/thesis/results/kube-hunter/20261115-133001-941088Z-656466f0/raw/kube-hunter-master.json",
+          "sha256": "297bbee0934ca8e32992388ff3d0977497975fb276566a5166ad7928b9001a52",
+          "bytes": 835
+        },
+        {
+          "path": "/home/hung/thesis/results/kube-hunter/20261115-133001-941088Z-656466f0/raw/kube-hunter-worker.json",
+          "sha256": "958b58e58f9e72e6f5b6c69a0fd6fe34fedba7acfcaf43d4ce58e5840c1611ee",
+          "bytes": 226
+        },
+        {
+          "path": "/home/hung/thesis/results/kube-hunter/20261115-133001-941088Z-656466f0/raw/kube-hunter-master.meta.json",
+          "sha256": "e92d54006c72e1e271dc0c253aa9cfa97289c31b8fdd7ab101f32e47cd0ea361",
+          "bytes": 2117
+        },
+        {
+          "path": "/home/hung/thesis/results/kube-hunter/20261115-133001-941088Z-656466f0/raw/kube-hunter-worker.meta.json",
+          "sha256": "4917da0195b5ac46d4ec43f937a65cd1276cdafdf475eb2039ba5625ba516614",
+          "bytes": 1567
+        }
+      ],
+      "session_id": "20261115-133001-941088Z-656466f0",
+      "run_id": "21e5dc7af4a543a4a37da2ab8c316d0a",
+      "duration_seconds": 1.360309,
+      "finished_at": "2026-11-15T13:32:08.918964+00:00",
+      "exit_code": 0,
+      "status": "success",
+      "extra_output_dirs": []
+    }
+  ],
+  "artifacts": [
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/k8s/20261115-133001-941088Z-656466f0/normalized/trivy-k8s.normalized.json",
+      "relative_path": "normalized/trivy-k8s.normalized.json",
+      "sha256": "2816bd96cdb30c1d3464034c6e6827e088d9dae29ff4d61b3e40b8fb9a6bb081",
+      "bytes": 4240361
+    },
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/k8s/20261115-133001-941088Z-656466f0/raw/trivy-k8s.json",
+      "relative_path": "raw/trivy-k8s.json",
+      "sha256": "f3944ddb5e63c2d9cc684001bae7cc3631fd810b641c0500d4cffbf610c5d07a",
+      "bytes": 6463909
+    },
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/k8s/20261115-133001-941088Z-656466f0/raw/trivy-k8s.meta.json",
+      "relative_path": "raw/trivy-k8s.meta.json",
+      "sha256": "024f73085afc515ee225e69011c1c083e6cd21bb56aa728fa22f1b68fbf80ee6",
+      "bytes": 42341
+    },
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/k8s/20261115-133001-941088Z-656466f0/raw/trivy-k8s.scan.log",
+      "relative_path": "raw/trivy-k8s.scan.log",
+      "sha256": "cb13239e68d591f1b72905fc520a7d8397b9da8aa682292facca359267e84f1d",
+      "bytes": 317
+    },
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/k8s/20261115-133001-941088Z-656466f0/stages/25963aebadfb46cfb14089fde6ce2acc.meta.json",
+      "relative_path": "stages/25963aebadfb46cfb14089fde6ce2acc.meta.json",
+      "sha256": "6f550bd7afd4cec296249c782f53b2aee5103b01f35a44828b7605f36e6f5a97",
+      "bytes": 567
+    },
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/k8s/20261115-133001-941088Z-656466f0/stages/2811a113dc95450cb67da4cfe616388c.meta.json",
+      "relative_path": "stages/2811a113dc95450cb67da4cfe616388c.meta.json",
+      "sha256": "da18e43d9c8c5dc4f9b2e4d395fa9e0f6c1ba0b30f1c5a9cc8e80dfa6f18c7bf",
+      "bytes": 1412
+    },
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/k8s/20261115-133001-941088Z-656466f0/stages/554c943ced994ee3846ca2ffa7d278c2.meta.json",
+      "relative_path": "stages/554c943ced994ee3846ca2ffa7d278c2.meta.json",
+      "sha256": "7906f60155b578b65f27923df47e9fffdcc0cad2a0b5efdc48c1a4fc7f9e1d8e",
+      "bytes": 609
+    },
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/k8s/20261115-133001-941088Z-656466f0/stages/a9f04525be4e46fa87636d49169d1ded.meta.json",
+      "relative_path": "stages/a9f04525be4e46fa87636d49169d1ded.meta.json",
+      "sha256": "65d8cc1dd03c0e6024977ab05b67f5a99b22049b19870c09c0401101cd597ffa",
+      "bytes": 1618
+    },
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/k8s/20261115-133001-941088Z-656466f0/stages/def9d64655144dde89646bdeac5bfeaf.meta.json",
+      "relative_path": "stages/def9d64655144dde89646bdeac5bfeaf.meta.json",
+      "sha256": "c4d4647e22daa316286f6fc8bd5fed0135b5f5af9a4478ea337d5c58ab37b52c",
+      "bytes": 569
+    },
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/k8s/20261115-133001-941088Z-656466f0/stages/e4356eeadfe944f291f1a942091d825b.meta.json",
+      "relative_path": "stages/e4356eeadfe944f291f1a942091d825b.meta.json",
+      "sha256": "bf0a75cb47df4f867b9704ec153889f5e93ed77b79b9845962849e4cc438ba48",
+      "bytes": 917
+    },
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/kube-hunter/20261115-133001-941088Z-656466f0/normalized/kube-hunter.normalized.json",
+      "relative_path": "normalized/kube-hunter.normalized.json",
+      "sha256": "2aec3bb4fa38c302b3319e40306c15cf2d739b72476cb31c23053817b5c56581",
+      "bytes": 10716
+    },
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/kube-hunter/20261115-133001-941088Z-656466f0/raw/hunter-pipeline.log",
+      "relative_path": "raw/hunter-pipeline.log",
+      "sha256": "1d1e40fc1fbba73ef4446b6200ab5ddc081b57abd626069e62ce96f1fa696e6b",
+      "bytes": 1981
+    },
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/kube-hunter/20261115-133001-941088Z-656466f0/raw/kube-hunter-master.json",
+      "relative_path": "raw/kube-hunter-master.json",
+      "sha256": "297bbee0934ca8e32992388ff3d0977497975fb276566a5166ad7928b9001a52",
+      "bytes": 835
+    },
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/kube-hunter/20261115-133001-941088Z-656466f0/raw/kube-hunter-master.meta.json",
+      "relative_path": "raw/kube-hunter-master.meta.json",
+      "sha256": "e92d54006c72e1e271dc0c253aa9cfa97289c31b8fdd7ab101f32e47cd0ea361",
+      "bytes": 2117
+    },
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/kube-hunter/20261115-133001-941088Z-656466f0/raw/kube-hunter-master.scan.log",
+      "relative_path": "raw/kube-hunter-master.scan.log",
+      "sha256": "c0c1fff1f9989ee45d10dd672b5154af11d5f422b32fbf7d01396499a9807ef6",
+      "bytes": 317
+    },
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/kube-hunter/20261115-133001-941088Z-656466f0/raw/kube-hunter-worker.json",
+      "relative_path": "raw/kube-hunter-worker.json",
+      "sha256": "958b58e58f9e72e6f5b6c69a0fd6fe34fedba7acfcaf43d4ce58e5840c1611ee",
+      "bytes": 226
+    },
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/kube-hunter/20261115-133001-941088Z-656466f0/raw/kube-hunter-worker.meta.json",
+      "relative_path": "raw/kube-hunter-worker.meta.json",
+      "sha256": "4917da0195b5ac46d4ec43f937a65cd1276cdafdf475eb2039ba5625ba516614",
+      "bytes": 1567
+    },
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/kube-hunter/20261115-133001-941088Z-656466f0/raw/kube-hunter-worker.scan.log",
+      "relative_path": "raw/kube-hunter-worker.scan.log",
+      "sha256": "eee0e18139c3945b8a11fc07b83b4a06f6a5cb3fd6b814cb24929b511e38b613",
+      "bytes": 317
+    },
+    {
+      "area": "reports",
+      "path": "/home/hung/thesis/reports/k8s/20261115-133001-941088Z-656466f0/k8s_report_kubernetes-admin_kubernetes.html",
+      "relative_path": "k8s_report_kubernetes-admin_kubernetes.html",
+      "sha256": "962ea2babde81422f7b861bf762ee5113c3c3b6da591d59268d4c4caf4cacf48",
+      "bytes": 199708
+    },
+    {
+      "area": "reports",
+      "path": "/home/hung/thesis/reports/k8s/20261115-133001-941088Z-656466f0/k8s_report_kubernetes-admin_kubernetes.pdf",
+      "relative_path": "k8s_report_kubernetes-admin_kubernetes.pdf",
+      "sha256": "10d8838cfe519de0ec334d6e362bdd28c2493673e544fa101fed1a30951b0332",
+      "bytes": 227968
+    },
+    {
+      "area": "reports",
+      "path": "/home/hung/thesis/reports/k8s/20261115-133001-941088Z-656466f0/k8s_report_kubernetes-admin_kubernetes.pdf.meta.json",
+      "relative_path": "k8s_report_kubernetes-admin_kubernetes.pdf.meta.json",
+      "sha256": "bb118b64ca130fd46a1e6e9689ec8f79a3605cca7f7bb6c91f3c6be911371578",
+      "bytes": 809
+    },
+    {
+      "area": "reports",
+      "path": "/home/hung/thesis/reports/k8s/20261115-133001-941088Z-656466f0/k8s_report_kubernetes-admin_kubernetes_misconfigurations.csv",
+      "relative_path": "k8s_report_kubernetes-admin_kubernetes_misconfigurations.csv",
+      "sha256": "9024a8134ff198f6f4d124bebfecd86c67b7de71db9342b0b65c1c02fc91b0b5",
+      "bytes": 232040
+    },
+    {
+      "area": "reports",
+      "path": "/home/hung/thesis/reports/k8s/20261115-133001-941088Z-656466f0/k8s_report_kubernetes-admin_kubernetes_vulnerabilities.csv",
+      "relative_path": "k8s_report_kubernetes-admin_kubernetes_vulnerabilities.csv",
+      "sha256": "116029921191f5c57c0221283723d2034241c340481cb5f5e633549533eecf2b",
+      "bytes": 630667
+    },
+    {
+      "area": "reports",
+      "path": "/home/hung/thesis/reports/kube-hunter/20261115-133001-941088Z-656466f0/kube_hunter_report.csv",
+      "relative_path": "kube_hunter_report.csv",
+      "sha256": "7a16e342617e3fbefe846e935f09df0b4fe3f2063bbed642182104748de2b511",
+      "bytes": 726
+    },
+    {
+      "area": "reports",
+      "path": "/home/hung/thesis/reports/kube-hunter/20261115-133001-941088Z-656466f0/kube_hunter_report.html",
+      "relative_path": "kube_hunter_report.html",
+      "sha256": "e12c0cc3666fda09b3b7baf0b83721eef7a6cc2e5019770d88035a7b4be1ae4a",
+      "bytes": 17847
+    },
+    {
+      "area": "reports",
+      "path": "/home/hung/thesis/reports/kube-hunter/20261115-133001-941088Z-656466f0/kube_hunter_report.pdf",
+      "relative_path": "kube_hunter_report.pdf",
+      "sha256": "d493cb07b6527d3c3c192b882e57dfa61e3f43ab96167d547e7e0e2de951669a",
+      "bytes": 40656
+    },
+    {
+      "area": "reports",
+      "path": "/home/hung/thesis/reports/kube-hunter/20261115-133001-941088Z-656466f0/kube_hunter_report.pdf.meta.json",
+      "relative_path": "kube_hunter_report.pdf.meta.json",
+      "sha256": "8b1b559b3adeac2b776d6f5794161cd2981438a1445d21db23c91e669f35d80c",
+      "bytes": 823
+    },
+    {
+      "area": "history",
+      "path": "/home/hung/thesis/history/20261115-133001-941088Z-656466f0/events.txt",
+      "relative_path": "events.txt",
+      "sha256": "f6a799565872ef0d922c31733f0d4186863e1d2befb7585a2919f925529b6034",
+      "bytes": 19
+    },
+    {
+      "area": "history",
+      "path": "/home/hung/thesis/history/20261115-133001-941088Z-656466f0/jobs.txt",
+      "relative_path": "jobs.txt",
+      "sha256": "f6a799565872ef0d922c31733f0d4186863e1d2befb7585a2919f925529b6034",
+      "bytes": 19
+    },
+    {
+      "area": "history",
+      "path": "/home/hung/thesis/history/20261115-133001-941088Z-656466f0/metadata.txt",
+      "relative_path": "metadata.txt",
+      "sha256": "e9b1064b1e0c3885eb958e9546033e7ce64d9ad5342605d6af98f1178624b1ac",
+      "bytes": 1020
+    },
+    {
+      "area": "history",
+      "path": "/home/hung/thesis/history/20261115-133001-941088Z-656466f0/nodes.txt",
+      "relative_path": "nodes.txt",
+      "sha256": "53579ef3f9d9db91e6ee4d8abb71a530dcf786b1a43a4fa56f31a15f0475f9e8",
+      "bytes": 461
+    },
+    {
+      "area": "history",
+      "path": "/home/hung/thesis/history/20261115-133001-941088Z-656466f0/pipeline.log",
+      "relative_path": "pipeline.log",
+      "sha256": "194f7c11ce0a78498e314e103661122373157adefec11e62e1fa0e79f72e875e",
+      "bytes": 8330
+    },
+    {
+      "area": "history",
+      "path": "/home/hung/thesis/history/20261115-133001-941088Z-656466f0/pods.txt",
+      "relative_path": "pods.txt",
+      "sha256": "4a632e90f601b765b303b348cff5159b7d90879cb7fa70ff56ccf2154173557b",
+      "bytes": 1761
+    },
+    {
+      "area": "history",
+      "path": "/home/hung/thesis/history/20261115-133001-941088Z-656466f0/trivy-pipeline.log",
+      "relative_path": "trivy-pipeline.log",
+      "sha256": "53ca6a1f57c5ebb8831d2fb9a73f4d0e1403c98f486a8a970ba96c2f950981cb",
+      "bytes": 486
+    }
+  ],
+  "checksum_note": "SHA256SUMS excludes session manifests/checksums and unfinished .tmp files; empty means no artifacts in this root.",
+  "duration_seconds": 127.147292,
+  "context": {
+    "k8s": {
+      "target": "kubernetes-admin@kubernetes",
+      "scope": "cluster",
+      "summary": "211 misconfig; 769 vulnerability; 0 secret",
+      "coverage": "complete",
+      "scan_status": "success",
+      "source_session_id": ""
+    },
+    "kube-hunter": {
+      "target": "Master 192.168.10.20, Worker 192.168.10.30",
+      "scope": "remote-nodes",
+      "summary": "2 target; 0 thiếu dữ liệu; 1 vulnerability",
+      "coverage": "observed",
+      "scan_status": "success",
+      "source_session_id": ""
+    }
+  }
+}

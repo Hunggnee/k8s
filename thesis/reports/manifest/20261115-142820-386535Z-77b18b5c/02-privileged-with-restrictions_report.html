@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Báo cáo kiểm tra bảo mật Kubernetes Manifest</title>
+<style>
+@page { size: A4; margin: 13mm 13mm 15mm 13mm; }
+* { box-sizing: border-box; }
+body { font-family: Arial, "DejaVu Sans", sans-serif; color: #222; font-size: 11px; line-height: 1.4; margin: 0; }
+h1 { font-size: 23px; margin: 0 0 5px; }
+h2 { font-size: 17px; border-bottom: 1px solid #aaa; padding-bottom: 5px; margin: 20px 0 9px; page-break-after: avoid; }
+h3 { font-size: 14px; margin: 14px 0 6px; }
+h4 { margin: 10px 0 5px; }
+.header { border-bottom: 2px solid #222; padding-bottom: 9px; }
+.meta { font-size: 9px; color: #666; }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 9px 0; }
+.metric { border: 1px solid #cfcfcf; padding: 7px; text-align: center; border-radius: 4px; }
+.metric b { display: block; font-size: 18px; }
+.metric span { font-size: 8px; color: #666; }
+.severity-card { border: 1px solid #ccc; padding: 6px; text-align: center; border-radius: 4px; }
+.severity-card b { display: block; font-size: 17px; }
+.severity-card span { font-size: 8px; font-weight: 700; }
+.risk-banner { display: flex; justify-content: space-between; align-items: center; border: 1px solid #bbb; border-left: 6px solid #777; padding: 8px 10px; margin: 9px 0; border-radius: 4px; }
+.risk-banner span { display: inline-block; margin-left: 8px; font-size: 15px; font-weight: 800; }
+.risk-count { font-weight: 700; }
+.risk-banner.danger { background: #fff0f0; border-left-color: #b00020; }
+.risk-banner.high-risk { background: #fff6e8; border-left-color: #d97706; }
+.risk-banner.medium-risk { background: #fffde7; border-left-color: #a67c00; }
+.risk-banner.low-risk, .risk-banner.ok { background: #eff9f0; border-left-color: #2e7d32; }
+table { width: 100%; border-collapse: collapse; margin: 6px 0 11px; page-break-inside: auto; }
+th, td { border: 1px solid #d0d0d0; padding: 4px 5px; vertical-align: top; overflow-wrap: anywhere; }
+th { background: #f1f1f1; text-align: left; font-size: 9px; }
+td { font-size: 9.5px; }
+.center { text-align: center; }
+.num { text-align: center; font-weight: 600; }
+.critical-cell { font-weight: 800; }
+.high-cell { font-weight: 800; }
+.score { font-size: 12px; }
+/* Bảng "Các lỗ hổng đáng chú ý": cố định độ rộng cột, cột ngắn không bị ngắt dòng */
+table.top-findings { table-layout: fixed; }
+table.top-findings th:nth-child(1), table.top-findings td:nth-child(1) { width: 4%; }
+table.top-findings th:nth-child(2), table.top-findings td:nth-child(2) { width: 18%; overflow-wrap: break-word; }
+table.top-findings th:nth-child(3), table.top-findings td:nth-child(3) { width: 10%; }
+table.top-findings th:nth-child(4), table.top-findings td:nth-child(4) { width: 11%; }
+table.top-findings th:nth-child(5), table.top-findings td:nth-child(5) { width: 20%; overflow-wrap: break-word; }
+table.top-findings th:nth-child(6), table.top-findings td:nth-child(6) { width: 7%; }
+table.top-findings th:nth-child(7), table.top-findings td:nth-child(7) { width: 30%; overflow-wrap: break-word; }
+table.top-findings th, table.top-findings td:nth-child(1), table.top-findings td:nth-child(3),
+table.top-findings td:nth-child(4), table.top-findings td:nth-child(6) { white-space: nowrap; overflow-wrap: normal; }
+/* Bảng ma trận: tiêu đề và cột số/badge không ngắt dòng */
+table.matrix th, table.matrix td.num, table.matrix td.center { white-space: nowrap; overflow-wrap: normal; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; font-size: 8px; }
+code { font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: 8.5px; }
+.badge { display: inline-block; padding: 2px 6px; border: 1px solid #999; border-radius: 9px; font-size: 8px; font-weight: 700; white-space: nowrap; }
+.ok { background: #e8f5e9; }
+.danger { background: #ffebee; }
+.neutral { background: #f5f5f5; }
+.critical { background: #ffebee; }
+.high { background: #fff3e0; }
+.medium { background: #fffde7; }
+.low { background: #f1f8e9; }
+.unknown { background: #f5f5f5; }
+.note { background: #f7f7f7; border-left: 4px solid #777; padding: 7px 9px; margin: 8px 0; font-size: 9.5px; }
+.empty { border: 1px dashed #aaa; padding: 9px; color: #666; margin: 6px 0 10px; }
+.muted { color: #777; }
+.section-note { font-size: 9px; color: #666; margin: 3px 0 6px; }
+.appendix { page-break-before: always; }
+details { border: 1px solid #d2d2d2; margin: 6px 0; border-radius: 4px; page-break-inside: avoid; }
+summary { padding: 6px 8px; background: #f7f7f7; cursor: pointer; }
+.detail { padding: 3px 8px 7px; }
+.finding-meta th { width: 18%; }
+table.code td { border: none; padding: 1px 5px; }
+table.code td.ln { width: 34px; color: #888; text-align: right; }
+table.code tr.hit td { background: #ffebee; }
+a { word-break: break-all; color: #333; }
+ul { margin-top: 4px; }
+.footer { margin-top: 18px; border-top: 1px solid #ddd; padding-top: 6px; color: #777; font-size: 8px; }
+.page-break { page-break-before: always; }
+@media print {
+  a { color: #222; text-decoration: none; }
+  tr { page-break-inside: avoid; }
+}
+</style>
+<style>
+.report-navigation{border:1px solid #cbd5e1;background:#f8fafc;padding:12px 16px;margin:18px 0}
+.report-navigation ol{columns:2;column-gap:28px;margin:6px 0;padding-left:20px}
+.report-navigation li{margin:4px 0;break-inside:avoid}
+.report-navigation a{color:#164c8c;text-decoration:underline;overflow-wrap:anywhere}
+.report-navigation p{margin:4px 0 8px}.report-files{font-size:11px}
+.scan-status{border-left:3px solid #52799b;background:#f1f5f9;padding:8px 10px;font-size:12px}
+h2[id]{scroll-margin-top:12px}
+@media print{.report-files{display:none}.report-navigation{break-inside:avoid}}
+</style></head>
+<body>
+
+<div class="header">
+<h1>Báo cáo kiểm tra bảo mật Kubernetes Manifest</h1>
+<div class="meta">
+Generated: 15/11/2026 21:28:23 +0700<br>
+Target directory: <code>/home/hung/thesis/fixtures/security_review</code> &nbsp;|&nbsp; Manifest: <b>1</b>
+</div>
+</div>
+
+<div class="grid">
+<div class="metric"><b>1</b><span>MANIFEST</span></div>
+<div class="metric"><b>1</b><span>TRIVY MISCONFIG</span></div>
+<div class="metric"><b>1</b><span>CRITICAL + HIGH</span></div>
+<div class="metric"><b>0</b><span>TRIVY SECRETS</span></div>
+</div>
+
+<div class="risk-banner high-risk"><div><b>Mức cao nhất Trivy (Config + Secret)</b><span>HIGH</span></div><div class="risk-count">1 Critical/High finding</div></div>
+
+
+<div class="note"><b>Nguồn dữ liệu:</b> báo cáo được tạo từ file JSON chỉ định: <code>02-privileged-with-restrictions</code>. Công cụ không có file đầu vào hiển thị là "-" hoặc "Không có input" — điều đó không có nghĩa là không phát hiện lỗi.</div><div class="note">
+<b>Cách đọc:</b> phần đầu báo cáo chỉ giữ thống kê và finding quan trọng để nhìn nhanh tình trạng bảo mật.
+Kubesec score được ghi nhận theo từng Manifest; điểm trung bình chỉ mang ý nghĩa thống kê, không phải điểm an toàn tổng thể.
+Toàn bộ mô tả/khuyến nghị chi tiết và dữ liệu scanner được giữ ở <b>Phụ lục</b>.
+</div>
+
+<div class="note"><b>Dữ liệu đã chuẩn hóa:</b> 1 → 1 misconfiguration; run ID <code>f0209db7b0ab41a3a2feecc8db5e0f4d</code>. Giữ scope Pod/Container; bỏ Code/Match của secret.</div><nav class="report-navigation" aria-label="Mục lục báo cáo"><p><b>Phiên xử lý:</b> <code>20261115-142820-386535Z-77b18b5c</code></p><p class="report-files"><a href="../index.html">Chỉ mục các phiên manifest</a> · <a href="../../../results/manifest/20261115-142820-386535Z-77b18b5c/normalized/02-privileged-with-restrictions.normalized.json">JSON: 02-privileged-with-restrictions.normalized.json</a> · <a href="../../../results/manifest/20261115-142820-386535Z-77b18b5c/raw/kubesec/02-privileged-with-restrictions-kubesec.json">JSON: 02-privileged-with-restrictions-kubesec.json</a> · <a href="../../../results/manifest/20261115-142820-386535Z-77b18b5c/raw/trivy/02-privileged-with-restrictions-trivy.json">JSON: 02-privileged-with-restrictions-trivy.json</a> · <a href="../../../results/manifest/20261115-142820-386535Z-77b18b5c/raw/trivy/02-privileged-with-restrictions-trivy-secret.json">JSON: 02-privileged-with-restrictions-trivy-secret.json</a> · <a href="02-privileged-with-restrictions_report_trivy_config.csv">CSV: 02-privileged-with-restrictions_report_trivy_config.csv</a> · <a href="02-privileged-with-restrictions_report_trivy_secret.csv">CSV: 02-privileged-with-restrictions_report_trivy_secret.csv</a> · <a href="02-privileged-with-restrictions_report_kubesec.csv">CSV: 02-privileged-with-restrictions_report_kubesec.csv</a> · <a href="../../../results/manifest/20261115-142820-386535Z-77b18b5c/session.meta.json">Metadata phiên</a></p><b>Mục lục</b><ol><li><a href="#section-1">1. Tổng quan kết quả</a></li><li><a href="#section-2">2. Finding theo Manifest — nhìn nhanh</a></li><li><a href="#section-3">3. Các lỗ hổng đáng chú ý</a></li><li><a href="#section-4">4. Kết quả Kubesec</a></li><li><a href="#section-5">5. Secret Detection</a></li><li><a href="#section-6">Phụ lục A — Chi tiết Kubesec</a></li><li><a href="#section-7">Phụ lục B — Toàn bộ Trivy Config Findings</a></li><li><a href="#section-8">Phụ lục C — Chi tiết Trivy Secret</a></li><li><a href="#section-9">Phụ lục D — Đối chiếu theo Manifest</a></li><li><a href="#section-10">Phụ lục E — Metadata và bằng chứng thực thi</a></li><li><a href="#section-11">Ghi chú</a></li></ol></nav><h2 id="section-1">1. Tổng quan kết quả</h2>
+<p class="section-note">Severity cộng các bản ghi Trivy Config + Secret; không quy đổi Kubesec critical thành Trivy Critical.</p>
+<div class="grid"><div class="severity-card critical"><b>0</b><span>CRITICAL</span></div><div class="severity-card high"><b>1</b><span>HIGH</span></div><div class="severity-card medium"><b>0</b><span>MEDIUM</span></div><div class="severity-card low"><b>0</b><span>LOW</span></div></div>
+<table>
+<thead><tr><th>Công cụ</th><th>Kết quả</th><th>Execution</th></tr></thead>
+<tbody>
+<tr><td><b>Kubesec</b></td><td>1 file; 1/1 resource valid; score trung bình/resource -21.0</td><td><span class="badge ok">SUCCESS</span></td></tr>
+<tr><td><b>Trivy Config</b></td><td>1 Misconfiguration finding; Critical 0, High 1, Medium 0, Low 0</td><td><span class="badge ok">SUCCESS</span></td></tr>
+<tr><td><b>Trivy Secret</b></td><td>0</td><td><span class="badge ok">SUCCESS</span></td></tr>
+</tbody>
+</table>
+
+<h2 id="section-2">2. Finding theo Manifest — nhìn nhanh</h2>
+<p class="section-note">Mỗi dòng là một Manifest; severity gồm Config + Secret. Config/Secret là số bản ghi từng loại. UNKNOWN/PARTIAL nghĩa là thiếu bằng chứng hoặc có lỗi; 0 secret chỉ nghĩa là không có secret được báo cáo. Scores theo thứ tự resource ở phần Kubesec.</p>
+<table class="matrix"><thead><tr><th>Manifest</th><th>Scores</th><th>Valid</th><th>Critical</th><th>High</th><th>Medium</th><th>Low</th><th>Config</th><th>Secret</th><th>Mức cao nhất</th></tr></thead><tbody><tr><td><b>02-privileged-with-restrictions.yaml</b></td><td>-21</td><td><span class="badge ok">VALID</span></td><td class='num'>0</td><td class='num'>1</td><td class='num'>0</td><td class='num'>0</td><td class='num'>1</td><td class='num'>0</td><td><span class="badge danger">HIGH; Kubesec critical: 1</span></td></tr></tbody></table>
+
+<h2 id="section-3">3. Các lỗ hổng đáng chú ý</h2>
+<p class="section-note">Ưu tiên Critical → High → Medium → Low. Bảng chính không lặp lại toàn bộ Description/References để tránh dài dòng.</p>
+<table class="top-findings"><thead><tr><th>#</th><th>Manifest</th><th>ID</th><th>Severity</th><th>Lỗ hổng / Misconfiguration</th><th>Dòng</th><th>Khuyến nghị ngắn</th></tr></thead><tbody><tr><td class='center'><b>1</b></td><td><code>02-privileged-with-restrictions.yaml</code></td><td><b>KSV-0017</b></td><td><span class="badge high">HIGH</span></td><td><b>Privileged</b></td><td>15–39</td><td>Change &#x27;containers[].securityContext.privileged&#x27; to &#x27;false&#x27;.</td></tr></tbody></table><p class="section-note">Hiển thị 1/1 finding quan trọng nhất. Chi tiết đầy đủ xem Phụ lục.</p>
+
+<h2 id="section-4">4. Kết quả Kubesec</h2>
+<table><thead><tr><th>Manifest</th><th>Resource</th><th>Score</th><th>Valid</th><th>Kubesec critical</th><th>Advice</th><th>Execution</th></tr></thead><tbody><tr><td><code>02-privileged-with-restrictions.yaml</code></td><td>Pod/02-privileged-with-restrictions.security-lab</td><td>-21</td><td><span class="badge ok">VALID</span></td><td class='num'>1</td><td class='num'>3</td><td><span class="badge ok">SUCCESS</span></td></tr></tbody></table>
+<p class="section-note">Kubesec critical là nhóm rule riêng, không tương đương Trivy Critical. Mỗi resource có một score; score không phải xếp hạng an toàn tổng thể.</p>
+
+<h2 id="section-5">5. Secret Detection</h2>
+<div class="empty">Không có secret được báo cáo.</div>
+<p class="section-note">Giá trị secret không được đưa vào báo cáo. Chi tiết code context nếu có nằm trong phụ lục và phụ thuộc vào output Trivy.</p>
+
+<div class="appendix">
+<h2 id="section-6">Phụ lục A — Chi tiết Kubesec</h2>
+<p class="section-note">Dữ liệu chi tiết được lấy trực tiếp từ manifest-kubesec.json; không thực hiện lại scan.</p>
+
+<details>
+<summary><b>02-privileged-with-restrictions.yaml</b> — score -21</summary>
+<div class="detail">
+<p><b>Object:</b> Pod/02-privileged-with-restrictions.security-lab &nbsp; <b>Valid:</b> <span class="badge ok">YES</span></p>
+<p><b>Execution:</b> <span class="badge ok">SUCCESS</span>
+&nbsp; <b>Error type:</b> -</p>
+<h4>Kubesec critical (1)</h4>
+<table><thead><tr><th>ID</th><th>Selector</th><th>Reason</th><th>Points</th><th>Tham chiếu raw</th></tr></thead>
+<tbody><tr><td>Privileged</td><td><code>containers[] .securityContext .privileged == true</code></td><td>Privileged containers can allow almost completely unrestricted host access</td><td>-30</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/kubesec/02-privileged-with-restrictions-kubesec.json; SHA-256: aa92084cc337127ce43fa8965eeb89876ed7aa4b0bb5104c65bf8ba2e091a517; scan run_id: 3d791e4b0d224dba94a6d503e9861c19; run_id verification: verified; xác minh: verified">02-privileged-with-restrictions-kubesec.json#/results/0/scan/0/scoring/critical/0</code> <span class="small">[verified]</span></td></tr></tbody></table>
+<h4>Passed checks (9)</h4>
+<table><thead><tr><th>ID</th><th>Selector</th><th>Reason</th><th>Points</th><th>Tham chiếu raw</th></tr></thead>
+<tbody><tr><td>LimitsCPU</td><td><code>containers[] .resources .limits .cpu</code></td><td>Enforcing CPU limits prevents DOS via resource exhaustion</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/kubesec/02-privileged-with-restrictions-kubesec.json; SHA-256: aa92084cc337127ce43fa8965eeb89876ed7aa4b0bb5104c65bf8ba2e091a517; scan run_id: 3d791e4b0d224dba94a6d503e9861c19; run_id verification: verified; xác minh: verified">02-privileged-with-restrictions-kubesec.json#/results/0/scan/0/scoring/passed/0</code> <span class="small">[verified]</span></td></tr><tr><td>LimitsMemory</td><td><code>containers[] .resources .limits .memory</code></td><td>Enforcing memory limits prevents DOS via resource exhaustion</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/kubesec/02-privileged-with-restrictions-kubesec.json; SHA-256: aa92084cc337127ce43fa8965eeb89876ed7aa4b0bb5104c65bf8ba2e091a517; scan run_id: 3d791e4b0d224dba94a6d503e9861c19; run_id verification: verified; xác minh: verified">02-privileged-with-restrictions-kubesec.json#/results/0/scan/0/scoring/passed/1</code> <span class="small">[verified]</span></td></tr><tr><td>RequestsCPU</td><td><code>containers[] .resources .requests .cpu</code></td><td>Enforcing CPU requests aids a fair balancing of resources across the cluster</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/kubesec/02-privileged-with-restrictions-kubesec.json; SHA-256: aa92084cc337127ce43fa8965eeb89876ed7aa4b0bb5104c65bf8ba2e091a517; scan run_id: 3d791e4b0d224dba94a6d503e9861c19; run_id verification: verified; xác minh: verified">02-privileged-with-restrictions-kubesec.json#/results/0/scan/0/scoring/passed/2</code> <span class="small">[verified]</span></td></tr><tr><td>RequestsMemory</td><td><code>containers[] .resources .requests .memory</code></td><td>Enforcing memory requests aids a fair balancing of resources across the cluster</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/kubesec/02-privileged-with-restrictions-kubesec.json; SHA-256: aa92084cc337127ce43fa8965eeb89876ed7aa4b0bb5104c65bf8ba2e091a517; scan run_id: 3d791e4b0d224dba94a6d503e9861c19; run_id verification: verified; xác minh: verified">02-privileged-with-restrictions-kubesec.json#/results/0/scan/0/scoring/passed/3</code> <span class="small">[verified]</span></td></tr><tr><td>CapDropAny</td><td><code>containers[] .securityContext .capabilities .drop</code></td><td>Reducing kernel capabilities available to a container limits its attack surface</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/kubesec/02-privileged-with-restrictions-kubesec.json; SHA-256: aa92084cc337127ce43fa8965eeb89876ed7aa4b0bb5104c65bf8ba2e091a517; scan run_id: 3d791e4b0d224dba94a6d503e9861c19; run_id verification: verified; xác minh: verified">02-privileged-with-restrictions-kubesec.json#/results/0/scan/0/scoring/passed/4</code> <span class="small">[verified]</span></td></tr><tr><td>CapDropAll</td><td><code>containers[] .securityContext .capabilities .drop | index(&quot;ALL&quot;)</code></td><td>Drop all capabilities and add only those required to reduce syscall attack surface</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/kubesec/02-privileged-with-restrictions-kubesec.json; SHA-256: aa92084cc337127ce43fa8965eeb89876ed7aa4b0bb5104c65bf8ba2e091a517; scan run_id: 3d791e4b0d224dba94a6d503e9861c19; run_id verification: verified; xác minh: verified">02-privileged-with-restrictions-kubesec.json#/results/0/scan/0/scoring/passed/5</code> <span class="small">[verified]</span></td></tr><tr><td>ReadOnlyRootFilesystem</td><td><code>containers[] .securityContext .readOnlyRootFilesystem == true</code></td><td>An immutable root filesystem can prevent malicious binaries being added to PATH and increase attack cost</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/kubesec/02-privileged-with-restrictions-kubesec.json; SHA-256: aa92084cc337127ce43fa8965eeb89876ed7aa4b0bb5104c65bf8ba2e091a517; scan run_id: 3d791e4b0d224dba94a6d503e9861c19; run_id verification: verified; xác minh: verified">02-privileged-with-restrictions-kubesec.json#/results/0/scan/0/scoring/passed/6</code> <span class="small">[verified]</span></td></tr><tr><td>RunAsNonRoot</td><td><code>containers[] .securityContext .runAsNonRoot == true</code></td><td>Force the running image to run as a non-root user to ensure least privilege</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/kubesec/02-privileged-with-restrictions-kubesec.json; SHA-256: aa92084cc337127ce43fa8965eeb89876ed7aa4b0bb5104c65bf8ba2e091a517; scan run_id: 3d791e4b0d224dba94a6d503e9861c19; run_id verification: verified; xác minh: verified">02-privileged-with-restrictions-kubesec.json#/results/0/scan/0/scoring/passed/7</code> <span class="small">[verified]</span></td></tr><tr><td>RunAsUser</td><td><code>containers[] .securityContext .runAsUser -gt 10000</code></td><td>Run as a high-UID user to avoid conflicts with the host&#x27;s user table</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/kubesec/02-privileged-with-restrictions-kubesec.json; SHA-256: aa92084cc337127ce43fa8965eeb89876ed7aa4b0bb5104c65bf8ba2e091a517; scan run_id: 3d791e4b0d224dba94a6d503e9861c19; run_id verification: verified; xác minh: verified">02-privileged-with-restrictions-kubesec.json#/results/0/scan/0/scoring/passed/8</code> <span class="small">[verified]</span></td></tr></tbody></table>
+<h4>Advice (3)</h4>
+<table><thead><tr><th>ID</th><th>Selector</th><th>Reason</th><th>Points</th><th>Tham chiếu raw</th></tr></thead>
+<tbody><tr><td>ApparmorAny</td><td><code>.metadata .annotations .&quot;container.apparmor.security.beta.kubernetes.io/nginx&quot;</code></td><td>Well defined AppArmor policies may provide greater protection from unknown threats. WARNING: NOT PRODUCTION READY</td><td>3</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/kubesec/02-privileged-with-restrictions-kubesec.json; SHA-256: aa92084cc337127ce43fa8965eeb89876ed7aa4b0bb5104c65bf8ba2e091a517; scan run_id: 3d791e4b0d224dba94a6d503e9861c19; run_id verification: verified; xác minh: verified">02-privileged-with-restrictions-kubesec.json#/results/0/scan/0/scoring/advise/0</code> <span class="small">[verified]</span></td></tr><tr><td>ServiceAccountName</td><td><code>.spec .serviceAccountName</code></td><td>Service accounts restrict Kubernetes API access and should be configured with least privilege</td><td>3</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/kubesec/02-privileged-with-restrictions-kubesec.json; SHA-256: aa92084cc337127ce43fa8965eeb89876ed7aa4b0bb5104c65bf8ba2e091a517; scan run_id: 3d791e4b0d224dba94a6d503e9861c19; run_id verification: verified; xác minh: verified">02-privileged-with-restrictions-kubesec.json#/results/0/scan/0/scoring/advise/1</code> <span class="small">[verified]</span></td></tr><tr><td>SeccompAny</td><td><code>.metadata .annotations .&quot;container.seccomp.security.alpha.kubernetes.io/pod&quot;</code></td><td>Seccomp profiles set minimum privilege and secure against unknown threats</td><td>1</td><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/kubesec/02-privileged-with-restrictions-kubesec.json; SHA-256: aa92084cc337127ce43fa8965eeb89876ed7aa4b0bb5104c65bf8ba2e091a517; scan run_id: 3d791e4b0d224dba94a6d503e9861c19; run_id verification: verified; xác minh: verified">02-privileged-with-restrictions-kubesec.json#/results/0/scan/0/scoring/advise/2</code> <span class="small">[verified]</span></td></tr></tbody></table>
+</div>
+</details>
+
+
+<h2 id="section-7">Phụ lục B — Toàn bộ Trivy Config Findings</h2>
+<p class="section-note">Bao gồm Title, Message, Description, Resolution, source line và references khi output cung cấp.</p>
+
+<details>
+<summary><b>#1 02-privileged-with-restrictions.yaml</b> — KSV-0017 — <span class="badge high">HIGH</span></summary>
+<div class="detail">
+<table class="finding-meta">
+<tr><th>Title</th><td>Privileged</td></tr>
+<tr><th>Message</th><td>Container &#x27;app&#x27; of Pod &#x27;02-privileged-with-restrictions&#x27; should set &#x27;securityContext.privileged&#x27; to false</td></tr>
+<tr><th>Description</th><td>Privileged containers share namespaces with the host system and do not offer any security. They should be used exclusively for system containers that require high privileges.</td></tr>
+<tr><th>Resolution</th><td>Change &#x27;containers[].securityContext.privileged&#x27; to &#x27;false&#x27;.</td></tr>
+<tr><th>Source lines</th><td>15–39</td></tr>
+<tr><th>Tham chiếu raw</th><td><code style="overflow-wrap:anywhere;white-space:normal" title="Nguồn: /home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/trivy/02-privileged-with-restrictions-trivy.json; SHA-256: bd03a1ee7bf4046e1b6a9510c2dcc0e58ee83418e98a4d6aa57f194ab2444e7d; scan run_id: 3d791e4b0d224dba94a6d503e9861c19; run_id verification: verified; xác minh: verified">02-privileged-with-restrictions-trivy.json#/trivy_result/Results/0/Misconfigurations/0</code> <span class="small">[verified]</span></td></tr>
+</table>
+<p><b>References:</b></p><ul><li><a href="https://kubernetes.io/docs/concepts/security/pod-security-standards/#baseline">https://kubernetes.io/docs/concepts/security/pod-security-standards/#baseline</a></li><li><a href="https://avd.aquasec.com/misconfig/ksv-0017">https://avd.aquasec.com/misconfig/ksv-0017</a></li></ul>
+</div>
+</details>
+
+
+<h2 id="section-8">Phụ lục C — Chi tiết Trivy Secret</h2>
+
+
+<h2 id="section-9">Phụ lục D — Đối chiếu theo Manifest</h2>
+<table class="matrix"><thead><tr><th>Manifest</th><th>Scores</th><th>Valid</th><th>Critical</th><th>High</th><th>Medium</th><th>Low</th><th>Config</th><th>Secret</th><th>Mức cao nhất</th></tr></thead><tbody><tr><td><b>02-privileged-with-restrictions.yaml</b></td><td>-21</td><td><span class="badge ok">VALID</span></td><td class='num'>0</td><td class='num'>1</td><td class='num'>0</td><td class='num'>0</td><td class='num'>1</td><td class='num'>0</td><td><span class="badge danger">HIGH; Kubesec critical: 1</span></td></tr></tbody></table>
+
+<h2 id="section-10">Phụ lục E — Metadata và bằng chứng thực thi</h2>
+<h3>Kubesec</h3><table class='finding-meta'><tr><th>Scan run ID được ghi trong raw</th><td><pre>3d791e4b0d224dba94a6d503e9861c19</pre></td></tr><tr><th>Scan timestamp (UTC)</th><td><pre>2026-11-15T14:28:21.482923+00:00</pre></td></tr><tr><th>Status / execution_status</th><td><pre>success / success</pre></td></tr><tr><th>Complete / completed / expected</th><td><pre>True / 1 / 1</pre></td></tr><tr><th>Executable</th><td><pre>/usr/local/bin/kubesec</pre></td></tr><tr><th>Tool version</th><td><pre>version unknown
+git commit unknown
+build date unknown</pre></td></tr><tr><th>Working directory</th><td><pre>/home/hung/thesis</pre></td></tr><tr><th>Policy/cache</th><td><pre>Không cố định policy/cache; kết quả có thể khác khi policy thay đổi.</pre></td></tr><tr><th>Configuration note</th><td><pre>N/A</pre></td></tr><tr><th>Selected environment</th><td><pre>{}</pre></td></tr></table><table><thead><tr><th>Target</th><th>Start / End UTC</th><th>Seconds</th><th>Exit</th><th>Payload valid</th><th>Error type</th><th>Command</th></tr></thead><tbody><tr><td>02-privileged-with-restrictions.yaml</td><td>2026-11-15T14:28:20.542385+00:00<br>2026-11-15T14:28:21.482504+00:00</td><td>0.940132</td><td>2</td><td>True</td><td>-</td><td><code>[&quot;kubesec&quot;, &quot;scan&quot;, &quot;/home/hung/thesis/fixtures/security_review/02-privileged-with-restrictions.yaml&quot;]</code></td></tr></tbody></table><table><thead><tr><th>Expected input</th><th>SHA-256 trước scan</th><th>Read error</th></tr></thead><tbody><tr><td>02-privileged-with-restrictions.yaml</td><td><code>28d8d642301573a6af29c6a0544c1103c18ae1916eb5496fbd941c9a86b40568</code></td><td>-</td></tr></tbody></table><h3>Trivy Config</h3><table class='finding-meta'><tr><th>Scan run ID được ghi trong raw</th><td><pre>3d791e4b0d224dba94a6d503e9861c19</pre></td></tr><tr><th>Scan timestamp (UTC)</th><td><pre>2026-11-15T14:28:22.912079+00:00</pre></td></tr><tr><th>Status / execution_status</th><td><pre>success / success</pre></td></tr><tr><th>Complete / completed / expected</th><td><pre>N/A / N/A / N/A</pre></td></tr><tr><th>Executable</th><td><pre>/usr/local/bin/trivy</pre></td></tr><tr><th>Tool version</th><td><pre>Version: 0.75.0
+Vulnerability DB:
+  Version: 2
+  UpdatedAt: 2026-11-15 07:02:44.492376642 +0000 UTC
+  NextUpdate: 2026-11-16 07:02:44.492376261 +0000 UTC
+  DownloadedAt: 2026-11-15 13:31:07.670949704 +0000 UTC
+Java DB:
+  Version: 1
+  UpdatedAt: 2026-10-04 01:44:08.185725365 +0000 UTC
+  NextUpdate: 2026-10-07 01:44:08.185724764 +0000 UTC
+  DownloadedAt: 2026-10-04 13:56:54.824317889 +0000 UTC
+Check Bundle:
+  Digest: sha256:b591e9190cff4aa4e385b1a25bccfd9ecf178d3c77fd194e1410b7ce7e1df058
+  DownloadedAt: 2026-11-15 13:30:03.885695926 +0000 UTC</pre></td></tr><tr><th>Working directory</th><td><pre>/home/hung/thesis</pre></td></tr><tr><th>Policy/cache</th><td><pre>Không cố định policy/cache; kết quả có thể khác khi policy thay đổi.</pre></td></tr><tr><th>Configuration note</th><td><pre>Danh sách cấu hình tham khảo, không phải toàn bộ cấu hình hiệu lực; không suy ra policy version từ phiên bản executable.</pre></td></tr><tr><th>Selected environment</th><td><pre>{}</pre></td></tr></table><table><thead><tr><th>Target</th><th>Start / End UTC</th><th>Seconds</th><th>Exit</th><th>Payload valid</th><th>Error type</th><th>Command</th></tr></thead><tbody><tr><td>02-privileged-with-restrictions.yaml</td><td>2026-11-15T14:28:21.765877+00:00<br>2026-11-15T14:28:22.912079+00:00</td><td>1.146217</td><td>0</td><td>True</td><td>-</td><td><code>[&quot;trivy&quot;, &quot;config&quot;, &quot;--format&quot;, &quot;json&quot;, &quot;/home/hung/thesis/fixtures/security_review/02-privileged-with-restrictions.yaml&quot;]</code></td></tr></tbody></table><table><thead><tr><th>Expected input</th><th>SHA-256 trước scan</th><th>Read error</th></tr></thead><tbody><tr><td>02-privileged-with-restrictions.yaml</td><td><code>28d8d642301573a6af29c6a0544c1103c18ae1916eb5496fbd941c9a86b40568</code></td><td>-</td></tr></tbody></table><h4>Coverage</h4><table class="finding-meta"><tr><th>expected_manifest_files</th><td>02-privileged-with-restrictions.yaml</td></tr><tr><th>reported_targets</th><td>02-privileged-with-restrictions.yaml</td></tr><tr><th>expected_without_target_evidence</th><td></td></tr><tr><th>additional_reported_targets</th><td></td></tr><tr><th>note</th><td>Vắng target cần xác minh; không tự kết luận đã quét sạch hoặc bỏ sót.</td></tr></table><h3>Trivy Secret</h3><table class='finding-meta'><tr><th>Scan run ID được ghi trong raw</th><td><pre>3d791e4b0d224dba94a6d503e9861c19</pre></td></tr><tr><th>Scan timestamp (UTC)</th><td><pre>2026-11-15T14:28:23.312833+00:00</pre></td></tr><tr><th>Status / execution_status</th><td><pre>success / success</pre></td></tr><tr><th>Complete / completed / expected</th><td><pre>N/A / N/A / N/A</pre></td></tr><tr><th>Executable</th><td><pre>/usr/local/bin/trivy</pre></td></tr><tr><th>Tool version</th><td><pre>Version: 0.75.0
+Vulnerability DB:
+  Version: 2
+  UpdatedAt: 2026-11-15 07:02:44.492376642 +0000 UTC
+  NextUpdate: 2026-11-16 07:02:44.492376261 +0000 UTC
+  DownloadedAt: 2026-11-15 13:31:07.670949704 +0000 UTC
+Java DB:
+  Version: 1
+  UpdatedAt: 2026-10-04 01:44:08.185725365 +0000 UTC
+  NextUpdate: 2026-10-07 01:44:08.185724764 +0000 UTC
+  DownloadedAt: 2026-10-04 13:56:54.824317889 +0000 UTC
+Check Bundle:
+  Digest: sha256:b591e9190cff4aa4e385b1a25bccfd9ecf178d3c77fd194e1410b7ce7e1df058
+  DownloadedAt: 2026-11-15 13:30:03.885695926 +0000 UTC</pre></td></tr><tr><th>Working directory</th><td><pre>/home/hung/thesis</pre></td></tr><tr><th>Policy/cache</th><td><pre>Không cố định policy/cache; kết quả có thể khác khi policy thay đổi.</pre></td></tr><tr><th>Configuration note</th><td><pre>Danh sách cấu hình tham khảo, không phải toàn bộ cấu hình hiệu lực; không suy ra policy version từ phiên bản executable.</pre></td></tr><tr><th>Selected environment</th><td><pre>{}</pre></td></tr></table><table><thead><tr><th>Target</th><th>Start / End UTC</th><th>Seconds</th><th>Exit</th><th>Payload valid</th><th>Error type</th><th>Command</th></tr></thead><tbody><tr><td>02-privileged-with-restrictions.yaml</td><td>2026-11-15T14:28:23.190657+00:00<br>2026-11-15T14:28:23.312833+00:00</td><td>0.122188</td><td>0</td><td>True</td><td>-</td><td><code>[&quot;trivy&quot;, &quot;fs&quot;, &quot;--scanners&quot;, &quot;secret&quot;, &quot;--format&quot;, &quot;json&quot;, &quot;/home/hung/thesis/fixtures/security_review/02-privileged-with-restrictions.yaml&quot;]</code></td></tr></tbody></table><table><thead><tr><th>Expected input</th><th>SHA-256 trước scan</th><th>Read error</th></tr></thead><tbody><tr><td>02-privileged-with-restrictions.yaml</td><td><code>28d8d642301573a6af29c6a0544c1103c18ae1916eb5496fbd941c9a86b40568</code></td><td>-</td></tr></tbody></table><h4>Coverage</h4><table class="finding-meta"><tr><th>expected_manifest_files</th><td>02-privileged-with-restrictions.yaml</td></tr><tr><th>reported_targets</th><td></td></tr><tr><th>expected_without_target_evidence</th><td>02-privileged-with-restrictions.yaml</td></tr><tr><th>additional_reported_targets</th><td></td></tr><tr><th>note</th><td>Secret Results thường chỉ chứa file có finding; vắng target không chứng minh bỏ sót.</td></tr></table>
+
+<p class="section-note">CSV Trivy config/secret chứa finding; CSV Kubesec chứa các nhóm critical, advise và passed, giữ score riêng.</p><h2 id="section-11">Ghi chú</h2>
+<ul>
+<li>Script này chỉ làm reporting, không chạy lại Kubesec/Trivy và không sửa JSON scanner gốc.</li>
+<li>Trivy Config được trình bày từ trường <code>Misconfigurations</code>; không tự suy diễn thêm finding.</li>
+<li>Trivy Secret được trình bày từ trường <code>Secrets</code>; secret value không được hiển thị.</li>
+<li>Báo cáo là lớp trình bày kết quả, không thay thế bước phân tích và đánh giá thủ công.</li>
+</ul>
+</div>
+
+<div class="footer">Generated from 02-privileged-with-restrictions</div>
+</body>
+</html>

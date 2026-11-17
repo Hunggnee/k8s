@@ -1,0 +1,33 @@
+{
+  "schema": "output-stage/1",
+  "kind": "report-image",
+  "started_at": "2026-11-15T06:39:48.511654+00:00",
+  "command": [
+    "/home/hung/thesis/report_module/generators/report_image.py",
+    "--json",
+    "/home/hung/thesis/results/image/20261115-063858-929954Z-308b35bf/raw/trivy/ubuntu_14.04.json",
+    "--save-normalized",
+    "/home/hung/thesis/results/image/20261115-063858-929954Z-308b35bf/normalized/ubuntu_14.04.normalized.json",
+    "--output-dir",
+    "/home/hung/thesis/reports/image/20261115-063858-929954Z-308b35bf"
+  ],
+  "inputs": [
+    {
+      "path": "/home/hung/thesis/results/image/20261115-063858-929954Z-308b35bf/raw/trivy/ubuntu_14.04.json",
+      "sha256": "a6bf7580b136d62c4690bf1d6782771fd8e9ae14fa838cf4bd33bfed829cb236",
+      "bytes": 745789
+    },
+    {
+      "path": "/home/hung/thesis/results/image/20261115-063858-929954Z-308b35bf/raw/trivy/ubuntu_14.04.meta.json",
+      "sha256": "8c9b942e982e81d5a81f35cfcdc319c335b5f24a2c206460bafdb6bc01be4cc7",
+      "bytes": 6216
+    }
+  ],
+  "session_id": "20261115-063858-929954Z-308b35bf",
+  "run_id": "8819afe4415943aab4556b1e47fdc172",
+  "duration_seconds": 1.604994,
+  "finished_at": "2026-11-15T06:39:50.116680+00:00",
+  "exit_code": 0,
+  "status": "success",
+  "extra_output_dirs": []
+}

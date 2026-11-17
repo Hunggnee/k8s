@@ -1,0 +1,12 @@
+NAMESPACE      NAME                                 READY   STATUS    RESTARTS        AGE    IP              NODE         NOMINATED NODE   READINESS GATES
+kube-flannel   kube-flannel-ds-n8w8c                1/1     Running   11 (176m ago)   8d     192.168.10.20   k8s-master   <none>           <none>
+kube-flannel   kube-flannel-ds-xg68c                1/1     Running   11 (176m ago)   8d     192.168.10.30   worker       <none>           <none>
+kube-system    coredns-5b89d7cff6-f4xht             1/1     Running   11 (176m ago)   8d     10.244.1.145    worker       <none>           <none>
+kube-system    coredns-5b89d7cff6-pggmq             1/1     Running   11 (176m ago)   8d     10.244.1.144    worker       <none>           <none>
+kube-system    etcd-k8s-master                      1/1     Running   13 (176m ago)   11d    192.168.10.20   k8s-master   <none>           <none>
+kube-system    kube-apiserver-k8s-master            1/1     Running   5 (176m ago)    2d3h   192.168.10.20   k8s-master   <none>           <none>
+kube-system    kube-controller-manager-k8s-master   1/1     Running   16 (176m ago)   11d    192.168.10.20   k8s-master   <none>           <none>
+kube-system    kube-proxy-2qkjm                     1/1     Running   13 (176m ago)   11d    192.168.10.20   k8s-master   <none>           <none>
+kube-system    kube-proxy-cp4j4                     1/1     Running   13 (176m ago)   11d    192.168.10.30   worker       <none>           <none>
+kube-system    kube-scheduler-k8s-master            1/1     Running   16 (176m ago)   11d    192.168.10.20   k8s-master   <none>           <none>
+security-lab   lab-app-8687d55485-wqv6v             1/1     Running   5 (176m ago)    2d4h   10.244.1.146    worker       <none>           <none>

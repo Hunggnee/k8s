@@ -1,0 +1,169 @@
+{
+  "schema": "image-scan-metadata/1",
+  "run_id": "8ee6b370239b4578a44db3a65c6e3d81",
+  "requested_image": "hunggne/lab-app:deps-old-v1",
+  "output_path": "/home/hung/thesis/results/image/20261115-025453-677484Z-75fe7193/raw/trivy/hunggne_lab-app_deps-old-v1.json",
+  "started_at": "2026-11-15T02:54:53.758935+00:00",
+  "cwd": "/home/hung/thesis",
+  "status": "success",
+  "scanner_exit_code": 0,
+  "wrapper_exit_code": 0,
+  "raw_output_updated": true,
+  "executable": "/usr/local/bin/trivy",
+  "configuration": {
+    "environment": {},
+    "configuration_fingerprints": [],
+    "note": "Cấu hình chọn lọc; không phải bản dump toàn bộ cấu hình hiệu lực."
+  },
+  "requested_options": {
+    "scanners": [
+      "vuln",
+      "secret"
+    ],
+    "severity": null,
+    "list_all_packages": true,
+    "skip_db_update": false,
+    "trivy_timeout_seconds": 900,
+    "process_timeout_seconds": 930
+  },
+  "database_note": "Snapshots trước/sau là quan sát metadata DB; không khẳng định DB bất biến trong lúc quét.",
+  "existing_output_present": false,
+  "tool_before": {
+    "observed_at": "2026-11-15T02:54:53.892389+00:00",
+    "data": {
+      "Version": "0.75.0",
+      "VulnerabilityDB": {
+        "Version": 2,
+        "NextUpdate": "2026-11-15T07:01:20.721668241Z",
+        "UpdatedAt": "2026-11-14T07:01:20.721668732Z",
+        "DownloadedAt": "2026-11-14T10:17:39.622349241Z"
+      },
+      "JavaDB": {
+        "Version": 1,
+        "NextUpdate": "2026-10-07T01:44:08.185724764Z",
+        "UpdatedAt": "2026-10-04T01:44:08.185725365Z",
+        "DownloadedAt": "2026-10-04T13:56:54.824317889Z"
+      },
+      "CheckBundle": {
+        "Digest": "sha256:b591e9190cff4aa4e385b1a25bccfd9ecf178d3c77fd194e1410b7ce7e1df058",
+        "DownloadedAt": "2026-11-14T10:18:18.662494335Z"
+      }
+    }
+  },
+  "command": [
+    "trivy",
+    "image",
+    "--format",
+    "json",
+    "--scanners",
+    "vuln,secret",
+    "--list-all-pkgs",
+    "--timeout",
+    "900s",
+    "--output",
+    "/home/hung/thesis/results/image/20261115-025453-677484Z-75fe7193/raw/trivy/hunggne_lab-app_deps-old-v1.json.8ee6b370239b4578a44db3a65c6e3d81.tmp",
+    "hunggne/lab-app:deps-old-v1"
+  ],
+  "scan_started_at": "2026-11-15T02:54:53.892440+00:00",
+  "stdout": "",
+  "stderr": "2026-11-15T09:54:54+07:00\tINFO\t[vuln] Vulnerability scanning is enabled\n2026-11-15T09:54:54+07:00\tINFO\t[secret] Secret scanning is enabled\n2026-11-15T09:54:54+07:00\tINFO\t[secret] If your scanning is slow, please try '--scanners vuln' to disable secret scanning\n2026-11-15T09:54:54+07:00\tINFO\t[secret] Please see https://trivy.dev/docs/v0.75/guide/scanner/secret#recommendation for faster secret detection\n2026-11-15T09:54:54+07:00\tINFO\tDetected OS\tfamily=\"debian\" version=\"12.15\"\n2026-11-15T09:54:54+07:00\tINFO\t[debian] Detecting vulnerabilities...\tos_version=\"12\" pkg_num=105\n2026-11-15T09:54:54+07:00\tINFO\tNumber of language-specific files\tnum=1\n2026-11-15T09:54:54+07:00\tINFO\t[python-pkg] Detecting vulnerabilities...\n2026-11-15T09:54:54+07:00\tWARN\tUsing severities from other vendors for some vulnerabilities. Read https://trivy.dev/docs/v0.75/guide/scanner/vulnerability#severity-selection for details.\n",
+  "scan_finished_at": "2026-11-15T02:54:54.338897+00:00",
+  "scan_duration_seconds": 0.446473,
+  "tool_after": {
+    "observed_at": "2026-11-15T02:54:54.438480+00:00",
+    "data": {
+      "Version": "0.75.0",
+      "VulnerabilityDB": {
+        "Version": 2,
+        "NextUpdate": "2026-11-15T07:01:20.721668241Z",
+        "UpdatedAt": "2026-11-14T07:01:20.721668732Z",
+        "DownloadedAt": "2026-11-14T10:17:39.622349241Z"
+      },
+      "JavaDB": {
+        "Version": 1,
+        "NextUpdate": "2026-10-07T01:44:08.185724764Z",
+        "UpdatedAt": "2026-10-04T01:44:08.185725365Z",
+        "DownloadedAt": "2026-10-04T13:56:54.824317889Z"
+      },
+      "CheckBundle": {
+        "Digest": "sha256:b591e9190cff4aa4e385b1a25bccfd9ecf178d3c77fd194e1410b7ce7e1df058",
+        "DownloadedAt": "2026-11-14T10:18:18.662494335Z"
+      }
+    }
+  },
+  "payload_valid": true,
+  "summary": {
+    "vulnerability_records": 393,
+    "secret_records": 0,
+    "severity_counts": {
+      "CRITICAL": 3,
+      "HIGH": 107,
+      "LOW": 112,
+      "MEDIUM": 164,
+      "UNKNOWN": 7
+    },
+    "unique_advisory_ids": 189,
+    "unique_cve_ids": 182,
+    "unique_non_cve_ids": 7,
+    "missing_severity_source_records": 239,
+    "package_records": 118,
+    "reported_targets": [
+      {
+        "target": "hunggne/lab-app:deps-old-v1 (debian 12.15)",
+        "class": "os-pkgs",
+        "type": "debian",
+        "package_records": 105,
+        "vulnerability_records": 366,
+        "severity_counts": {
+          "CRITICAL": 2,
+          "HIGH": 100,
+          "LOW": 110,
+          "MEDIUM": 147,
+          "UNKNOWN": 7
+        },
+        "secret_records": 0
+      },
+      {
+        "target": "Python",
+        "class": "lang-pkgs",
+        "type": "python-pkg",
+        "package_records": 13,
+        "vulnerability_records": 27,
+        "severity_counts": {
+          "CRITICAL": 1,
+          "HIGH": 7,
+          "LOW": 2,
+          "MEDIUM": 17,
+          "UNKNOWN": 0
+        },
+        "secret_records": 0
+      }
+    ],
+    "coverage_note": "Target/package được báo cáo không chứng minh đã bao phủ mọi binary hoặc mọi đường dẫn secret."
+  },
+  "coverage": {
+    "status": "reported",
+    "scope": "reported_image_targets",
+    "diagnostics_incomplete": false,
+    "note": "Reported targets/inventory không chứng minh đã kiểm tra mọi file/package."
+  },
+  "image_identity": {
+    "ImageID": "sha256:6d9c5a5ec18e99ad5141cf4396d4509cfd4a32edfaba68c277af8fa310d7c1b1",
+    "RepoDigests": [
+      "hunggne/lab-app@sha256:6d9c5a5ec18e99ad5141cf4396d4509cfd4a32edfaba68c277af8fa310d7c1b1"
+    ],
+    "RepoTags": [
+      "hunggne/lab-app:deps-old-v1"
+    ],
+    "OS": {
+      "Family": "debian",
+      "Name": "12.15"
+    }
+  },
+  "report_id": "01a1dd21-115f-7828-97ef-5f81f25f081f",
+  "report_created_at": "2026-11-15T09:54:54.303538971+07:00",
+  "output_sha256": "07ba4e1e7dcd5ac667c96d66a8c28f3a14ddb01440f687cfdedabffdec52778e",
+  "finding_state": "has_findings",
+  "finished_at": "2026-11-15T02:54:54.456618+00:00",
+  "duration_seconds": 0.697706
+}

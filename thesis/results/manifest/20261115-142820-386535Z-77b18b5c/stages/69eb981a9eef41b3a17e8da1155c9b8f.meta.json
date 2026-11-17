@@ -1,0 +1,40 @@
+{
+  "schema": "output-stage/1",
+  "kind": "normalize-manifest",
+  "started_at": "2026-11-15T14:28:23.576435+00:00",
+  "command": [
+    "/home/hung/thesis/report_module/normalize/normalize_manifest.py",
+    "--kubesec",
+    "/home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/kubesec/02-privileged-with-restrictions-kubesec.json",
+    "--config",
+    "/home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/trivy/02-privileged-with-restrictions-trivy.json",
+    "--secret",
+    "/home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/trivy/02-privileged-with-restrictions-trivy-secret.json",
+    "--output",
+    "/home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/normalized/02-privileged-with-restrictions.normalized.json"
+  ],
+  "inputs": [
+    {
+      "path": "/home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/kubesec/02-privileged-with-restrictions-kubesec.json",
+      "sha256": "aa92084cc337127ce43fa8965eeb89876ed7aa4b0bb5104c65bf8ba2e091a517",
+      "bytes": 6320
+    },
+    {
+      "path": "/home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/trivy/02-privileged-with-restrictions-trivy.json",
+      "sha256": "bd03a1ee7bf4046e1b6a9510c2dcc0e58ee83418e98a4d6aa57f194ab2444e7d",
+      "bytes": 10607
+    },
+    {
+      "path": "/home/hung/thesis/results/manifest/20261115-142820-386535Z-77b18b5c/raw/trivy/02-privileged-with-restrictions-trivy-secret.json",
+      "sha256": "f96fac1918ea462af076de4fbe4eae930765949920b3d9b531cf68fe43f1e58d",
+      "bytes": 5011
+    }
+  ],
+  "session_id": "20261115-142820-386535Z-77b18b5c",
+  "run_id": "3d791e4b0d224dba94a6d503e9861c19",
+  "duration_seconds": 0.019961,
+  "finished_at": "2026-11-15T14:28:23.596425+00:00",
+  "exit_code": 0,
+  "status": "success",
+  "extra_output_dirs": []
+}

@@ -1,0 +1,520 @@
+{
+  "source_tool": "kubesec",
+  "scan_type": "kubernetes_manifest",
+  "run_id": "52b3e44337f344a7beccfa0fb812c465",
+  "target_directory": "/home/hung/thesis/manifests",
+  "manifest_count": 4,
+  "expected_files": [
+    {
+      "path": "/home/hung/thesis/manifests/hostpath-pod.yaml",
+      "relative_path": "hostpath-pod.yaml",
+      "sha256": "80649b7c8728cb657115da87dd351833586435ceba5be14599826a5b948fc187"
+    },
+    {
+      "path": "/home/hung/thesis/manifests/no-securitycontext-pod.yaml",
+      "relative_path": "no-securitycontext-pod.yaml",
+      "sha256": "8ab6496f7147d60c9ea841b9c1392ad773a45ab40f314eba4f04dcf15d47317f"
+    },
+    {
+      "path": "/home/hung/thesis/manifests/privileged-pod.yaml",
+      "relative_path": "privileged-pod.yaml",
+      "sha256": "7cab0df826ce07602889dd2d3b9a6351871f104a167783619ece19cceede534e"
+    },
+    {
+      "path": "/home/hung/thesis/manifests/secret-env-pod.yaml",
+      "relative_path": "secret-env-pod.yaml",
+      "sha256": "f097d84aca27e8b2494069dd06bce15df6bd639a387d98e3687bd5f0a77b5a97"
+    }
+  ],
+  "metadata": {
+    "tool": {
+      "name": "kubesec",
+      "executable": "/usr/local/bin/kubesec",
+      "version": "version unknown\ngit commit unknown\nbuild date unknown",
+      "version_exit_code": 0
+    },
+    "cwd": "/home/hung/thesis",
+    "input_snapshot": "before_scan",
+    "policy_note": "Không cố định policy/cache; kết quả có thể khác khi policy thay đổi."
+  },
+  "results": [
+    {
+      "source_tool": "kubesec",
+      "target_object": "hostpath-pod.yaml",
+      "target_path": "/home/hung/thesis/manifests/hostpath-pod.yaml",
+      "command": [
+        "kubesec",
+        "scan",
+        "/home/hung/thesis/manifests/hostpath-pod.yaml"
+      ],
+      "cwd": "/home/hung/thesis",
+      "started_at": "2026-11-15T02:51:20.220880+00:00",
+      "timeout_seconds": 300.0,
+      "exit_code": 0,
+      "stderr": "",
+      "finished_at": "2026-11-15T02:51:21.019741+00:00",
+      "duration_seconds": 0.798876,
+      "scan": [
+        {
+          "object": "Pod/hostpath-pod.security-lab",
+          "valid": true,
+          "fileName": "/home/hung/thesis/manifests/hostpath-pod.yaml",
+          "message": "Passed with a score of 7 points",
+          "score": 7,
+          "scoring": {
+            "passed": [
+              {
+                "id": "LimitsCPU",
+                "selector": "containers[] .resources .limits .cpu",
+                "reason": "Enforcing CPU limits prevents DOS via resource exhaustion",
+                "points": 1
+              },
+              {
+                "id": "LimitsMemory",
+                "selector": "containers[] .resources .limits .memory",
+                "reason": "Enforcing memory limits prevents DOS via resource exhaustion",
+                "points": 1
+              },
+              {
+                "id": "RequestsCPU",
+                "selector": "containers[] .resources .requests .cpu",
+                "reason": "Enforcing CPU requests aids a fair balancing of resources across the cluster",
+                "points": 1
+              },
+              {
+                "id": "RequestsMemory",
+                "selector": "containers[] .resources .requests .memory",
+                "reason": "Enforcing memory requests aids a fair balancing of resources across the cluster",
+                "points": 1
+              },
+              {
+                "id": "CapDropAny",
+                "selector": "containers[] .securityContext .capabilities .drop",
+                "reason": "Reducing kernel capabilities available to a container limits its attack surface",
+                "points": 1
+              },
+              {
+                "id": "CapDropAll",
+                "selector": "containers[] .securityContext .capabilities .drop | index(\"ALL\")",
+                "reason": "Drop all capabilities and add only those required to reduce syscall attack surface",
+                "points": 1
+              },
+              {
+                "id": "ReadOnlyRootFilesystem",
+                "selector": "containers[] .securityContext .readOnlyRootFilesystem == true",
+                "reason": "An immutable root filesystem can prevent malicious binaries being added to PATH and increase attack cost",
+                "points": 1
+              }
+            ],
+            "advise": [
+              {
+                "id": "ApparmorAny",
+                "selector": ".metadata .annotations .\"container.apparmor.security.beta.kubernetes.io/nginx\"",
+                "reason": "Well defined AppArmor policies may provide greater protection from unknown threats. WARNING: NOT PRODUCTION READY",
+                "points": 3
+              },
+              {
+                "id": "ServiceAccountName",
+                "selector": ".spec .serviceAccountName",
+                "reason": "Service accounts restrict Kubernetes API access and should be configured with least privilege",
+                "points": 3
+              },
+              {
+                "id": "SeccompAny",
+                "selector": ".metadata .annotations .\"container.seccomp.security.alpha.kubernetes.io/pod\"",
+                "reason": "Seccomp profiles set minimum privilege and secure against unknown threats",
+                "points": 1
+              },
+              {
+                "id": "RunAsNonRoot",
+                "selector": "containers[] .securityContext .runAsNonRoot == true",
+                "reason": "Force the running image to run as a non-root user to ensure least privilege",
+                "points": 1
+              },
+              {
+                "id": "RunAsUser",
+                "selector": "containers[] .securityContext .runAsUser -gt 10000",
+                "reason": "Run as a high-UID user to avoid conflicts with the host's user table",
+                "points": 1
+              }
+            ]
+          }
+        }
+      ],
+      "detected_at": "2026-11-15T02:51:21.019741+00:00",
+      "diagnostics_incomplete": false,
+      "execution_status": "success",
+      "status": "success",
+      "payload_valid": true,
+      "security_summary": {
+        "critical": 0,
+        "advise": 5,
+        "passed": 7
+      }
+    },
+    {
+      "source_tool": "kubesec",
+      "target_object": "no-securitycontext-pod.yaml",
+      "target_path": "/home/hung/thesis/manifests/no-securitycontext-pod.yaml",
+      "command": [
+        "kubesec",
+        "scan",
+        "/home/hung/thesis/manifests/no-securitycontext-pod.yaml"
+      ],
+      "cwd": "/home/hung/thesis",
+      "started_at": "2026-11-15T02:51:21.023265+00:00",
+      "timeout_seconds": 300.0,
+      "exit_code": 0,
+      "stderr": "",
+      "finished_at": "2026-11-15T02:51:21.946643+00:00",
+      "duration_seconds": 0.923375,
+      "scan": [
+        {
+          "object": "Pod/no-securitycontext-pod.security-lab",
+          "valid": true,
+          "fileName": "/home/hung/thesis/manifests/no-securitycontext-pod.yaml",
+          "message": "Passed with a score of 4 points",
+          "score": 4,
+          "scoring": {
+            "passed": [
+              {
+                "id": "LimitsCPU",
+                "selector": "containers[] .resources .limits .cpu",
+                "reason": "Enforcing CPU limits prevents DOS via resource exhaustion",
+                "points": 1
+              },
+              {
+                "id": "LimitsMemory",
+                "selector": "containers[] .resources .limits .memory",
+                "reason": "Enforcing memory limits prevents DOS via resource exhaustion",
+                "points": 1
+              },
+              {
+                "id": "RequestsCPU",
+                "selector": "containers[] .resources .requests .cpu",
+                "reason": "Enforcing CPU requests aids a fair balancing of resources across the cluster",
+                "points": 1
+              },
+              {
+                "id": "RequestsMemory",
+                "selector": "containers[] .resources .requests .memory",
+                "reason": "Enforcing memory requests aids a fair balancing of resources across the cluster",
+                "points": 1
+              }
+            ],
+            "advise": [
+              {
+                "id": "ApparmorAny",
+                "selector": ".metadata .annotations .\"container.apparmor.security.beta.kubernetes.io/nginx\"",
+                "reason": "Well defined AppArmor policies may provide greater protection from unknown threats. WARNING: NOT PRODUCTION READY",
+                "points": 3
+              },
+              {
+                "id": "ServiceAccountName",
+                "selector": ".spec .serviceAccountName",
+                "reason": "Service accounts restrict Kubernetes API access and should be configured with least privilege",
+                "points": 3
+              },
+              {
+                "id": "SeccompAny",
+                "selector": ".metadata .annotations .\"container.seccomp.security.alpha.kubernetes.io/pod\"",
+                "reason": "Seccomp profiles set minimum privilege and secure against unknown threats",
+                "points": 1
+              },
+              {
+                "id": "CapDropAny",
+                "selector": "containers[] .securityContext .capabilities .drop",
+                "reason": "Reducing kernel capabilities available to a container limits its attack surface",
+                "points": 1
+              },
+              {
+                "id": "CapDropAll",
+                "selector": "containers[] .securityContext .capabilities .drop | index(\"ALL\")",
+                "reason": "Drop all capabilities and add only those required to reduce syscall attack surface",
+                "points": 1
+              },
+              {
+                "id": "ReadOnlyRootFilesystem",
+                "selector": "containers[] .securityContext .readOnlyRootFilesystem == true",
+                "reason": "An immutable root filesystem can prevent malicious binaries being added to PATH and increase attack cost",
+                "points": 1
+              },
+              {
+                "id": "RunAsNonRoot",
+                "selector": "containers[] .securityContext .runAsNonRoot == true",
+                "reason": "Force the running image to run as a non-root user to ensure least privilege",
+                "points": 1
+              },
+              {
+                "id": "RunAsUser",
+                "selector": "containers[] .securityContext .runAsUser -gt 10000",
+                "reason": "Run as a high-UID user to avoid conflicts with the host's user table",
+                "points": 1
+              }
+            ]
+          }
+        }
+      ],
+      "detected_at": "2026-11-15T02:51:21.946643+00:00",
+      "diagnostics_incomplete": false,
+      "execution_status": "success",
+      "status": "success",
+      "payload_valid": true,
+      "security_summary": {
+        "critical": 0,
+        "advise": 8,
+        "passed": 4
+      }
+    },
+    {
+      "source_tool": "kubesec",
+      "target_object": "privileged-pod.yaml",
+      "target_path": "/home/hung/thesis/manifests/privileged-pod.yaml",
+      "command": [
+        "kubesec",
+        "scan",
+        "/home/hung/thesis/manifests/privileged-pod.yaml"
+      ],
+      "cwd": "/home/hung/thesis",
+      "started_at": "2026-11-15T02:51:21.949082+00:00",
+      "timeout_seconds": 300.0,
+      "exit_code": 2,
+      "stderr": "",
+      "finished_at": "2026-11-15T02:51:22.809532+00:00",
+      "duration_seconds": 0.860459,
+      "scan": [
+        {
+          "object": "Pod/privileged-pod.security-lab",
+          "valid": true,
+          "fileName": "/home/hung/thesis/manifests/privileged-pod.yaml",
+          "message": "Failed with a score of -30 points",
+          "score": -30,
+          "scoring": {
+            "critical": [
+              {
+                "id": "Privileged",
+                "selector": "containers[] .securityContext .privileged == true",
+                "reason": "Privileged containers can allow almost completely unrestricted host access",
+                "points": -30
+              },
+              {
+                "id": "AllowPrivilegeEscalation",
+                "selector": "containers[] .securityContext .allowPrivilegeEscalation == true",
+                "reason": "Ensure a non-root process can not gain more privileges",
+                "points": -7
+              }
+            ],
+            "passed": [
+              {
+                "id": "LimitsCPU",
+                "selector": "containers[] .resources .limits .cpu",
+                "reason": "Enforcing CPU limits prevents DOS via resource exhaustion",
+                "points": 1
+              },
+              {
+                "id": "LimitsMemory",
+                "selector": "containers[] .resources .limits .memory",
+                "reason": "Enforcing memory limits prevents DOS via resource exhaustion",
+                "points": 1
+              },
+              {
+                "id": "RequestsCPU",
+                "selector": "containers[] .resources .requests .cpu",
+                "reason": "Enforcing CPU requests aids a fair balancing of resources across the cluster",
+                "points": 1
+              },
+              {
+                "id": "RequestsMemory",
+                "selector": "containers[] .resources .requests .memory",
+                "reason": "Enforcing memory requests aids a fair balancing of resources across the cluster",
+                "points": 1
+              },
+              {
+                "id": "CapDropAny",
+                "selector": "containers[] .securityContext .capabilities .drop",
+                "reason": "Reducing kernel capabilities available to a container limits its attack surface",
+                "points": 1
+              },
+              {
+                "id": "CapDropAll",
+                "selector": "containers[] .securityContext .capabilities .drop | index(\"ALL\")",
+                "reason": "Drop all capabilities and add only those required to reduce syscall attack surface",
+                "points": 1
+              },
+              {
+                "id": "ReadOnlyRootFilesystem",
+                "selector": "containers[] .securityContext .readOnlyRootFilesystem == true",
+                "reason": "An immutable root filesystem can prevent malicious binaries being added to PATH and increase attack cost",
+                "points": 1
+              }
+            ],
+            "advise": [
+              {
+                "id": "ApparmorAny",
+                "selector": ".metadata .annotations .\"container.apparmor.security.beta.kubernetes.io/nginx\"",
+                "reason": "Well defined AppArmor policies may provide greater protection from unknown threats. WARNING: NOT PRODUCTION READY",
+                "points": 3
+              },
+              {
+                "id": "ServiceAccountName",
+                "selector": ".spec .serviceAccountName",
+                "reason": "Service accounts restrict Kubernetes API access and should be configured with least privilege",
+                "points": 3
+              },
+              {
+                "id": "SeccompAny",
+                "selector": ".metadata .annotations .\"container.seccomp.security.alpha.kubernetes.io/pod\"",
+                "reason": "Seccomp profiles set minimum privilege and secure against unknown threats",
+                "points": 1
+              },
+              {
+                "id": "RunAsNonRoot",
+                "selector": "containers[] .securityContext .runAsNonRoot == true",
+                "reason": "Force the running image to run as a non-root user to ensure least privilege",
+                "points": 1
+              },
+              {
+                "id": "RunAsUser",
+                "selector": "containers[] .securityContext .runAsUser -gt 10000",
+                "reason": "Run as a high-UID user to avoid conflicts with the host's user table",
+                "points": 1
+              }
+            ]
+          }
+        }
+      ],
+      "detected_at": "2026-11-15T02:51:22.809532+00:00",
+      "diagnostics_incomplete": false,
+      "execution_status": "success",
+      "status": "success_with_findings",
+      "payload_valid": true,
+      "security_summary": {
+        "critical": 2,
+        "advise": 5,
+        "passed": 7
+      }
+    },
+    {
+      "source_tool": "kubesec",
+      "target_object": "secret-env-pod.yaml",
+      "target_path": "/home/hung/thesis/manifests/secret-env-pod.yaml",
+      "command": [
+        "kubesec",
+        "scan",
+        "/home/hung/thesis/manifests/secret-env-pod.yaml"
+      ],
+      "cwd": "/home/hung/thesis",
+      "started_at": "2026-11-15T02:51:22.812811+00:00",
+      "timeout_seconds": 300.0,
+      "exit_code": 0,
+      "stderr": "",
+      "finished_at": "2026-11-15T02:51:23.638694+00:00",
+      "duration_seconds": 0.825888,
+      "scan": [
+        {
+          "object": "Pod/secret-env-pod.security-lab",
+          "valid": true,
+          "fileName": "/home/hung/thesis/manifests/secret-env-pod.yaml",
+          "message": "Passed with a score of 7 points",
+          "score": 7,
+          "scoring": {
+            "passed": [
+              {
+                "id": "LimitsCPU",
+                "selector": "containers[] .resources .limits .cpu",
+                "reason": "Enforcing CPU limits prevents DOS via resource exhaustion",
+                "points": 1
+              },
+              {
+                "id": "LimitsMemory",
+                "selector": "containers[] .resources .limits .memory",
+                "reason": "Enforcing memory limits prevents DOS via resource exhaustion",
+                "points": 1
+              },
+              {
+                "id": "RequestsCPU",
+                "selector": "containers[] .resources .requests .cpu",
+                "reason": "Enforcing CPU requests aids a fair balancing of resources across the cluster",
+                "points": 1
+              },
+              {
+                "id": "RequestsMemory",
+                "selector": "containers[] .resources .requests .memory",
+                "reason": "Enforcing memory requests aids a fair balancing of resources across the cluster",
+                "points": 1
+              },
+              {
+                "id": "CapDropAny",
+                "selector": "containers[] .securityContext .capabilities .drop",
+                "reason": "Reducing kernel capabilities available to a container limits its attack surface",
+                "points": 1
+              },
+              {
+                "id": "CapDropAll",
+                "selector": "containers[] .securityContext .capabilities .drop | index(\"ALL\")",
+                "reason": "Drop all capabilities and add only those required to reduce syscall attack surface",
+                "points": 1
+              },
+              {
+                "id": "ReadOnlyRootFilesystem",
+                "selector": "containers[] .securityContext .readOnlyRootFilesystem == true",
+                "reason": "An immutable root filesystem can prevent malicious binaries being added to PATH and increase attack cost",
+                "points": 1
+              }
+            ],
+            "advise": [
+              {
+                "id": "ApparmorAny",
+                "selector": ".metadata .annotations .\"container.apparmor.security.beta.kubernetes.io/nginx\"",
+                "reason": "Well defined AppArmor policies may provide greater protection from unknown threats. WARNING: NOT PRODUCTION READY",
+                "points": 3
+              },
+              {
+                "id": "ServiceAccountName",
+                "selector": ".spec .serviceAccountName",
+                "reason": "Service accounts restrict Kubernetes API access and should be configured with least privilege",
+                "points": 3
+              },
+              {
+                "id": "SeccompAny",
+                "selector": ".metadata .annotations .\"container.seccomp.security.alpha.kubernetes.io/pod\"",
+                "reason": "Seccomp profiles set minimum privilege and secure against unknown threats",
+                "points": 1
+              },
+              {
+                "id": "RunAsNonRoot",
+                "selector": "containers[] .securityContext .runAsNonRoot == true",
+                "reason": "Force the running image to run as a non-root user to ensure least privilege",
+                "points": 1
+              },
+              {
+                "id": "RunAsUser",
+                "selector": "containers[] .securityContext .runAsUser -gt 10000",
+                "reason": "Run as a high-UID user to avoid conflicts with the host's user table",
+                "points": 1
+              }
+            ]
+          }
+        }
+      ],
+      "detected_at": "2026-11-15T02:51:23.638694+00:00",
+      "diagnostics_incomplete": false,
+      "execution_status": "success",
+      "status": "success",
+      "payload_valid": true,
+      "security_summary": {
+        "critical": 0,
+        "advise": 5,
+        "passed": 7
+      }
+    }
+  ],
+  "detected_at": "2026-11-15T02:51:23.638915+00:00",
+  "status": "success",
+  "completed_count": 4,
+  "complete": true,
+  "successful_count": 4,
+  "partial_count": 0,
+  "failed_count": 0,
+  "execution_status": "success"
+}

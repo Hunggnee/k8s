@@ -11,9 +11,9 @@ Quét Kubernetes Manifest bằng:
     ~/thesis/manifests/
 
 Đầu ra:
-    ~/thesis/results/manifest/raw/kubesec/manifest-kubesec.json
-    ~/thesis/results/manifest/raw/trivy/manifest-trivy.json
-    ~/thesis/results/manifest/raw/trivy/manifest-trivy-secret.json
+    ~/thesis/results/manifest/<session>/raw/kubesec/manifest-kubesec.json
+    ~/thesis/results/manifest/<session>/raw/trivy/manifest-trivy.json
+    ~/thesis/results/manifest/<session>/raw/trivy/manifest-trivy-secret.json
 
 Thiết kế:
     - Không deploy manifest lên Kubernetes.
@@ -42,7 +42,17 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from report_module.sessions import (
+    session_entrypoint,
+    result_path,
+    output_directory as session_dir,
+    ensure_new_files,
+    record_inputs,
+)
 from report_module.paths import PROJECT_ROOT
+from report_module.provenance import trivy_results
+from report_module.common import new_run_id, version_snapshot, diagnostics_incomplete
+from report_module.contracts import validate_manifest_documents
 
 # kubesec trả exit code này khi manifest bị chấm điểm dưới ngưỡng
 # (tức là có finding), không phải khi scanner bị lỗi.
@@ -83,8 +93,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--result-dir",
         type=Path,
-        default=root / "results" / "manifest" / "raw",
-        help="Thư mục JSON thô, chứa kubesec/ và trivy/ (mặc định: <project>/results/manifest/raw).",
+        default=None,
+        help="Thư mục JSON thô, chứa kubesec/ và trivy/ (mặc định: <project>/results/manifest/<session>/raw).",
     )
 
     parser.add_argument(
@@ -201,6 +211,7 @@ def reproducibility(tool: str, target: Path) -> dict[str, Any]:
         "policy_note": "Không cố định policy/cache; kết quả có thể khác khi policy thay đổi.",
     }
     if tool == "trivy":
+        metadata['database_snapshot'] = version_snapshot(['trivy', 'version', '--format', 'json'])
         safe_names = ("TRIVY_SEVERITY", "TRIVY_EXIT_CODE", "TRIVY_SKIP_FILES",
                       "TRIVY_SKIP_DIRS", "TRIVY_SCANNERS")
         metadata["environment"] = {key: os.environ[key] for key in safe_names if key in os.environ}
@@ -240,7 +251,7 @@ def write_json_atomic(output_file: Path, document: dict[str, Any]) -> None:
 
 
 def kubesec_scan_is_valid(scan: Any) -> bool:
-    return isinstance(scan, list) and bool(scan) and all(
+    valid = isinstance(scan, list) and bool(scan) and all(
         isinstance(item, dict) and item.get("valid") is True
         and isinstance(item.get("object"), str) and bool(item["object"])
         and isinstance(item.get("scoring"), dict)
@@ -248,26 +259,22 @@ def kubesec_scan_is_valid(scan: Any) -> bool:
                 for group in item["scoring"].values())
         for item in scan
     )
+    if valid:
+        try:
+            validate_manifest_documents({'results': [{'scan': scan}]}, {}, {})
+        except ValueError:
+            return False
+    return valid
 
 
 def trivy_result_is_valid(result: Any) -> bool:
-    # Không có Results / Results=null hợp lệ khi không có đối tượng được báo cáo.
+    # Missing/null Results are valid; malformed collections are never a clean scan.
     if not isinstance(result, dict) or type(result.get("SchemaVersion")) is not int:
         return False
-    results = result.get("Results")
-    if results is None:
-        return True
-    if not isinstance(results, list):
+    try:
+        return all(isinstance(item.get("Target"), str) for item in trivy_results(result))
+    except ValueError:
         return False
-    for item in results:
-        if not isinstance(item, dict) or not isinstance(item.get("Target"), str):
-            return False
-        for field in ("Misconfigurations", "Secrets"):
-            values = item.get(field)
-            if values is not None and (not isinstance(values, list)
-                                      or not all(isinstance(x, dict) for x in values)):
-                return False
-    return True
 
 
 def attach_payload(record: dict[str, Any], execution: dict[str, Any], field: str) -> None:
@@ -296,24 +303,23 @@ def classify(record: dict[str, Any], tool: str) -> bool:
         elif not valid:
             record["error_type"] = "invalid_output"
     ok = not record.get("error_type")
-    record["execution_status"] = "success" if ok else "error"
-    record["status"] = ("success_with_findings" if ok and tool == "kubesec"
+    partial = ok and diagnostics_incomplete(record.get('stderr'))
+    record['diagnostics_incomplete'] = partial
+    record["execution_status"] = 'partial' if partial else "success" if ok else "error"
+    record["status"] = ('partial' if partial else "success_with_findings" if ok and tool == "kubesec"
                         and record["exit_code"] == KUBESEC_FINDING_EXIT_CODE
                         else "success" if ok else "error")
     record["payload_valid"] = valid
-    return ok
+    return ok and not partial
 
 
 def scan_with_kubesec(
     manifest_files: list[Path], output_file: Path, *, timeout: float = 300.0,
 ) -> bool:
     print("\n[1/3] Quét Kubernetes Manifest bằng kubesec")
-    if not check_tool("kubesec"):
-        print("[ERROR] Không tìm thấy kubesec trong PATH.")
-        return False
     base = manifest_files[0].parent if manifest_files else Path.cwd()
     document: dict[str, Any] = {
-        "source_tool": "kubesec", "scan_type": "kubernetes_manifest",
+        "source_tool": "kubesec", "scan_type": "kubernetes_manifest", "run_id": new_run_id(),
         "target_directory": str(base), "manifest_count": len(manifest_files),
         "expected_files": input_inventory(manifest_files, base),
         "metadata": reproducibility("kubesec", base), "results": [],
@@ -333,11 +339,16 @@ def scan_with_kubesec(
                       for group in ("critical", "advise", "passed")}
             record["security_summary"] = counts
         else:
-            print(f"    [ERROR] {record['error_type']} (exit code: {record['exit_code']})")
+            print(f"    [WARN/ERROR] {record.get('error_type') or 'partial diagnostics'} (exit code: {record['exit_code']})")
         document["results"].append(record)
         document.update(detected_at=utc_now(), status="error" if failed else "success",
                         completed_count=len(document["results"]),
                         complete=len(document["results"]) == len(manifest_files))
+        document['successful_count'] = sum(r['execution_status'] == 'success' for r in document['results'])
+        document['partial_count'] = sum(r['execution_status'] == 'partial' for r in document['results'])
+        document['failed_count'] = sum(r['execution_status'] == 'error' for r in document['results'])
+        document['execution_status'] = ('partial' if document['partial_count'] or (document['failed_count'] and document['successful_count']) else 'error' if failed else 'success')
+        document['status'] = document['execution_status']
         # Checkpoint sau từng file: lỗi file sau không làm mất bằng chứng file trước.
         write_json_atomic(output_file, document)
     print(f"  -> Output: {output_file}")
@@ -377,14 +388,16 @@ def scan_trivy(
     timeout: float, manifest_files: list[Path] | None,
 ) -> bool:
     print("\n[3/3] Quét secret bằng Trivy" if secret else "\n[2/3] Quét Trivy config")
-    if not check_tool("trivy"):
-        print("[ERROR] Không tìm thấy trivy trong PATH.")
-        return False
     files = manifest_files if manifest_files is not None else (
         [target] if target.is_file() else discover_manifests(target))
     base = target.parent if target.is_file() else target
+    if target.is_dir():
+        # Trivy traverses directories recursively; inventory must describe that
+        # real scope, while Kubesec retains its direct YAML file list.
+        files = sorted(p for p in target.rglob('*') if p.is_file() and not p.is_symlink()
+                       and (secret or p.suffix.lower() in ('.yaml', '.yml')))
     document: dict[str, Any] = {
-        "source_tool": "trivy",
+        "source_tool": "trivy", "run_id": new_run_id(),
         "scan_type": "kubernetes_manifest_secret" if secret else "kubernetes_manifest",
         "target_object": target.name, "target_path": str(target),
         "expected_files": input_inventory(files, base),
@@ -394,6 +407,7 @@ def scan_trivy(
     command = (["trivy", "fs", "--scanners", "secret", "--format", "json", str(target)]
                if secret else ["trivy", "config", "--format", "json", str(target)])
     attach_payload(document, execute(command, timeout), "trivy_result")
+    document['metadata']['database_after'] = version_snapshot(['trivy', 'version', '--format', 'json'])
     ok = classify(document, "trivy")
     if ok:
         field = "Secrets" if secret else "Misconfigurations"
@@ -407,7 +421,7 @@ def scan_trivy(
     document["coverage"] = trivy_coverage(target, files, document.get("trivy_result"), secret=secret)
     write_json_atomic(output_file, document)
     if not ok:
-        print(f"  [ERROR] {document['error_type']} (exit code: {document['exit_code']})")
+        print(f"  [WARN/ERROR] {document.get('error_type') or 'partial diagnostics'} (exit code: {document['exit_code']})")
     print(f"  -> Output: {output_file}")
     return ok
 
@@ -426,6 +440,7 @@ def scan_secrets_with_trivy(
     return scan_trivy(target, output_file, secret=True, timeout=timeout, manifest_files=manifest_files)
 
 
+@session_entrypoint("scan-manifest")
 def main() -> int:
     args = parse_args()
 
@@ -433,7 +448,7 @@ def main() -> int:
         print("[ERROR] Không thể dùng đồng thời --kubesec-only và --trivy-only.")
         return 2
 
-    result_dir = args.result_dir.expanduser().resolve()
+    result_dir = session_dir(args.result_dir) if args.result_dir else result_path("manifest", "raw")
 
     # Không có positional argument -> giữ nguyên chế độ quét toàn bộ thư mục.
     # Có positional argument -> chỉ quét đúng một YAML/YML.
@@ -475,6 +490,8 @@ def main() -> int:
         trivy_output = output_base / "trivy" / "manifest-trivy.json"
         trivy_secret_output = output_base / "trivy" / "manifest-trivy-secret.json"
 
+    ensure_new_files(kubesec_output, trivy_output, trivy_secret_output)
+    record_inputs(*manifest_files)
     print("=" * 68)
     print(" Kubernetes Manifest Security Scanner")
     print("=" * 68)
@@ -527,7 +544,11 @@ def main() -> int:
         print(f"Trivy secret : {'OK' if secret_ok else 'ERROR'} -> {trivy_secret_output}")
 
     print("=" * 68)
-    return 0 if (kubesec_ok and trivy_ok and secret_ok) else 1
+    states = [ok for enabled, ok in ((run_kubesec, kubesec_ok), (run_trivy, trivy_ok), (run_secret, secret_ok)) if enabled]
+    for enabled, path in ((run_kubesec, kubesec_output), (run_trivy, trivy_output), (run_secret, trivy_secret_output)):
+        if enabled and path.is_file() and json.loads(path.read_text()).get('execution_status') == 'partial':
+            return 3
+    return 0 if all(states) else 3 if any(states) else 1
 
 
 if __name__ == "__main__":

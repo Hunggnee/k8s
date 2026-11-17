@@ -1,0 +1,80 @@
+{
+  "schema": "output-session/2",
+  "session_id": "20261115-123001-994806Z-acd0c570",
+  "run_id": "91bf4b419dc141249d4330e520182835",
+  "kind": "health-check",
+  "timezone": "UTC",
+  "started_at": "2026-11-15T12:30:01.994897+00:00",
+  "finished_at": "2026-11-15T12:30:02.122235+00:00",
+  "status": "error",
+  "exit_code": 1,
+  "command": [
+    "/home/hung/thesis/health_check.sh"
+  ],
+  "results_dir": "/home/hung/thesis/results/k8s/20261115-123001-994806Z-acd0c570",
+  "reports_dir": "/home/hung/thesis/reports/k8s/20261115-123001-994806Z-acd0c570",
+  "families": [
+    "k8s",
+    "kube-hunter"
+  ],
+  "results_dirs": {
+    "k8s": "/home/hung/thesis/results/k8s/20261115-123001-994806Z-acd0c570",
+    "kube-hunter": "/home/hung/thesis/results/kube-hunter/20261115-123001-994806Z-acd0c570"
+  },
+  "reports_dirs": {
+    "k8s": "/home/hung/thesis/reports/k8s/20261115-123001-994806Z-acd0c570",
+    "kube-hunter": "/home/hung/thesis/reports/kube-hunter/20261115-123001-994806Z-acd0c570"
+  },
+  "output_roots": [
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/k8s/20261115-123001-994806Z-acd0c570"
+    },
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/kube-hunter/20261115-123001-994806Z-acd0c570"
+    },
+    {
+      "area": "reports",
+      "path": "/home/hung/thesis/reports/k8s/20261115-123001-994806Z-acd0c570"
+    },
+    {
+      "area": "reports",
+      "path": "/home/hung/thesis/reports/kube-hunter/20261115-123001-994806Z-acd0c570"
+    },
+    {
+      "area": "history",
+      "path": "/home/hung/thesis/history/20261115-123001-994806Z-acd0c570"
+    }
+  ],
+  "stages": [],
+  "artifacts": [
+    {
+      "area": "history",
+      "path": "/home/hung/thesis/history/20261115-123001-994806Z-acd0c570/pipeline.log",
+      "relative_path": "pipeline.log",
+      "sha256": "aa018ca1af667a33cc5f74c1f67c31e573531ec2392e8f87ea397ac3a9a05971",
+      "bytes": 340
+    }
+  ],
+  "checksum_note": "SHA256SUMS excludes session manifests/checksums and unfinished .tmp files; empty means no artifacts in this root.",
+  "duration_seconds": 0.127338,
+  "context": {
+    "k8s": {
+      "target": "",
+      "scope": "cluster",
+      "summary": "",
+      "coverage": "unknown",
+      "scan_status": "unknown",
+      "source_session_id": ""
+    },
+    "kube-hunter": {
+      "target": "",
+      "scope": "remote-nodes",
+      "summary": "",
+      "coverage": "unknown",
+      "scan_status": "unknown",
+      "source_session_id": ""
+    }
+  }
+}

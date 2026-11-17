@@ -5,22 +5,22 @@ report_manifest.py
 Đọc output JSON của scanner Manifest và sinh báo cáo HTML/PDF.
 
 Input mặc định:
-  results/manifest/raw/kubesec/manifest-kubesec.json
-  results/manifest/raw/trivy/manifest-trivy.json
-  results/manifest/raw/trivy/manifest-trivy-secret.json   (tùy chọn)
+  results/manifest/<session>/raw/kubesec/manifest-kubesec.json
+  results/manifest/<session>/raw/trivy/manifest-trivy.json
+  results/manifest/<session>/raw/trivy/manifest-trivy-secret.json   (tùy chọn)
 
 Output mặc định:
-  reports/manifest/manifest_report.html
-  reports/manifest/manifest_report.pdf
+  reports/manifest/<session>/manifest_report.html
+  reports/manifest/<session>/manifest_report.pdf
 
 Chế độ chỉ định file cụ thể (logic báo cáo giữ nguyên):
   --json FILE     Dùng đúng file JSON chỉ định thay vì đọc cả thư mục kết quả.
                   Tự nhận diện kubesec / trivy config / trivy secret; có thể
                   lặp lại tối đa 3 lần (mỗi loại một file).
-  --output FILE   Ghi đúng file đầu ra (.pdf hoặc .html), không sinh thêm file khác.
+  --output FILE   Lưu tên file đầu ra (.pdf hoặc .html) trong thư mục timestamp.
 
 Ví dụ:
-  python3 report_module/generators/report_manifest.py --json results/manifest/raw/trivy/manifest-trivy.json --output out/trivy_only.pdf
+  python3 report_module/generators/report_manifest.py --json results/manifest/<session>/raw/trivy/manifest-trivy.json --output out/trivy_only.pdf
 
 Lưu ý:
 - Script này CHỈ làm reporting, không chạy kubesec/trivy.
@@ -34,6 +34,7 @@ Lưu ý:
 from __future__ import annotations
 
 import argparse
+import csv
 import html
 import json
 import shutil
@@ -45,8 +46,21 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from report_module.paths import PROJECT_ROOT, REPORTS_DIR, RESULTS_DIR
+from report_module.sessions import (
+    session_entrypoint,
+    report_path,
+    output_directory as session_dir,
+    output_file as session_file,
+    latest_result_dir,
+    ensure_new_files,
+    record_inputs,
+)
+from report_module.paths import PROJECT_ROOT
+from report_module.presentation import enhance_report
 from report_module.common import render_pdf_atomic, provenance_html, read_scan_metadata, validate_hunter_payload
+from report_module.provenance import (
+    object_array, trivy_results as checked_trivy_results, references_html, references_json, raw_reference, raw_source,
+)
 from urllib.parse import urlparse
 
 
@@ -61,9 +75,15 @@ KUBESEC_OK_EXIT_CODES = {0, 2}
 # -----------------------------------------------------------------------------
 
 
+from report_module.contracts import validate_manifest_documents, validate_manifest_normalized
+from report_module.privacy import sanitized, secret_values, redact_text, csv_safe
+from report_module.provenance import verify_references
+from report_module.normalize.normalize_manifest import normalize as normalize_manifest
+
+
 def esc(value: Any) -> str:
     """Escape dữ liệu trước khi chèn vào HTML."""
-    return html.escape("" if value is None else str(value))
+    return html.escape(redact_text("" if value is None else str(value)))
 
 
 def project_root() -> Path:
@@ -76,6 +96,8 @@ def parse_args() -> argparse.Namespace:
         description="Sinh báo cáo HTML/PDF từ kết quả scan Kubernetes Manifest."
     )
     parser.add_argument("--normalized", type=Path, help="JSON manifest-normalized/1; dùng dữ liệu đã chuẩn hóa để tạo PDF")
+    parser.add_argument("--csv-dir", type=Path, help="Thư mục chứa CSV Trivy config, secret và Kubesec (mặc định: cùng báo cáo).")
+    parser.add_argument("--no-csv", action="store_true", help="Không xuất CSV.")
     parser.add_argument(
         "manifest",
         nargs="?",
@@ -89,7 +111,7 @@ def parse_args() -> argparse.Namespace:
         "--result-dir",
         type=Path,
         default=None,
-        help="Thư mục chứa output kubesec/trivy (mặc định: <project>/results/manifest/raw).",
+        help="Thư mục chứa output kubesec/trivy (mặc định: <project>/results/manifest/<session>/raw).",
     )
     parser.add_argument(
         "--output-dir",
@@ -112,7 +134,7 @@ def parse_args() -> argparse.Namespace:
         "--output",
         type=Path,
         metavar="FILE",
-        help="Đường dẫn file đầu ra cụ thể (.pdf hoặc .html); chỉ ghi đúng file này.",
+        help="Đường dẫn file đầu ra cụ thể (.pdf hoặc .html); lưu tên file này trong thư mục timestamp.",
     )
     parser.add_argument(
         "--no-pdf",
@@ -132,6 +154,8 @@ def parse_args() -> argparse.Namespace:
 
     if args.json_files and args.result_dir is not None:
         parser.error("--json không dùng cùng --result-dir.")
+    if args.csv_dir is not None and args.no_csv:
+        parser.error("--csv-dir không dùng cùng --no-csv.")
     if args.output is not None:
         if args.output_dir is not None:
             parser.error("--output không dùng cùng --output-dir.")
@@ -221,12 +245,12 @@ def load_explicit_inputs(paths: list[Path]) -> dict[str, tuple[Path, dict[str, A
 
 def kubesec_records(data: dict[str, Any]) -> list[dict[str, Any]]:
     records = data.get("results")
-    return [x for x in records if isinstance(x, dict)] if isinstance(records, list) else []
+    return object_array(records, "kubesec.results")
 
 
 def kubesec_scans(record: dict[str, Any]) -> list[dict[str, Any]]:
     values = record.get("scan")
-    return [x for x in values if isinstance(x, dict)] if isinstance(values, list) else []
+    return object_array(values, "kubesec.scan")
 
 
 def kubesec_resource_records(data: dict[str, Any]) -> list[dict[str, Any]]:
@@ -265,6 +289,8 @@ def trivy_execution_state(data: dict[str, Any]) -> str:
         return "NO INPUT"
     if data.get("execution_unknown"):
         return "UNKNOWN"
+    if data.get('execution_status') == 'partial' or data.get('status') == 'partial':
+        return 'PARTIAL' if data.get('payload_valid') is True and not data.get('error_type') else 'ERROR'
     if (data.get("exit_code") != 0 or data.get("error_type")
             or data.get("status", "success") != "success"
             or data.get("execution_status", "success") != "success"
@@ -310,11 +336,12 @@ def expected_targets(data: dict[str, Any]) -> set[str]:
 
 
 def trivy_results(data: dict[str, Any]) -> list[dict[str, Any]]:
-    result = data.get("trivy_result")
-    if not isinstance(result, dict):
+    result = data.get('trivy_result')
+    if result is None:
+        if data.get('status') in ('success', 'success_with_findings'):
+            raise ValueError('Trivy success nhưng thiếu payload')
         return []
-    values = result.get("Results")
-    return [x for x in values if isinstance(x, dict)] if isinstance(values, list) else []
+    return checked_trivy_results(result)
 
 
 def trivy_findings(data: dict[str, Any]) -> list[dict[str, Any]]:
@@ -326,6 +353,8 @@ def trivy_findings(data: dict[str, Any]) -> list[dict[str, Any]]:
             continue
         for item in misconfigs:
             if not isinstance(item, dict):
+                continue
+            if str(item.get('Status') or 'FAIL').upper() != 'FAIL':
                 continue
             finding = dict(item)
             finding["_target"] = target
@@ -434,7 +463,7 @@ def kubesec_table(data: dict[str, Any]) -> str:
 
 def kubesec_item_rows(items: Any) -> str:
     if not isinstance(items, list) or not items:
-        return '<tr><td colspan="4" class="muted">Không có dữ liệu.</td></tr>'
+        return '<tr><td colspan="5" class="muted">Không có dữ liệu.</td></tr>'
 
     rows: list[str] = []
     for item in items:
@@ -446,9 +475,10 @@ def kubesec_item_rows(items: Any) -> str:
             f"<td><code>{esc(item.get('selector'))}</code></td>"
             f"<td>{esc(item.get('reason'))}</td>"
             f"<td>{esc(item.get('points'))}</td>"
+            f"<td>{references_html(item.get('_raw_refs'))}</td>"
             "</tr>"
         )
-    return "".join(rows) or '<tr><td colspan="4" class="muted">Không có dữ liệu.</td></tr>'
+    return "".join(rows) or '<tr><td colspan="5" class="muted">Không có dữ liệu.</td></tr>'
 
 
 def kubesec_details(data: dict[str, Any]) -> str:
@@ -470,13 +500,13 @@ def kubesec_details(data: dict[str, Any]) -> str:
 <p><b>Execution:</b> {badge('SUCCESS' if kubesec_execution_ok(record) else 'ERROR', 'ok' if kubesec_execution_ok(record) else 'danger')}
 &nbsp; <b>Error type:</b> {esc(record.get('error_type', '-'))}</p>
 <h4>Kubesec critical ({len(critical)})</h4>
-<table><thead><tr><th>ID</th><th>Selector</th><th>Reason</th><th>Points</th></tr></thead>
+<table><thead><tr><th>ID</th><th>Selector</th><th>Reason</th><th>Points</th><th>Tham chiếu raw</th></tr></thead>
 <tbody>{kubesec_item_rows(critical)}</tbody></table>
 <h4>Passed checks ({len(passed)})</h4>
-<table><thead><tr><th>ID</th><th>Selector</th><th>Reason</th><th>Points</th></tr></thead>
+<table><thead><tr><th>ID</th><th>Selector</th><th>Reason</th><th>Points</th><th>Tham chiếu raw</th></tr></thead>
 <tbody>{kubesec_item_rows(passed)}</tbody></table>
 <h4>Advice ({len(advice)})</h4>
-<table><thead><tr><th>ID</th><th>Selector</th><th>Reason</th><th>Points</th></tr></thead>
+<table><thead><tr><th>ID</th><th>Selector</th><th>Reason</th><th>Points</th><th>Tham chiếu raw</th></tr></thead>
 <tbody>{kubesec_item_rows(advice)}</tbody></table>
 </div>
 </details>
@@ -558,6 +588,7 @@ def trivy_details(data: dict[str, Any]) -> str:
 <tr><th>Description</th><td>{esc(finding.get('Description'))}</td></tr>
 <tr><th>Resolution</th><td>{esc(finding.get('Resolution'))}</td></tr>
 <tr><th>Source lines</th><td>{esc(line_info)}</td></tr>
+<tr><th>Tham chiếu raw</th><td>{references_html(finding.get('_raw_refs'))}</td></tr>
 </table>
 {trivy_references(finding.get('References'))}
 </div>
@@ -605,6 +636,7 @@ def secret_table(data: dict[str, Any]) -> str:
             f"<td>{esc(finding.get('Title'))}</td>"
             f"<td>{esc(finding.get('Category'))}</td>"
             f"<td>{esc(secret_line_info(finding))}</td>"
+            f"<td>{references_html(finding.get('_raw_refs'))}</td>"
             "</tr>"
         )
 
@@ -640,6 +672,7 @@ def secret_details(data: dict[str, Any]) -> str:
 <tr><th>Category</th><td>{esc(finding.get('Category'))}</td></tr>
 <tr><th>Line</th><td>{esc(secret_line_info(finding))}</td></tr>
 <tr><th>Match</th><td>Đã lược bỏ giá trị secret.</td></tr>
+<tr><th>Tham chiếu raw</th><td>{references_html(finding.get('_raw_refs'))}</td></tr>
 </table>
 {secret_code_block(finding)}
 </div>
@@ -864,6 +897,7 @@ def metadata_section(kubesec: dict[str, Any], trivy: dict[str, Any], secret: dic
         tool = metadata.get("tool") if isinstance(metadata.get("tool"), dict) else {}
         rows = []
         values = {
+            "Scan run ID được ghi trong raw": data.get('run_id') or 'Chưa có bằng chứng',
             "Scan timestamp (UTC)": data.get("detected_at", "N/A"),
             "Status / execution_status": f"{data.get('status', 'N/A')} / {data.get('execution_status', 'N/A')}",
             "Complete / completed / expected": f"{data.get('complete', 'N/A')} / {data.get('completed_count', 'N/A')} / {data.get('manifest_count', 'N/A')}",
@@ -937,6 +971,9 @@ def build_html(
     Phần đầu ưu tiên thống kê và finding quan trọng; dữ liệu chi tiết scanner
     được giữ ở phụ lục để không làm PDF chính dài và khó đọc.
     """
+    validate_manifest_documents(kubesec, trivy, secret)
+    known = secret_values([kubesec, trivy, secret])
+    kubesec, trivy, secret = [sanitized(doc, known) for doc in (kubesec, trivy, secret)]
     k_records = kubesec_records(kubesec)
     k_resources = kubesec_resource_records(kubesec)
     findings = trivy_findings(trivy)
@@ -1230,8 +1267,73 @@ Toàn bộ mô tả/khuyến nghị chi tiết và dữ liệu scanner được 
 # -----------------------------------------------------------------------------
 
 
-def make_pdf(html_text: str, pdf_path: Path) -> bool:
-    return render_pdf_atomic(html_text, pdf_path)
+MANIFEST_CSV_FIELDS = (
+    "scanner", "finding_type", "manifest", "resource", "scope", "container", "check_id",
+    "severity", "status", "kubesec_group", "kubesec_score", "selector", "message", "resolution",
+    "start_line", "end_line", "occurrences", "raw_references", "scan_run_id", "processing_run_id",
+)
+
+
+def manifest_csv_rows(kubesec, config, secret, *, normalized=None, sources=None):
+    """Export checks separately from Trivy findings; never export secret values/code."""
+    sources = sources or {}
+    canonical = {}
+    for row in (normalized or {}).get("misconfigs", []) + (normalized or {}).get("secrets", []):
+        for ref in row.get("raw_refs", []):
+            canonical[(ref.get("file"), ref.get("json_pointer"))] = row
+    rows = {"kubesec": [], "trivy_config": [], "trivy_secret": []}
+    for record_index, record in enumerate(object_array(kubesec.get("results"), "kubesec.results")):
+        for scan_index, scan in enumerate(object_array(record.get("scan"), "kubesec.scan")):
+            for group, checks in (scan.get("scoring") or {}).items():
+                for check_index, check in enumerate(object_array(checks, "kubesec.scoring." + group)):
+                    refs = check.get("_raw_refs") or []
+                    if not refs and sources.get("kubesec"):
+                        refs = [raw_reference(sources["kubesec"], "results", record_index,
+                                              "scan", scan_index, "scoring", group, check_index)]
+                    rows["kubesec"].append({
+                        "scanner": "kubesec", "finding_type": "check", "manifest": record.get("target_object", ""),
+                        "resource": scan.get("object", ""), "scope": "resource", "check_id": check.get("id", ""),
+                        "kubesec_group": group, "kubesec_score": scan.get("score", ""),
+                        "status": record.get("status", "unknown"), "selector": check.get("selector", ""),
+                        "message": check.get("reason", ""), "occurrences": 1, "raw_references": references_json(refs)})
+    for name, document, field in (("trivy_config", config, "Misconfigurations"), ("trivy_secret", secret, "Secrets")):
+        for result_index, result in enumerate(trivy_results(document)):
+            for finding_index, finding in enumerate(object_array(result.get(field), field)):
+                if field == "Misconfigurations" and str(finding.get("Status") or "FAIL").upper() != "FAIL":
+                    continue
+                refs = finding.get("_raw_refs") or []
+                if not refs and sources.get(name):
+                    refs = [raw_reference(sources[name], "Results", result_index, field, finding_index)]
+                context = canonical.get((refs[0].get("file"), refs[0].get("json_pointer")), {}) if refs else {}
+                cause = finding.get("CauseMetadata") or {}
+                rows[name].append({
+                    "scanner": "trivy", "finding_type": "secret" if field == "Secrets" else "misconfiguration",
+                    "manifest": result.get("Target", ""), "resource": context.get("resource") or cause.get("Resource", ""),
+                    "scope": context.get("scope", ""), "container": context.get("container", ""),
+                    "check_id": finding.get("ID") or finding.get("RuleID", ""),
+                    "severity": finding.get("Severity", "UNKNOWN"), "status": finding.get("Status", "reported"),
+                    "message": finding.get("Title", "") if field == "Secrets" else finding.get("Message", ""),
+                    "resolution": finding.get("Resolution", "") if field == "Misconfigurations" else "",
+                    "start_line": cause.get("StartLine", finding.get("StartLine", "")),
+                    "end_line": cause.get("EndLine", finding.get("EndLine", "")),
+                    "occurrences": len(refs) or 1, "raw_references": references_json(refs)})
+    for group_rows in rows.values():
+        for row in group_rows:
+            row['scan_run_id'] = (normalized or {}).get('scan_run_id')
+            row['processing_run_id'] = (normalized or {}).get('processing_run_id') or (normalized or {}).get('run_id')
+    return rows
+
+
+def write_manifest_csv(path, rows):
+    with path.open("w", encoding="utf-8-sig", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=MANIFEST_CSV_FIELDS)
+        writer.writeheader()
+        for row in rows:
+            writer.writerow({key: csv_safe(row.get(key, "")) for key in MANIFEST_CSV_FIELDS})
+
+
+def make_pdf(html_text: str, pdf_path: Path, *, source_ids=None) -> bool:
+    return render_pdf_atomic(html_text, pdf_path, source_ids=source_ids)
 
 
 # -----------------------------------------------------------------------------
@@ -1245,6 +1347,15 @@ def input_label(path: Path | None, loaded: bool) -> str:
     return str(path) if loaded else f"NOT FOUND ({path})"
 
 
+def load_normalized(path: Path) -> dict[str, Any]:
+    data = load_json(path)
+    validate_manifest_normalized(data)
+    data = sanitized(data)
+    data['evidence_verification'] = verify_references(data)
+    return data
+
+
+@session_entrypoint("report-manifest")
 def main() -> int:
     args = parse_args()
     explicit = bool(args.json_files)
@@ -1256,9 +1367,7 @@ def main() -> int:
     normalized = None
     try:
         if args.normalized is not None:
-            normalized = load_json(args.normalized)
-            if normalized.get("schema") != "manifest-normalized/1":
-                raise ValueError("Cần JSON manifest-normalized/1")
+            normalized = load_normalized(args.normalized)
             inputs = normalized["report_inputs"]
             kubesec, trivy, secret = (inputs[name] for name in ("kubesec", "trivy", "secret"))
             kubesec_path = trivy_path = secret_path = args.normalized
@@ -1269,7 +1378,7 @@ def main() -> int:
                 raise FileNotFoundError(f"Không tìm thấy Manifest: {manifest}")
             if manifest.suffix.lower() not in {".yaml", ".yml"}:
                 raise ValueError(f"Manifest phải có đuôi .yaml hoặc .yml: {manifest}")
-            result_dir = (RESULTS_DIR / "manifest" / "raw").resolve()
+            result_dir = latest_result_dir("manifest", "raw")
             stem = manifest.stem
             kubesec_path = result_dir / "kubesec" / f"{stem}-kubesec.json"
             trivy_path = result_dir / "trivy" / f"{stem}-trivy.json"
@@ -1286,7 +1395,7 @@ def main() -> int:
             used = [p for p in (kubesec_path, trivy_path, secret_path) if p is not None]
             source_names = [p.name for p in dict.fromkeys(used)]
         else:
-            result_dir = (args.result_dir or RESULTS_DIR / "manifest" / "raw").expanduser().resolve()
+            result_dir = args.result_dir.expanduser().resolve() if args.result_dir else latest_result_dir("manifest", "raw")
             kubesec_path = result_dir / "kubesec" / "manifest-kubesec.json"
             trivy_path = result_dir / "trivy" / "manifest-trivy.json"
             secret_path = result_dir / "trivy" / "manifest-trivy-secret.json"
@@ -1297,32 +1406,81 @@ def main() -> int:
         print(f"[ERROR] {exc}", file=sys.stderr)
         return 1
 
+    try:
+        if normalized is None:
+            sources = []
+            for name, path in (('kubesec', kubesec_path), ('trivy', trivy_path), ('secret', secret_path)):
+                if path is not None and path.is_file():
+                    original = load_json(path)
+                    sources.append({'path': str(path.resolve()), 'sha256': raw_source(path)['sha256'],
+                                    'payload_prefix': ['trivy_result'] if 'trivy_result' in original else []})
+                else:
+                    sources.append({})
+            normalized = normalize_manifest(kubesec, trivy, secret, source_files=sources)
+            validate_manifest_normalized(normalized)
+            normalized['evidence_verification'] = verify_references(normalized)
+            kubesec, trivy, secret = [normalized['report_inputs'][key] for key in ('kubesec', 'trivy', 'secret')]
+    except ValueError as exc:
+        print('[ERROR] ' + redact_text(exc), file=sys.stderr)
+        return 1
+    result_code = 3 if (kubesec.get('status') in ('error', 'partial') or kubesec.get('complete') is False
+                        or any(trivy_execution_state(d) in ('ERROR', 'PARTIAL') for d in (trivy, secret) if d)) else 0
+    record_inputs(kubesec_path, trivy_path, secret_path)
+
     # ---- Xác định file đầu ra -----------------------------------------------
     # None = không sinh định dạng đó.
     html_path: Path | None
     pdf_path: Path | None
+    csv_dir = session_dir(args.csv_dir) if args.csv_dir else None
     if args.output is not None:
-        out = args.output.expanduser().resolve()
+        out = session_file(args.output)
         out.parent.mkdir(parents=True, exist_ok=True)
+        stem = out.stem
         if out.suffix.lower() == ".pdf":
             html_path, pdf_path = None, out
         else:
             html_path, pdf_path = out, None
     else:
-        output_dir = (args.output_dir or REPORTS_DIR / "manifest").expanduser().resolve()
+        output_dir = session_dir(args.output_dir) if args.output_dir else report_path("manifest")
         output_dir.mkdir(parents=True, exist_ok=True)
         stem = f"{Path(source_names[0]).stem}_report" if source_names else "manifest_report"
         html_path = output_dir / f"{stem}.html"
         pdf_path = output_dir / f"{stem}.pdf"
+        if csv_dir is None and not args.no_csv:
+            csv_dir = output_dir
 
+    csv_paths = {name: csv_dir / (stem + "_" + name + ".csv")
+                 for name in ("trivy_config", "trivy_secret", "kubesec")} if csv_dir else {}
+    ensure_new_files(html_path, pdf_path, *csv_paths.values(), pdf_path.with_suffix(".pdf.meta.json") if pdf_path else None)
+    if csv_paths:
+        csv_dir.mkdir(parents=True, exist_ok=True)
+        sources = {}
+        if normalized is None:
+            for name, path in (("kubesec", kubesec_path), ("trivy_config", trivy_path), ("trivy_secret", secret_path)):
+                if path is not None and path.is_file():
+                    sources[name] = raw_source(path)
+                    payload = load_json(path)
+                    if name != "kubesec" and "trivy_result" in payload:
+                        sources[name]["prefix"] = ["trivy_result"]
+        csv_rows = manifest_csv_rows(kubesec, trivy, secret, normalized=normalized, sources=sources)
+        for name, path in csv_paths.items():
+            write_manifest_csv(path, csv_rows[name])
     html_text = build_html(kubesec, trivy, secret, source_names)
     if normalized is not None:
         summary = normalized["summary"]
         note = ('<div class="note"><b>Dữ liệu đã chuẩn hóa:</b> '
                 + str(summary["raw_misconfig_fail"]) + ' → ' + str(summary["misconfig_after_dedupe"])
-                + ' misconfiguration; run ID <code>' + esc(normalized["run_id"]) + '</code>. '
+                + ' misconfiguration; run ID <code>' + esc(normalized.get("processing_run_id") or normalized.get("run_id") or "chưa có bằng chứng") + '</code>. '
                 + 'Giữ scope Pod/Container; bỏ Code/Match của secret.</div>')
         html_text = html_text.replace('<h2>1. Tổng quan kết quả</h2>', note + '<h2>1. Tổng quan kết quả</h2>', 1)
+    if (normalized.get('evidence_verification') or {}).get('status') != 'verified':
+        html_text = html_text.replace('<body>', '<body><div class="note danger">Evidence chưa xác minh đầy đủ; xem trạng thái từng raw reference.</div>', 1)
+    if csv_paths:
+        csv_note = '<p class="section-note">CSV Trivy config/secret chứa finding; CSV Kubesec chứa các nhóm critical, advise và passed, giữ score riêng.</p>'
+        html_text = html_text.replace("<h2>Ghi chú</h2>", csv_note + "<h2>Ghi chú</h2>", 1)
+    html_text = enhance_report(html_text, family="manifest", output_path=html_path or pdf_path,
+                               input_paths=[kubesec_path, trivy_path, secret_path],
+                               artifact_paths=list(csv_paths.values()))
     if html_path is not None:
         html_path.write_text(html_text, encoding="utf-8")
 
@@ -1334,17 +1492,20 @@ def main() -> int:
     print(f"Secret input  : {input_label(secret_path, bool(secret))}")
     if html_path is not None:
         print(f"HTML output   : {html_path}")
+    for path in csv_paths.values():
+        print(f"CSV output    : {path}")
 
     if pdf_path is None or args.no_pdf:
         if pdf_path is not None:
             print("PDF output    : SKIPPED (--no-pdf)")
         print("=" * 68)
-        return 0
+        return result_code
 
-    pdf_ok = make_pdf(html_text, pdf_path)
+    pdf_ok = make_pdf(html_text, pdf_path, source_ids={'scan_run_id': normalized.get('scan_run_id'),
+                      'processing_run_id': normalized.get('processing_run_id') or normalized.get('run_id')})
     print(f"PDF output    : {pdf_path if pdf_ok else 'FAILED'}")
     print("=" * 68)
-    return 0 if pdf_ok else 1
+    return result_code if pdf_ok else 1
 
 
 if __name__ == "__main__":

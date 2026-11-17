@@ -1,0 +1,256 @@
+2026-11-08 17:45:01 [INFO] ===== Bắt đầu Trivy K8s + kube-hunter: 20261108-174501 =====
+2026-11-08 17:45:02 [INFO] Cluster context: kubernetes-admin@kubernetes
+2026-11-08 17:45:02 [INFO] Node status:
+NAME         STATUS   ROLES           AGE    VERSION   INTERNAL-IP     EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION               CONTAINER-RUNTIME
+k8s-master   Ready    control-plane   150d   v1.36.6   192.168.10.20   <none>        Ubuntu 22.04.5 LTS   5.15.0-202-generic (amd64)   containerd://2.3.6
+worker       Ready    <none>          149d   v1.36.6   192.168.10.30   <none>        Ubuntu 22.04.5 LTS   5.15.0-202-generic (amd64)   containerd://2.3.6
+2026-11-08 17:45:02 [INFO] [1/5] Gọi scanner: /home/hung/thesis/scanners/cluster/scan_trivy_k8s.py
+2026-11-08 17:46:59 [INFO] Trivy K8s scan thành công: /home/hung/thesis/history/20261108-174501/trivy-k8s.json
+2026-11-08 17:46:59 [INFO] [2/5] Chuẩn hóa JSON: /home/hung/thesis/report_module/normalize/normalize_k8s.py
+2026-11-08 17:46:59 [INFO] Chuẩn hóa thành công: /home/hung/thesis/history/20261108-174501/trivy-k8s.normalized.json
+2026-11-08 17:46:59 [INFO] [3/5] Gọi report script: /home/hung/thesis/report_module/generators/report_k8s.py
+2026-11-08 17:47:05 [INFO] Sinh report thành công.
+2026-11-08 17:47:05 [INFO] [4/5] Gọi kube-hunter: /home/hung/thesis/scanners/cluster/scan_kube_hunter.py
+2026-11-08 17:47:06 [INFO] kube-hunter quét thành công mọi mục tiêu.
+2026-11-08 17:47:06 [INFO] [5/5] Gọi report kube-hunter: /home/hung/thesis/report_module/generators/report_kube_hunter.py
+2026-11-08 17:47:07 [INFO] Sinh report kube-hunter thành công: /home/hung/thesis/history/20261108-174501/kube-hunter
+2026-11-08 17:47:07 [INFO] ===== Hoàn tất sau 126s =====
+2026-11-08 17:47:07 [INFO] History: /home/hung/thesis/history/20261108-174501
+2026-11-08 18:00:01 [INFO] ===== Bắt đầu Trivy K8s + kube-hunter: 20261108-180001 =====
+2026-11-08 18:00:01 [INFO] Cluster context: kubernetes-admin@kubernetes
+2026-11-08 18:00:01 [INFO] Node status:
+NAME         STATUS   ROLES           AGE    VERSION   INTERNAL-IP     EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION               CONTAINER-RUNTIME
+k8s-master   Ready    control-plane   150d   v1.36.6   192.168.10.20   <none>        Ubuntu 22.04.5 LTS   5.15.0-202-generic (amd64)   containerd://2.3.6
+worker       Ready    <none>          150d   v1.36.6   192.168.10.30   <none>        Ubuntu 22.04.5 LTS   5.15.0-202-generic (amd64)   containerd://2.3.6
+2026-11-08 18:00:01 [INFO] [1/5] Gọi scanner: /home/hung/thesis/scanners/cluster/scan_trivy_k8s.py
+2026-11-08 18:00:58 [INFO] Trivy K8s scan thành công: /home/hung/thesis/history/20261108-180001/trivy-k8s.json
+2026-11-08 18:00:58 [INFO] [2/5] Chuẩn hóa JSON: /home/hung/thesis/report_module/normalize/normalize_k8s.py
+2026-11-08 18:00:58 [INFO] Chuẩn hóa thành công: /home/hung/thesis/history/20261108-180001/trivy-k8s.normalized.json
+2026-11-08 18:00:58 [INFO] [3/5] Gọi report script: /home/hung/thesis/report_module/generators/report_k8s.py
+2026-11-08 18:01:02 [INFO] Sinh report thành công.
+2026-11-08 18:01:02 [INFO] [4/5] Gọi kube-hunter: /home/hung/thesis/scanners/cluster/scan_kube_hunter.py
+2026-11-08 18:01:03 [INFO] kube-hunter quét thành công mọi mục tiêu.
+2026-11-08 18:01:03 [INFO] [5/5] Gọi report kube-hunter: /home/hung/thesis/report_module/generators/report_kube_hunter.py
+2026-11-08 18:01:04 [INFO] Sinh report kube-hunter thành công: /home/hung/thesis/history/20261108-180001/kube-hunter
+2026-11-08 18:01:04 [INFO] ===== Hoàn tất sau 63s =====
+2026-11-08 18:01:04 [INFO] History: /home/hung/thesis/history/20261108-180001
+2026-11-08 18:15:01 [INFO] ===== Bắt đầu Trivy K8s + kube-hunter: 20261108-181501 =====
+2026-11-08 18:15:01 [INFO] Cluster context: kubernetes-admin@kubernetes
+2026-11-08 18:15:01 [INFO] Node status:
+NAME         STATUS   ROLES           AGE    VERSION   INTERNAL-IP     EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION               CONTAINER-RUNTIME
+k8s-master   Ready    control-plane   150d   v1.36.6   192.168.10.20   <none>        Ubuntu 22.04.5 LTS   5.15.0-202-generic (amd64)   containerd://2.3.6
+worker       Ready    <none>          150d   v1.36.6   192.168.10.30   <none>        Ubuntu 22.04.5 LTS   5.15.0-202-generic (amd64)   containerd://2.3.6
+2026-11-08 18:15:01 [INFO] [1/5] Gọi scanner: /home/hung/thesis/scanners/cluster/scan_trivy_k8s.py
+2026-11-08 18:16:03 [INFO] Trivy K8s scan thành công: /home/hung/thesis/history/20261108-181501/trivy-k8s.json
+2026-11-08 18:16:03 [INFO] [2/5] Chuẩn hóa JSON: /home/hung/thesis/report_module/normalize/normalize_k8s.py
+2026-11-08 18:16:04 [INFO] Chuẩn hóa thành công: /home/hung/thesis/history/20261108-181501/trivy-k8s.normalized.json
+2026-11-08 18:16:04 [INFO] [3/5] Gọi report script: /home/hung/thesis/report_module/generators/report_k8s.py
+2026-11-08 18:16:08 [INFO] Sinh report thành công.
+2026-11-08 18:16:08 [INFO] [4/5] Gọi kube-hunter: /home/hung/thesis/scanners/cluster/scan_kube_hunter.py
+2026-11-08 18:16:09 [INFO] kube-hunter quét thành công mọi mục tiêu.
+2026-11-08 18:16:09 [INFO] [5/5] Gọi report kube-hunter: /home/hung/thesis/report_module/generators/report_kube_hunter.py
+2026-11-08 18:16:09 [INFO] Sinh report kube-hunter thành công: /home/hung/thesis/history/20261108-181501/kube-hunter
+2026-11-08 18:16:09 [INFO] ===== Hoàn tất sau 68s =====
+2026-11-08 18:16:09 [INFO] History: /home/hung/thesis/history/20261108-181501
+2026-11-08 18:30:01 [INFO] ===== Bắt đầu Trivy K8s + kube-hunter: 20261108-183001 =====
+2026-11-08 18:30:02 [INFO] Cluster context: kubernetes-admin@kubernetes
+2026-11-08 18:30:02 [INFO] Node status:
+NAME         STATUS   ROLES           AGE    VERSION   INTERNAL-IP     EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION               CONTAINER-RUNTIME
+k8s-master   Ready    control-plane   150d   v1.36.6   192.168.10.20   <none>        Ubuntu 22.04.5 LTS   5.15.0-202-generic (amd64)   containerd://2.3.6
+worker       Ready    <none>          150d   v1.36.6   192.168.10.30   <none>        Ubuntu 22.04.5 LTS   5.15.0-202-generic (amd64)   containerd://2.3.6
+2026-11-08 18:30:02 [INFO] [1/5] Gọi scanner: /home/hung/thesis/scanners/cluster/scan_trivy_k8s.py
+2026-11-08 18:31:03 [INFO] Trivy K8s scan thành công: /home/hung/thesis/history/20261108-183001/trivy-k8s.json
+2026-11-08 18:31:03 [INFO] [2/5] Chuẩn hóa JSON: /home/hung/thesis/report_module/normalize/normalize_k8s.py
+2026-11-08 18:31:03 [INFO] Chuẩn hóa thành công: /home/hung/thesis/history/20261108-183001/trivy-k8s.normalized.json
+2026-11-08 18:31:03 [INFO] [3/5] Gọi report script: /home/hung/thesis/report_module/generators/report_k8s.py
+2026-11-08 18:31:08 [INFO] Sinh report thành công.
+2026-11-08 18:31:08 [INFO] [4/5] Gọi kube-hunter: /home/hung/thesis/scanners/cluster/scan_kube_hunter.py
+2026-11-08 18:31:09 [INFO] kube-hunter quét thành công mọi mục tiêu.
+2026-11-08 18:31:09 [INFO] [5/5] Gọi report kube-hunter: /home/hung/thesis/report_module/generators/report_kube_hunter.py
+2026-11-08 18:31:10 [INFO] Sinh report kube-hunter thành công: /home/hung/thesis/history/20261108-183001/kube-hunter
+2026-11-08 18:31:10 [INFO] ===== Hoàn tất sau 69s =====
+2026-11-08 18:31:10 [INFO] History: /home/hung/thesis/history/20261108-183001
+2026-11-08 18:45:01 [INFO] ===== Bắt đầu Trivy K8s + kube-hunter: 20261108-184501 =====
+2026-11-08 18:45:01 [INFO] Cluster context: kubernetes-admin@kubernetes
+2026-11-08 18:45:02 [INFO] Node status:
+NAME         STATUS   ROLES           AGE    VERSION   INTERNAL-IP     EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION               CONTAINER-RUNTIME
+k8s-master   Ready    control-plane   150d   v1.36.6   192.168.10.20   <none>        Ubuntu 22.04.5 LTS   5.15.0-202-generic (amd64)   containerd://2.3.6
+worker       Ready    <none>          150d   v1.36.6   192.168.10.30   <none>        Ubuntu 22.04.5 LTS   5.15.0-202-generic (amd64)   containerd://2.3.6
+2026-11-08 18:45:02 [INFO] [1/5] Gọi scanner: /home/hung/thesis/scanners/cluster/scan_trivy_k8s.py
+2026-11-08 18:46:03 [INFO] Trivy K8s scan thành công: /home/hung/thesis/history/20261108-184501/trivy-k8s.json
+2026-11-08 18:46:03 [INFO] [2/5] Chuẩn hóa JSON: /home/hung/thesis/report_module/normalize/normalize_k8s.py
+2026-11-08 18:46:04 [INFO] Chuẩn hóa thành công: /home/hung/thesis/history/20261108-184501/trivy-k8s.normalized.json
+2026-11-08 18:46:04 [INFO] [3/5] Gọi report script: /home/hung/thesis/report_module/generators/report_k8s.py
+2026-11-08 18:46:09 [INFO] Sinh report thành công.
+2026-11-08 18:46:09 [INFO] [4/5] Gọi kube-hunter: /home/hung/thesis/scanners/cluster/scan_kube_hunter.py
+2026-11-08 18:46:10 [INFO] kube-hunter quét thành công mọi mục tiêu.
+2026-11-08 18:46:10 [INFO] [5/5] Gọi report kube-hunter: /home/hung/thesis/report_module/generators/report_kube_hunter.py
+2026-11-08 18:46:11 [INFO] Sinh report kube-hunter thành công: /home/hung/thesis/history/20261108-184501/kube-hunter
+2026-11-08 18:46:11 [INFO] ===== Hoàn tất sau 70s =====
+2026-11-08 18:46:11 [INFO] History: /home/hung/thesis/history/20261108-184501
+2026-11-08 19:00:01 [INFO] ===== Bắt đầu Trivy K8s + kube-hunter: 20261108-190001 =====
+2026-11-08 19:00:01 [INFO] Cluster context: kubernetes-admin@kubernetes
+2026-11-08 19:00:01 [INFO] Node status:
+NAME         STATUS   ROLES           AGE    VERSION   INTERNAL-IP     EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION               CONTAINER-RUNTIME
+k8s-master   Ready    control-plane   150d   v1.36.6   192.168.10.20   <none>        Ubuntu 22.04.5 LTS   5.15.0-202-generic (amd64)   containerd://2.3.6
+worker       Ready    <none>          150d   v1.36.6   192.168.10.30   <none>        Ubuntu 22.04.5 LTS   5.15.0-202-generic (amd64)   containerd://2.3.6
+2026-11-08 19:00:01 [INFO] [1/5] Gọi scanner: /home/hung/thesis/scanners/cluster/scan_trivy_k8s.py
+2026-11-08 19:00:59 [INFO] Trivy K8s scan thành công: /home/hung/thesis/history/20261108-190001/trivy-k8s.json
+2026-11-08 19:00:59 [INFO] [2/5] Chuẩn hóa JSON: /home/hung/thesis/report_module/normalize/normalize_k8s.py
+2026-11-08 19:00:59 [INFO] Chuẩn hóa thành công: /home/hung/thesis/history/20261108-190001/trivy-k8s.normalized.json
+2026-11-08 19:00:59 [INFO] [3/5] Gọi report script: /home/hung/thesis/report_module/generators/report_k8s.py
+2026-11-08 19:01:03 [INFO] Sinh report thành công.
+2026-11-08 19:01:03 [INFO] [4/5] Gọi kube-hunter: /home/hung/thesis/scanners/cluster/scan_kube_hunter.py
+2026-11-08 19:01:04 [INFO] kube-hunter quét thành công mọi mục tiêu.
+2026-11-08 19:01:04 [INFO] [5/5] Gọi report kube-hunter: /home/hung/thesis/report_module/generators/report_kube_hunter.py
+2026-11-08 19:01:05 [INFO] Sinh report kube-hunter thành công: /home/hung/thesis/history/20261108-190001/kube-hunter
+2026-11-08 19:01:05 [INFO] ===== Hoàn tất sau 64s =====
+2026-11-08 19:01:05 [INFO] History: /home/hung/thesis/history/20261108-190001
+2026-11-08 19:15:01 [INFO] ===== Bắt đầu Trivy K8s + kube-hunter: 20261108-191501 =====
+2026-11-08 19:15:01 [INFO] Cluster context: kubernetes-admin@kubernetes
+2026-11-08 19:15:01 [INFO] Node status:
+NAME         STATUS   ROLES           AGE    VERSION   INTERNAL-IP     EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION               CONTAINER-RUNTIME
+k8s-master   Ready    control-plane   150d   v1.36.6   192.168.10.20   <none>        Ubuntu 22.04.5 LTS   5.15.0-202-generic (amd64)   containerd://2.3.6
+worker       Ready    <none>          150d   v1.36.6   192.168.10.30   <none>        Ubuntu 22.04.5 LTS   5.15.0-202-generic (amd64)   containerd://2.3.6
+2026-11-08 19:15:01 [INFO] [1/5] Gọi scanner: /home/hung/thesis/scanners/cluster/scan_trivy_k8s.py
+2026-11-08 19:16:09 [INFO] Trivy K8s scan thành công: /home/hung/thesis/history/20261108-191501/trivy-k8s.json
+2026-11-08 19:16:09 [INFO] [2/5] Chuẩn hóa JSON: /home/hung/thesis/report_module/normalize/normalize_k8s.py
+2026-11-08 19:16:09 [INFO] Chuẩn hóa thành công: /home/hung/thesis/history/20261108-191501/trivy-k8s.normalized.json
+2026-11-08 19:16:09 [INFO] [3/5] Gọi report script: /home/hung/thesis/report_module/generators/report_k8s.py
+2026-11-08 19:16:13 [INFO] Sinh report thành công.
+2026-11-08 19:16:13 [INFO] [4/5] Gọi kube-hunter: /home/hung/thesis/scanners/cluster/scan_kube_hunter.py
+2026-11-08 19:16:14 [INFO] kube-hunter quét thành công mọi mục tiêu.
+2026-11-08 19:16:14 [INFO] [5/5] Gọi report kube-hunter: /home/hung/thesis/report_module/generators/report_kube_hunter.py
+2026-11-08 19:16:15 [INFO] Sinh report kube-hunter thành công: /home/hung/thesis/history/20261108-191501/kube-hunter
+2026-11-08 19:16:15 [INFO] ===== Hoàn tất sau 74s =====
+2026-11-08 19:16:15 [INFO] History: /home/hung/thesis/history/20261108-191501
+2026-11-08 19:30:01 [INFO] ===== Bắt đầu Trivy K8s + kube-hunter: 20261108-193001 =====
+2026-11-08 19:30:01 [INFO] Cluster context: kubernetes-admin@kubernetes
+2026-11-08 19:30:01 [INFO] Node status:
+NAME         STATUS   ROLES           AGE    VERSION   INTERNAL-IP     EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION               CONTAINER-RUNTIME
+k8s-master   Ready    control-plane   150d   v1.36.6   192.168.10.20   <none>        Ubuntu 22.04.5 LTS   5.15.0-202-generic (amd64)   containerd://2.3.6
+worker       Ready    <none>          150d   v1.36.6   192.168.10.30   <none>        Ubuntu 22.04.5 LTS   5.15.0-202-generic (amd64)   containerd://2.3.6
+2026-11-08 19:30:01 [INFO] [1/5] Gọi scanner: /home/hung/thesis/scanners/cluster/scan_trivy_k8s.py
+2026-11-08 19:31:08 [INFO] Trivy K8s scan thành công: /home/hung/thesis/history/20261108-193001/trivy-k8s.json
+2026-11-08 19:31:08 [INFO] [2/5] Chuẩn hóa JSON: /home/hung/thesis/report_module/normalize/normalize_k8s.py
+2026-11-08 19:31:08 [INFO] Chuẩn hóa thành công: /home/hung/thesis/history/20261108-193001/trivy-k8s.normalized.json
+2026-11-08 19:31:08 [INFO] [3/5] Gọi report script: /home/hung/thesis/report_module/generators/report_k8s.py
+2026-11-08 19:31:12 [INFO] Sinh report thành công.
+2026-11-08 19:31:12 [INFO] [4/5] Gọi kube-hunter: /home/hung/thesis/scanners/cluster/scan_kube_hunter.py
+2026-11-08 19:31:13 [INFO] kube-hunter quét thành công mọi mục tiêu.
+2026-11-08 19:31:13 [INFO] [5/5] Gọi report kube-hunter: /home/hung/thesis/report_module/generators/report_kube_hunter.py
+2026-11-08 19:31:14 [INFO] Sinh report kube-hunter thành công: /home/hung/thesis/history/20261108-193001/kube-hunter
+2026-11-08 19:31:14 [INFO] ===== Hoàn tất sau 73s =====
+2026-11-08 19:31:14 [INFO] History: /home/hung/thesis/history/20261108-193001
+2026-11-08 19:45:01 [INFO] ===== Bắt đầu Trivy K8s + kube-hunter: 20261108-194501 =====
+2026-11-08 19:45:01 [INFO] Cluster context: kubernetes-admin@kubernetes
+2026-11-08 19:45:01 [INFO] Node status:
+NAME         STATUS   ROLES           AGE    VERSION   INTERNAL-IP     EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION               CONTAINER-RUNTIME
+k8s-master   Ready    control-plane   150d   v1.36.6   192.168.10.20   <none>        Ubuntu 22.04.5 LTS   5.15.0-202-generic (amd64)   containerd://2.3.6
+worker       Ready    <none>          150d   v1.36.6   192.168.10.30   <none>        Ubuntu 22.04.5 LTS   5.15.0-202-generic (amd64)   containerd://2.3.6
+2026-11-08 19:45:02 [INFO] [1/5] Gọi scanner: /home/hung/thesis/scanners/cluster/scan_trivy_k8s.py
+2026-11-08 19:46:00 [INFO] Trivy K8s scan thành công: /home/hung/thesis/history/20261108-194501/trivy-k8s.json
+2026-11-08 19:46:00 [INFO] [2/5] Chuẩn hóa JSON: /home/hung/thesis/report_module/normalize/normalize_k8s.py
+2026-11-08 19:46:00 [INFO] Chuẩn hóa thành công: /home/hung/thesis/history/20261108-194501/trivy-k8s.normalized.json
+2026-11-08 19:46:01 [INFO] [3/5] Gọi report script: /home/hung/thesis/report_module/generators/report_k8s.py
+2026-11-08 19:46:05 [INFO] Sinh report thành công.
+2026-11-08 19:46:05 [INFO] [4/5] Gọi kube-hunter: /home/hung/thesis/scanners/cluster/scan_kube_hunter.py
+2026-11-08 19:46:06 [INFO] kube-hunter quét thành công mọi mục tiêu.
+2026-11-08 19:46:06 [INFO] [5/5] Gọi report kube-hunter: /home/hung/thesis/report_module/generators/report_kube_hunter.py
+2026-11-08 19:46:07 [INFO] Sinh report kube-hunter thành công: /home/hung/thesis/history/20261108-194501/kube-hunter
+2026-11-08 19:46:07 [INFO] ===== Hoàn tất sau 66s =====
+2026-11-08 19:46:07 [INFO] History: /home/hung/thesis/history/20261108-194501
+2026-11-08 20:00:01 [INFO] ===== Bắt đầu Trivy K8s + kube-hunter: 20261108-200001 =====
+2026-11-08 20:00:01 [INFO] Cluster context: kubernetes-admin@kubernetes
+2026-11-08 20:00:01 [INFO] Node status:
+NAME         STATUS   ROLES           AGE    VERSION   INTERNAL-IP     EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION               CONTAINER-RUNTIME
+k8s-master   Ready    control-plane   150d   v1.36.6   192.168.10.20   <none>        Ubuntu 22.04.5 LTS   5.15.0-202-generic (amd64)   containerd://2.3.6
+worker       Ready    <none>          150d   v1.36.6   192.168.10.30   <none>        Ubuntu 22.04.5 LTS   5.15.0-202-generic (amd64)   containerd://2.3.6
+2026-11-08 20:00:01 [INFO] [1/5] Gọi scanner: /home/hung/thesis/scanners/cluster/scan_trivy_k8s.py
+2026-11-08 20:01:16 [INFO] Trivy K8s scan thành công: /home/hung/thesis/history/20261108-200001/trivy-k8s.json
+2026-11-08 20:01:16 [INFO] [2/5] Chuẩn hóa JSON: /home/hung/thesis/report_module/normalize/normalize_k8s.py
+2026-11-08 20:01:17 [INFO] Chuẩn hóa thành công: /home/hung/thesis/history/20261108-200001/trivy-k8s.normalized.json
+2026-11-08 20:01:17 [INFO] [3/5] Gọi report script: /home/hung/thesis/report_module/generators/report_k8s.py
+2026-11-08 20:01:20 [INFO] Sinh report thành công.
+2026-11-08 20:01:20 [INFO] [4/5] Gọi kube-hunter: /home/hung/thesis/scanners/cluster/scan_kube_hunter.py
+2026-11-08 20:01:21 [INFO] kube-hunter quét thành công mọi mục tiêu.
+2026-11-08 20:01:21 [INFO] [5/5] Gọi report kube-hunter: /home/hung/thesis/report_module/generators/report_kube_hunter.py
+2026-11-08 20:01:22 [INFO] Sinh report kube-hunter thành công: /home/hung/thesis/history/20261108-200001/kube-hunter
+2026-11-08 20:01:22 [INFO] ===== Hoàn tất sau 81s =====
+2026-11-08 20:01:22 [INFO] History: /home/hung/thesis/history/20261108-200001
+Session      : 20261115-121501-356785Z-80333401 (UTC)
+Results      : /home/hung/thesis/results/k8s/20261115-121501-356785Z-80333401
+Reports      : /home/hung/thesis/reports/k8s/20261115-121501-356785Z-80333401
+2026-11-15 19:15:01 [INFO] ===== Bắt đầu Trivy K8s + kube-hunter: 20261115-121501-356785Z-80333401 =====
+2026-11-15 19:15:01 [ERROR] Thiếu lệnh: weasyprint (PATH=/home/hung/.local/bin:/usr/local/bin:/usr/bin:/bin:/home/hung/.local/bin:/usr/local/bin:/usr/local/sbin:/usr/bin:/bin)
+Session      : 20261115-123001-994806Z-acd0c570 (UTC)
+Results      : /home/hung/thesis/results/k8s/20261115-123001-994806Z-acd0c570
+Reports      : /home/hung/thesis/reports/k8s/20261115-123001-994806Z-acd0c570
+2026-11-15 19:30:02 [INFO] ===== Bắt đầu Trivy K8s + kube-hunter: 20261115-123001-994806Z-acd0c570 =====
+2026-11-15 19:30:02 [ERROR] Thiếu lệnh: weasyprint (PATH=/home/hung/.local/bin:/usr/local/bin:/usr/bin:/bin:/home/hung/.local/bin:/usr/local/bin:/usr/local/sbin:/usr/bin:/bin)
+Session      : 20261115-133001-941088Z-656466f0 (UTC)
+Results      : /home/hung/thesis/results/k8s/20261115-133001-941088Z-656466f0
+Reports      : /home/hung/thesis/reports/k8s/20261115-133001-941088Z-656466f0
+2026-11-15 20:30:01 [INFO] ===== Bắt đầu Trivy K8s + kube-hunter: 20261115-133001-941088Z-656466f0 =====
+2026-11-15 20:30:01 [INFO] Venv cron: /home/hung/thesis-env; python3=/home/hung/thesis-env/bin/python3
+2026-11-15 20:30:02 [INFO] Cluster context: kubernetes-admin@kubernetes
+2026-11-15 20:30:02 [INFO] Node status:
+NAME         STATUS   ROLES           AGE    VERSION   INTERNAL-IP     EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION               CONTAINER-RUNTIME
+k8s-master   Ready    control-plane   157d   v1.36.6   192.168.10.20   <none>        Ubuntu 22.04.5 LTS   5.15.0-203-generic (amd64)   containerd://2.3.6
+worker       Ready    <none>          157d   v1.36.6   192.168.10.30   <none>        Ubuntu 22.04.5 LTS   5.15.0-203-generic (amd64)   containerd://2.3.6
+2026-11-15 20:30:02 [INFO] [1/5] Gọi scanner: /home/hung/thesis/scanners/cluster/scan_trivy_k8s.py
+2026-11-15 20:31:55 [INFO] Trivy K8s scan thành công: /home/hung/thesis/results/k8s/20261115-133001-941088Z-656466f0/raw/trivy-k8s.json
+2026-11-15 20:31:55 [INFO] [2/5] Chuẩn hóa JSON: /home/hung/thesis/report_module/normalize/normalize_k8s.py
+2026-11-15 20:31:56 [INFO] Chuẩn hóa thành công: /home/hung/thesis/results/k8s/20261115-133001-941088Z-656466f0/normalized/trivy-k8s.normalized.json
+2026-11-15 20:31:56 [INFO] [3/5] Gọi report script: /home/hung/thesis/report_module/generators/report_k8s.py
+2026-11-15 20:32:05 [INFO] Sinh report thành công.
+2026-11-15 20:32:05 [INFO] [4/5] Gọi kube-hunter: /home/hung/thesis/scanners/cluster/scan_kube_hunter.py
+2026-11-15 20:32:07 [INFO] kube-hunter quét thành công mọi mục tiêu.
+2026-11-15 20:32:07 [INFO] [5/5] Gọi report kube-hunter: /home/hung/thesis/report_module/generators/report_kube_hunter.py
+2026-11-15 20:32:08 [INFO] Sinh report kube-hunter thành công: /home/hung/thesis/results/kube-hunter/20261115-133001-941088Z-656466f0/raw
+2026-11-15 20:32:08 [INFO] ===== Hoàn tất sau 127s =====
+2026-11-15 20:32:08 [INFO] History: /home/hung/thesis/history/20261115-133001-941088Z-656466f0
+Session      : 20261115-134501-939756Z-99e2dff2 (UTC)
+Results      : /home/hung/thesis/results/k8s/20261115-134501-939756Z-99e2dff2
+Reports      : /home/hung/thesis/reports/k8s/20261115-134501-939756Z-99e2dff2
+2026-11-15 20:45:01 [INFO] ===== Bắt đầu Trivy K8s + kube-hunter: 20261115-134501-939756Z-99e2dff2 =====
+2026-11-15 20:45:01 [INFO] Venv cron: /home/hung/thesis-env; python3=/home/hung/thesis-env/bin/python3
+2026-11-15 20:45:02 [INFO] Cluster context: kubernetes-admin@kubernetes
+2026-11-15 20:45:02 [INFO] Node status:
+NAME         STATUS   ROLES           AGE    VERSION   INTERNAL-IP     EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION               CONTAINER-RUNTIME
+k8s-master   Ready    control-plane   157d   v1.36.6   192.168.10.20   <none>        Ubuntu 22.04.5 LTS   5.15.0-203-generic (amd64)   containerd://2.3.6
+worker       Ready    <none>          157d   v1.36.6   192.168.10.30   <none>        Ubuntu 22.04.5 LTS   5.15.0-203-generic (amd64)   containerd://2.3.6
+2026-11-15 20:45:02 [INFO] [1/5] Gọi scanner: /home/hung/thesis/scanners/cluster/scan_trivy_k8s.py
+2026-11-15 20:46:24 [INFO] Trivy K8s scan thành công: /home/hung/thesis/results/k8s/20261115-134501-939756Z-99e2dff2/raw/trivy-k8s.json
+2026-11-15 20:46:24 [INFO] [2/5] Chuẩn hóa JSON: /home/hung/thesis/report_module/normalize/normalize_k8s.py
+2026-11-15 20:46:25 [INFO] Chuẩn hóa thành công: /home/hung/thesis/results/k8s/20261115-134501-939756Z-99e2dff2/normalized/trivy-k8s.normalized.json
+2026-11-15 20:46:26 [INFO] [3/5] Gọi report script: /home/hung/thesis/report_module/generators/report_k8s.py
+2026-11-15 20:46:35 [INFO] Sinh report thành công.
+2026-11-15 20:46:35 [INFO] [4/5] Gọi kube-hunter: /home/hung/thesis/scanners/cluster/scan_kube_hunter.py
+2026-11-15 20:46:36 [INFO] kube-hunter quét thành công mọi mục tiêu.
+2026-11-15 20:46:36 [INFO] [5/5] Gọi report kube-hunter: /home/hung/thesis/report_module/generators/report_kube_hunter.py
+2026-11-15 20:46:38 [INFO] Sinh report kube-hunter thành công: /home/hung/thesis/results/kube-hunter/20261115-134501-939756Z-99e2dff2/raw
+2026-11-15 20:46:38 [INFO] ===== Hoàn tất sau 97s =====
+2026-11-15 20:46:38 [INFO] History: /home/hung/thesis/history/20261115-134501-939756Z-99e2dff2
+Session      : 20261115-140001-823608Z-bf21c874 (UTC)
+Results      : /home/hung/thesis/results/k8s/20261115-140001-823608Z-bf21c874
+Reports      : /home/hung/thesis/reports/k8s/20261115-140001-823608Z-bf21c874
+2026-11-15 21:00:01 [INFO] ===== Bắt đầu Trivy K8s + kube-hunter: 20261115-140001-823608Z-bf21c874 =====
+2026-11-15 21:00:01 [INFO] Venv cron: /home/hung/thesis-env; python3=/home/hung/thesis-env/bin/python3
+2026-11-15 21:00:02 [INFO] Cluster context: kubernetes-admin@kubernetes
+2026-11-15 21:00:02 [INFO] Node status:
+NAME         STATUS   ROLES           AGE    VERSION   INTERNAL-IP     EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION               CONTAINER-RUNTIME
+k8s-master   Ready    control-plane   157d   v1.36.6   192.168.10.20   <none>        Ubuntu 22.04.5 LTS   5.15.0-203-generic (amd64)   containerd://2.3.6
+worker       Ready    <none>          157d   v1.36.6   192.168.10.30   <none>        Ubuntu 22.04.5 LTS   5.15.0-203-generic (amd64)   containerd://2.3.6
+2026-11-15 21:00:02 [INFO] [1/5] Gọi scanner: /home/hung/thesis/scanners/cluster/scan_trivy_k8s.py
+2026-11-15 21:01:22 [INFO] Trivy K8s scan thành công: /home/hung/thesis/results/k8s/20261115-140001-823608Z-bf21c874/raw/trivy-k8s.json
+2026-11-15 21:01:22 [INFO] [2/5] Chuẩn hóa JSON: /home/hung/thesis/report_module/normalize/normalize_k8s.py
+2026-11-15 21:01:23 [INFO] Chuẩn hóa thành công: /home/hung/thesis/results/k8s/20261115-140001-823608Z-bf21c874/normalized/trivy-k8s.normalized.json
+2026-11-15 21:01:24 [INFO] [3/5] Gọi report script: /home/hung/thesis/report_module/generators/report_k8s.py
+2026-11-15 21:01:32 [INFO] Sinh report thành công.
+2026-11-15 21:01:32 [INFO] [4/5] Gọi kube-hunter: /home/hung/thesis/scanners/cluster/scan_kube_hunter.py
+2026-11-15 21:01:33 [INFO] kube-hunter quét thành công mọi mục tiêu.
+2026-11-15 21:01:33 [INFO] [5/5] Gọi report kube-hunter: /home/hung/thesis/report_module/generators/report_kube_hunter.py
+2026-11-15 21:01:35 [INFO] Sinh report kube-hunter thành công: /home/hung/thesis/results/kube-hunter/20261115-140001-823608Z-bf21c874/raw
+2026-11-15 21:01:35 [INFO] ===== Hoàn tất sau 94s =====
+2026-11-15 21:01:35 [INFO] History: /home/hung/thesis/history/20261115-140001-823608Z-bf21c874

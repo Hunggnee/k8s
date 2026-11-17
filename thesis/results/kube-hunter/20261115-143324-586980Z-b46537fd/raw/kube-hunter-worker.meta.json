@@ -1,0 +1,45 @@
+{
+  "schema": "hunter-scan-metadata/1",
+  "run_id": "e793fdb9f432408f890fa310a7a4579e",
+  "started_at": "2026-11-15T14:33:25.252200+00:00",
+  "status": "success",
+  "requested_ip": "192.168.10.30",
+  "label": "worker",
+  "command": [
+    "kube-hunter",
+    "--remote",
+    "192.168.10.30",
+    "--log",
+    "WARNING",
+    "--report",
+    "json"
+  ],
+  "timeout_seconds": 900,
+  "executable": "/home/hung/thesis-env/bin/kube-hunter",
+  "scanner_exit_code": 0,
+  "raw_output_updated": true,
+  "log_path": "/home/hung/thesis/results/kube-hunter/20261115-143324-586980Z-b46537fd/raw/kube-hunter-worker.scan.log",
+  "coverage": {
+    "status": "observed",
+    "diagnostics_incomplete": false,
+    "scope": "remote_observations",
+    "requested_ip": "192.168.10.30",
+    "nodes": 1,
+    "services": 1,
+    "note": "Kết quả remote, không xác minh mọi cổng hoặc cấu hình bên trong node."
+  },
+  "stdout": "{\"nodes\": [{\"type\": \"Node/Master\", \"location\": \"192.168.10.30\"}], \"services\": [{\"service\": \"Kubelet API\", \"location\": \"192.168.10.30:10250\"}], \"vulnerabilities\": []}\n",
+  "stderr": "",
+  "tool": {
+    "version": "0.6.8",
+    "source": "python_distribution",
+    "python_executable": "/home/hung/thesis-env/bin/python3",
+    "observed_at": "2026-11-15T14:33:25.253416+00:00"
+  },
+  "payload_valid": true,
+  "output_sha256": "958b58e58f9e72e6f5b6c69a0fd6fe34fedba7acfcaf43d4ce58e5840c1611ee",
+  "vulnerability_count": 0,
+  "finished_at": "2026-11-15T14:33:25.817793+00:00",
+  "duration_seconds": 0.565624,
+  "wrapper_exit_code": 0
+}

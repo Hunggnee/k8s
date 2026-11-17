@@ -1,0 +1,173 @@
+{
+  "schema": "output-session/2",
+  "session_id": "20261115-025453-677484Z-75fe7193",
+  "run_id": "8ee6b370239b4578a44db3a65c6e3d81",
+  "kind": "image",
+  "timezone": "UTC",
+  "started_at": "2026-11-15T02:54:53.677528+00:00",
+  "finished_at": "2026-11-15T02:54:58.448863+00:00",
+  "status": "success",
+  "exit_code": 0,
+  "command": [
+    "/home/hung/thesis/scripts/run_image.sh",
+    "hunggne/lab-app:deps-old-v1"
+  ],
+  "results_dir": "/home/hung/thesis/results/image/20261115-025453-677484Z-75fe7193",
+  "reports_dir": "/home/hung/thesis/reports/image/20261115-025453-677484Z-75fe7193",
+  "families": [
+    "image"
+  ],
+  "results_dirs": {
+    "image": "/home/hung/thesis/results/image/20261115-025453-677484Z-75fe7193"
+  },
+  "reports_dirs": {
+    "image": "/home/hung/thesis/reports/image/20261115-025453-677484Z-75fe7193"
+  },
+  "output_roots": [
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/image/20261115-025453-677484Z-75fe7193"
+    },
+    {
+      "area": "reports",
+      "path": "/home/hung/thesis/reports/image/20261115-025453-677484Z-75fe7193"
+    }
+  ],
+  "stages": [
+    {
+      "schema": "output-stage/1",
+      "kind": "scan-image",
+      "started_at": "2026-11-15T02:54:53.756450+00:00",
+      "command": [
+        "/home/hung/thesis/scanners/scan_image.py",
+        "hunggne/lab-app:deps-old-v1",
+        "--result-dir",
+        "/home/hung/thesis/results/image/20261115-025453-677484Z-75fe7193/raw/trivy"
+      ],
+      "inputs": [],
+      "session_id": "20261115-025453-677484Z-75fe7193",
+      "run_id": "8ee6b370239b4578a44db3a65c6e3d81",
+      "duration_seconds": 0.701265,
+      "finished_at": "2026-11-15T02:54:54.457747+00:00",
+      "exit_code": 0,
+      "status": "success",
+      "extra_output_dirs": []
+    },
+    {
+      "schema": "output-stage/1",
+      "kind": "report-image",
+      "started_at": "2026-11-15T02:54:54.568766+00:00",
+      "command": [
+        "/home/hung/thesis/report_module/generators/report_image.py",
+        "--json",
+        "/home/hung/thesis/results/image/20261115-025453-677484Z-75fe7193/raw/trivy/hunggne_lab-app_deps-old-v1.json",
+        "--save-normalized",
+        "/home/hung/thesis/results/image/20261115-025453-677484Z-75fe7193/normalized/hunggne_lab-app_deps-old-v1.normalized.json",
+        "--output-dir",
+        "/home/hung/thesis/reports/image/20261115-025453-677484Z-75fe7193"
+      ],
+      "inputs": [
+        {
+          "path": "/home/hung/thesis/results/image/20261115-025453-677484Z-75fe7193/raw/trivy/hunggne_lab-app_deps-old-v1.json",
+          "sha256": "07ba4e1e7dcd5ac667c96d66a8c28f3a14ddb01440f687cfdedabffdec52778e",
+          "bytes": 1743962
+        },
+        {
+          "path": "/home/hung/thesis/results/image/20261115-025453-677484Z-75fe7193/raw/trivy/hunggne_lab-app_deps-old-v1.meta.json",
+          "sha256": "5b649e2a26227a88e96e931ff6fcba98f24a350322bd09190d64278818323d48",
+          "bytes": 6300
+        }
+      ],
+      "session_id": "20261115-025453-677484Z-75fe7193",
+      "run_id": "8ee6b370239b4578a44db3a65c6e3d81",
+      "duration_seconds": 3.815609,
+      "finished_at": "2026-11-15T02:54:58.384406+00:00",
+      "exit_code": 0,
+      "status": "success",
+      "extra_output_dirs": []
+    }
+  ],
+  "artifacts": [
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/image/20261115-025453-677484Z-75fe7193/normalized/hunggne_lab-app_deps-old-v1.normalized.json",
+      "relative_path": "normalized/hunggne_lab-app_deps-old-v1.normalized.json",
+      "sha256": "2465603c6aa20e4c848c521f3789069383f327240015322d359d1cea62946fbf",
+      "bytes": 2452076
+    },
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/image/20261115-025453-677484Z-75fe7193/raw/trivy/hunggne_lab-app_deps-old-v1.json",
+      "relative_path": "raw/trivy/hunggne_lab-app_deps-old-v1.json",
+      "sha256": "07ba4e1e7dcd5ac667c96d66a8c28f3a14ddb01440f687cfdedabffdec52778e",
+      "bytes": 1743962
+    },
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/image/20261115-025453-677484Z-75fe7193/raw/trivy/hunggne_lab-app_deps-old-v1.meta.json",
+      "relative_path": "raw/trivy/hunggne_lab-app_deps-old-v1.meta.json",
+      "sha256": "5b649e2a26227a88e96e931ff6fcba98f24a350322bd09190d64278818323d48",
+      "bytes": 6300
+    },
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/image/20261115-025453-677484Z-75fe7193/stages/efacc0159f964b42b0108dfbcf3f3bf5.meta.json",
+      "relative_path": "stages/efacc0159f964b42b0108dfbcf3f3bf5.meta.json",
+      "sha256": "82a49b1c144e1cc562dd1de0364280fe51a1e7c7e5288d3f78400af8ceff4403",
+      "bytes": 1332
+    },
+    {
+      "area": "results",
+      "path": "/home/hung/thesis/results/image/20261115-025453-677484Z-75fe7193/stages/ff0694ce29704b26a3a0c5a2fa1a0666.meta.json",
+      "relative_path": "stages/ff0694ce29704b26a3a0c5a2fa1a0666.meta.json",
+      "sha256": "e36b76c69ac7e85494c96b4994b220757b2957001d05e4f9be29e1f56c7b0cac",
+      "bytes": 582
+    },
+    {
+      "area": "reports",
+      "path": "/home/hung/thesis/reports/image/20261115-025453-677484Z-75fe7193/image_report_hunggne_lab-app_deps-old-v1.csv",
+      "relative_path": "image_report_hunggne_lab-app_deps-old-v1.csv",
+      "sha256": "ac49b7d468b3a8a6a886583074dfa9a11caed2b47459f4ecb054207792f6b943",
+      "bytes": 215536
+    },
+    {
+      "area": "reports",
+      "path": "/home/hung/thesis/reports/image/20261115-025453-677484Z-75fe7193/image_report_hunggne_lab-app_deps-old-v1.html",
+      "relative_path": "image_report_hunggne_lab-app_deps-old-v1.html",
+      "sha256": "03c10bf48f9941562edfdbc604695f23f6d758191a4c9350888647c1c78fc81b",
+      "bytes": 115548
+    },
+    {
+      "area": "reports",
+      "path": "/home/hung/thesis/reports/image/20261115-025453-677484Z-75fe7193/image_report_hunggne_lab-app_deps-old-v1.pdf",
+      "relative_path": "image_report_hunggne_lab-app_deps-old-v1.pdf",
+      "sha256": "2c73a109dce7396ecba75278c8c78b58152ee0882d85def10864cf2af68b3648",
+      "bytes": 100450
+    },
+    {
+      "area": "reports",
+      "path": "/home/hung/thesis/reports/image/20261115-025453-677484Z-75fe7193/image_report_hunggne_lab-app_deps-old-v1.pdf.meta.json",
+      "relative_path": "image_report_hunggne_lab-app_deps-old-v1.pdf.meta.json",
+      "sha256": "4f47af3130aa3f60ee744fda1d644d2a78894d937beedd3baaaaac3f7181ae9d",
+      "bytes": 809
+    }
+  ],
+  "checksum_note": "SHA256SUMS excludes session manifests/checksums and unfinished .tmp files; empty means no artifacts in this root.",
+  "duration_seconds": 4.771335,
+  "context": {
+    "image": {
+      "target": "hunggne/lab-app:deps-old-v1",
+      "scope": "single-image",
+      "summary": "189 advisory; 41 Critical/High; 0 secret",
+      "coverage": "reported",
+      "scan_status": "success",
+      "source_session_id": ""
+    }
+  },
+  "target": "hunggne/lab-app:deps-old-v1",
+  "scope": "single-image",
+  "summary": "189 advisory; 41 Critical/High; 0 secret",
+  "coverage": "reported",
+  "scan_status": "success",
+  "source_session_id": ""
+}

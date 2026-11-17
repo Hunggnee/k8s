@@ -1,0 +1,25 @@
+{
+  "schema": "output-stage/1",
+  "kind": "scan-manifest",
+  "started_at": "2026-11-14T10:18:34.545836+00:00",
+  "command": [
+    "/home/hung/thesis/scanners/scan_manifest.py",
+    "/home/hung/thesis/fixtures/baseline-secure-pod.yaml",
+    "--result-dir",
+    "/home/hung/thesis/results/manifest/20261114-101834-475117Z-aa9769f8/raw"
+  ],
+  "inputs": [
+    {
+      "path": "/home/hung/thesis/fixtures/baseline-secure-pod.yaml",
+      "sha256": "df47b51344d7465fa36c486e1ccfc6e125b295d0cf7a31d32ad09f2a59ce469d",
+      "bytes": 778
+    }
+  ],
+  "session_id": "20261114-101834-475117Z-aa9769f8",
+  "run_id": "bb7467e4fca7407d92a921fb7bcecfb7",
+  "duration_seconds": 2.911583,
+  "finished_at": "2026-11-14T10:18:37.457453+00:00",
+  "exit_code": 0,
+  "status": "success",
+  "extra_output_dirs": []
+}

@@ -6,9 +6,9 @@ Sinh báo cáo HTML/PDF từ file JSON đã chuẩn hóa của `trivy k8s`
 (do report_module/normalize/normalize_k8s.py tạo ra từ trivy-k8s.json).
 
 Input DUY NHẤT của script là file chuẩn hóa:
-  results/cluster/normalized/trivy-k8s.normalized.json
+  results/k8s/<session>/normalized/trivy-k8s.normalized.json
 Script không đọc trivy-k8s.json gốc. Có thể chỉ định file khác bằng --json
-(đường dẫn đầy đủ hoặc chỉ tên file trong results/cluster/normalized/).
+(đường dẫn đầy đủ hoặc chỉ tên file trong results/k8s/<session>/normalized/).
 
 Một cluster có thể cho ra hàng trăm misconfiguration và hàng nghìn CVE, nên báo cáo
 được phân tầng, không dài theo số lượng finding:
@@ -34,10 +34,10 @@ Ví dụ:
   python report_module/generators/report_k8s.py --detail-severity CRITICAL --max-findings 100
 
 Output mặc định (không có --output):
-  reports/cluster/trivy/k8s_report_<cluster>.html / .pdf
-  reports/cluster/trivy/k8s_report_<cluster>_misconfigurations.csv
-  reports/cluster/trivy/k8s_report_<cluster>_vulnerabilities.csv
-Khi có --output FILE: chỉ ghi đúng file đó (.pdf hoặc .html); CSV chỉ ghi nếu có --csv-dir.
+  reports/k8s/<session>/k8s_report_<cluster>.html / .pdf
+  reports/k8s/<session>/k8s_report_<cluster>_misconfigurations.csv
+  reports/k8s/<session>/k8s_report_<cluster>_vulnerabilities.csv
+Khi có --output FILE: ghi tên file đó trong thư mục timestamp (.pdf hoặc .html); CSV chỉ ghi nếu có --csv-dir.
 
 Yêu cầu PDF: WeasyPrint (`pip install weasyprint`).
 """
@@ -59,8 +59,22 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from report_module.paths import PROJECT_ROOT, REPORTS_DIR, RESULTS_DIR
+from report_module.sessions import (
+    session_entrypoint,
+    report_path,
+    output_directory as session_dir,
+    output_file as session_file,
+    latest_result_dir,
+    ensure_new_files,
+    record_inputs,
+)
+from report_module.paths import PROJECT_ROOT
+from report_module.presentation import enhance_report, scan_status_html
 from report_module.common import render_pdf_atomic, provenance_html, read_scan_metadata, validate_hunter_payload
+from report_module.provenance import object_array, references_html, references_json, verify_references
+from report_module.contracts import validate_k8s_normalized
+from report_module.privacy import sanitized, redact_text, csv_safe
+from report_module.common import report_exit_code
 
 SEVERITY_ORDER = ["CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN"]
 SEVERITY_RANK = {"CRITICAL": 4, "HIGH": 3, "MEDIUM": 2, "LOW": 1, "UNKNOWN": 0}
@@ -80,8 +94,8 @@ DISPOSITION_MEANING = {
     "UPGRADE": "Sửa bằng cách nâng component/image (control plane, CoreDNS, flannel...)",
     "REVIEW": "Chưa có luật khớp hoặc cần người xem: chưa biết là lỗi thật hay chấp nhận được",
     "NO_FIX": "Chưa có bản vá (affected / fix_deferred / will_not_fix)",
-    "BY_DESIGN": "Cố ý theo thiết kế của Kubernetes / kubeadm / CNI",
-    "NOT_APPLICABLE": "Check không đúng ngữ cảnh (false positive với cụm kubeadm)",
+    "BY_DESIGN": "Khớp giả định thiết kế; cần xác minh cấu hình và chủ thể truy cập thực tế",
+    "NOT_APPLICABLE": "Theo giả định luật là khác ngữ cảnh; cần xác minh, chưa kết luận false positive",
 }
 
 
@@ -91,7 +105,7 @@ DISPOSITION_MEANING = {
 
 
 def esc(value: Any) -> str:
-    return html.escape("" if value is None else str(value))
+    return html.escape(redact_text("" if value is None else str(value)))
 
 
 def project_root() -> Path:
@@ -203,7 +217,7 @@ def level_badge(items: list[dict[str, Any]], todo: list[dict[str, Any]], counts:
     """Mức cao nhất tính trên finding cần xử lý; nhóm chỉ còn finding đã phân loại thì báo riêng."""
     if todo:
         return sev_badge(max_severity(counts))
-    return badge("ĐÃ PHÂN LOẠI", "ok") if items else badge("NO FINDING", "ok")
+    return badge("ĐÃ PHÂN LOẠI / CẦN XÁC MINH", "neutral") if items else badge("NO FINDING", "neutral")
 
 
 def advice_cell(m: dict[str, Any], limit: int = 150) -> str:
@@ -244,11 +258,16 @@ def load_trivy_k8s(path: Path) -> dict[str, Any]:
             f"Không phải file trivy-k8s.normalized.json: {path} "
             f"(thiếu {', '.join(missing)}; khóa cấp ngoài cùng: {', '.join(list(data)[:10]) or 'rỗng'})."
         )
+    validate_k8s_normalized(data)
+    data = sanitized(data)
+    data['evidence_verification'] = verify_references(data)
+    if data['evidence_verification']['status'] != 'verified':
+        data.setdefault('warnings', []).append('Evidence chưa được xác minh đầy đủ: xem trạng thái từng raw reference.')
     return data
 
 
 def _dict_items(value: Any) -> list[dict[str, Any]]:
-    return [x for x in value if isinstance(x, dict)] if isinstance(value, list) else []
+    return object_array(value, "Danh sách normalized")
 
 
 def collect_misconfigurations(report: dict[str, Any]) -> list[dict[str, Any]]:
@@ -285,6 +304,11 @@ def collect_misconfigurations(report: dict[str, Any]) -> list[dict[str, Any]]:
                 "rule": str(item.get("rule") or ""),
                 "reason": str(item.get("reason") or ""),
                 "fingerprint": str(item.get("fingerprint") or ""),
+                "raw_refs": item.get("raw_refs") or [],
+                "raw_references": references_json(item.get("raw_refs")),
+                "classification_status": item.get('classification_status', 'needs_verification'),
+                "scan_run_id": report.get('run_id') or (report.get('scan') or {}).get('run_id'),
+                "processing_run_id": report.get('processing_run_id'),
                 "labeled": "disposition" in item,
             }
         )
@@ -321,6 +345,12 @@ def collect_vulnerabilities(report: dict[str, Any]) -> list[dict[str, Any]]:
                 "rule": str(vuln.get("rule") or ""),
                 "reason": str(vuln.get("reason") or ""),
                 "fingerprint": str(vuln.get("fingerprint") or ""),
+                "raw_refs": vuln.get("raw_refs") or [],
+                "raw_references": references_json(vuln.get("raw_refs")),
+                "occurrences": vuln.get('occurrences', 1), "container": vuln.get('container', ''),
+                "classification_status": vuln.get('classification_status', 'needs_verification'),
+                "scan_run_id": report.get('run_id') or (report.get('scan') or {}).get('run_id'),
+                "processing_run_id": report.get('processing_run_id'),
                 "labeled": "disposition" in vuln,
             }
         )
@@ -338,6 +368,7 @@ def collect_secrets(report: dict[str, Any]) -> list[dict[str, Any]]:
                 "RuleID": item.get("rule_id") or item.get("RuleID") or item.get("rule") or "",
                 "Severity": item.get("severity") or item.get("Severity"),
                 "Title": item.get("title") or item.get("Title") or "",
+                "raw_refs": item.get("raw_refs") or [],
             }
         )
     return findings
@@ -367,7 +398,13 @@ def collect_components(vulns: list[dict[str, Any]]) -> list[tuple[str, str, str]
 
 def unique_severity_counts(items: list[dict[str, Any]]) -> Counter:
     """Đếm số mã advisory duy nhất theo severity."""
-    return Counter(sev for _cve, sev in {(r["cve"], r["severity"]) for r in items})
+    highest = {}
+    for row in items:
+        advisory = row['cve']
+        old = highest.get(advisory, 'UNKNOWN')
+        if SEVERITY_RANK[row['severity']] >= SEVERITY_RANK[old]:
+            highest[advisory] = row['severity']
+    return Counter(highest.values())
 
 
 def _natural_key(version: str) -> tuple:
@@ -862,12 +899,13 @@ def secret_table(secrets: list[dict[str, Any]], limit: int) -> str:
             f"<td><b>{esc(finding.get('RuleID'))}</b></td>"
             f"<td>{sev_badge(sev)}</td>"
             f"<td>{esc(finding.get('Title'))}</td>"
+            f"<td>{references_html(finding.get('raw_refs'))}</td>"
             "</tr>"
         )
     caption = f'<p class="section-note">Hiển thị {min(limit, len(ordered))}/{len(ordered)} secret.</p>' if len(ordered) > limit else ""
     return (
         "<table><thead><tr><th>Resource</th><th>Target</th><th>Rule ID</th><th>Severity</th>"
-        "<th>Secret type</th></tr></thead><tbody>" + "".join(rows) + "</tbody></table>" + caption
+        "<th>Secret type</th><th>Tham chiếu raw</th></tr></thead><tbody>" + "".join(rows) + "</tbody></table>" + caption
     )
 
 
@@ -885,6 +923,7 @@ def misconf_detail_table(misconf: list[dict[str, Any]], min_rank: int, limit: in
         f"<td>{sev_badge(m['severity'])}</td>"
         f"<td>{disposition_badge(m['disposition'])}</td>"
         f"<td>{esc(short_text(m['message'], 150))}{esc(' [dòng ' + m['lines'] + ']') if m['lines'] else ''}</td>"
+        f"<td>{references_html(m.get('raw_refs'))}</td>"
         "</tr>"
         for i, m in enumerate(shown, start=1)
     )
@@ -894,7 +933,7 @@ def misconf_detail_table(misconf: list[dict[str, Any]], min_rank: int, limit: in
     caption += "</p>"
     return (
         '<table class="md-list"><thead><tr><th>#</th><th>Resource</th><th>Check</th><th>Severity</th><th>Xử lý</th>'
-        "<th>Mô tả finding [dòng trong manifest]</th></tr></thead><tbody>" + body + "</tbody></table>" + caption
+        "<th>Mô tả finding [dòng trong manifest]</th><th>Tham chiếu raw</th></tr></thead><tbody>" + body + "</tbody></table>" + caption
     )
 
 
@@ -913,7 +952,8 @@ def vuln_detail_table(vulns: list[dict[str, Any]], min_rank: int, limit: int, so
         f"<td><code>{esc(v['installed'])}</code></td>"
         f"<td><code>{esc(v['fixed']) if v['fixed'] else '—'}</code></td>"
         f"<td>{sev_badge(v['severity'])}</td>"
-        f"<td><code>{esc(v['owner'])}</code></td>"
+        f"<td><code>{esc(v['owner'])}</code><br>Target: {esc(v.get('target'))}<br>Container: {esc(v.get('container'))}</td>"
+        f"<td>{references_html(v.get('raw_refs'))}</td>"
         "</tr>"
         for i, v in enumerate(shown, start=1)
     )
@@ -923,7 +963,7 @@ def vuln_detail_table(vulns: list[dict[str, Any]], min_rank: int, limit: int, so
     caption += "</p>"
     return (
         '<table class="vuln-list"><thead><tr><th>#</th><th>Advisory ID</th><th>Package</th><th>Installed</th>'
-        "<th>Fixed</th><th>Severity</th><th>Resource</th></tr></thead><tbody>" + body + "</tbody></table>" + caption
+        "<th>Fixed</th><th>Severity</th><th>Resource</th><th>Tham chiếu raw</th></tr></thead><tbody>" + body + "</tbody></table>" + caption
     )
 
 
@@ -1178,6 +1218,11 @@ def build_html(
         )
 
     warnings: list[str] = []
+    scan = report.get('scan') or {}
+    if scan.get('status') != 'success' or scan.get('verification') != 'matched' or (scan.get('coverage') or {}).get('status') != 'complete':
+        warnings.append('<b>Kết quả chưa đầy đủ hoặc chưa xác minh:</b> đọc trạng thái thực thi, coverage và NodeInfo; không suy ra 0 lỗi node.')
+        if not misconf and not vulns:
+            risk_text, risk_css = 'CHƯA ĐỦ BẰNG CHỨNG', 'medium-risk'
     if secrets:
         warnings.append(f"<b>Phát hiện {len(secrets)} secret.</b> Xem mục 8; giá trị secret không được đưa vào báo cáo.")
     if any(not r["labeled"] for r in misconf + vulns):
@@ -1198,7 +1243,7 @@ def build_html(
         '<div class="note">'
         "<b>Số liệu ở trên chỉ tính finding cần xử lý</b> (nhãn ACTIONABLE, UPGRADE, REVIEW theo <code>triage_rules.yaml</code>): "
         f"{len(open_mis)}/{len(misconf)} misconfiguration và {len(open_vul)}/{len(vulns)} vulnerability. "
-        f"Không tính: {accepted_count} finding BY_DESIGN/NOT_APPLICABLE (chấp nhận theo luật; cần rà lại bằng chứng) và "
+        f"Không tính: {accepted_count} finding BY_DESIGN/NOT_APPLICABLE (giả định theo luật, chưa xác minh an toàn) và "
         f"{len(nofix_vul)} vulnerability NO_FIX ({esc(chml(Counter(v['severity'] for v in nofix_vul)))} theo C / H / M / L / U, xem mục 7.3). "
         "Chi tiết ở mục 2.1 và Phụ lục C."
         "</div>"
@@ -1281,7 +1326,7 @@ Công cụ: <b>Trivy k8s</b> (--report all, đã chuẩn hóa và phân loại) 
 <div class="risk-count">{all_high_critical} Critical/High tổng; {critical_high} cần xử lý</div></div>
 <div class="note warn"><b>NO_FIX vẫn là rủi ro tồn tại:</b> {len(nofix_vul)} vulnerability;
 {esc(chml(nofix_sev))} theo C / H / M / L / U. Chưa có FixedVersion không có nghĩa đã an toàn.</div>
-{provenance_html(report.get('scan'))}
+{scan_status_html(report.get('scan'))}
 
 {triage_note}
 {warn_html}<div class="note">
@@ -1358,6 +1403,9 @@ Cột “Bản vá” là mốc tham khảo từ FixedVersion, cần đối chi�
 (hoặc để sửa), còn NO_FIX mặc định là finding không có FixedVersion.</p>
 {unused_note}{triage_basis_table(misconf, vulns, max_findings)}
 
+<h2>Phụ lục D — Truy vết lần quét</h2>
+{provenance_html(report.get('scan'))}
+
 <h2>Ghi chú</h2>
 <ul>
 <li>Script này chỉ làm reporting, đọc duy nhất file đã chuẩn hóa (<code>trivy-k8s.normalized.json</code>), không chạy lại Trivy và không sửa JSON.</li>
@@ -1381,18 +1429,12 @@ Cột “Bản vá” là mốc tham khảo từ FixedVersion, cần đối chi�
 # -----------------------------------------------------------------------------
 
 
-def csv_safe(value: Any) -> str:
-    """Chặn CSV/Excel formula injection."""
-    text = "" if value is None else str(value)
-    return "'" + text if text[:1] in {"=", "+", "-", "@"} else text
-
-
 def write_csv(path: Path, rows: list[dict[str, Any]], fields: list[tuple[str, str]], sort_key) -> None:
     with path.open("w", encoding="utf-8-sig", newline="") as handle:
         writer = csv.writer(handle)
         writer.writerow([name for _key, name in fields])
         for row in sorted(rows, key=sort_key):
-            writer.writerow([csv_safe(row[key]) for key, _name in fields])
+            writer.writerow([csv_safe(row.get(key)) for key, _name in fields])
 
 
 def write_misconf_csv(path: Path, rows: list[dict[str, Any]]) -> None:
@@ -1402,6 +1444,9 @@ def write_misconf_csv(path: Path, rows: list[dict[str, Any]]) -> None:
         ("container", "container"), ("occurrences", "occurrences"),
         ("lines", "manifest_lines"), ("resolution", "resolution"), ("url", "primary_url"),
         ("rule", "rule"), ("reason", "reason"), ("fingerprint", "fingerprint"),
+        ("raw_references", "raw_references"),
+        ("scan_run_id", "scan_run_id"), ("processing_run_id", "processing_run_id"),
+        ("classification_status", "classification_status"),
     ]
     write_csv(
         path, rows, fields,
@@ -1414,7 +1459,11 @@ def write_vuln_csv(path: Path, rows: list[dict[str, Any]]) -> None:
         ("cve", "vulnerability_id"), ("severity", "severity"), ("disposition", "disposition"), ("pkg", "package"),
         ("kind", "kind"), ("installed", "installed_version"), ("fixed", "fixed_version"), ("status", "status"),
         ("title", "title"), ("owner", "resource"), ("target", "target"), ("url", "primary_url"),
+        ("container", "container"), ("occurrences", "occurrences"),
         ("rule", "rule"), ("reason", "reason"), ("fingerprint", "fingerprint"),
+        ("raw_references", "raw_references"),
+        ("scan_run_id", "scan_run_id"), ("processing_run_id", "processing_run_id"),
+        ("classification_status", "classification_status"),
     ]
     write_csv(
         path, rows, fields,
@@ -1422,8 +1471,8 @@ def write_vuln_csv(path: Path, rows: list[dict[str, Any]]) -> None:
     )
 
 
-def make_pdf(html_text: str, pdf_path: Path) -> bool:
-    return render_pdf_atomic(html_text, pdf_path)
+def make_pdf(html_text: str, pdf_path: Path, *, source_ids=None) -> bool:
+    return render_pdf_atomic(html_text, pdf_path, source_ids=source_ids)
 
 
 # -----------------------------------------------------------------------------
@@ -1440,10 +1489,10 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=None,
         metavar="FILE",
-        help=f"File JSON đã chuẩn hóa (đường dẫn đầy đủ hoặc tên file trong results/cluster/normalized/). Mặc định: {DEFAULT_JSON_NAME}.",
+        help=f"File JSON đã chuẩn hóa (đường dẫn đầy đủ hoặc tên file trong results/k8s/<session>/normalized/). Mặc định: {DEFAULT_JSON_NAME}.",
     )
-    parser.add_argument("--output", type=Path, metavar="FILE", help="Đường dẫn file đầu ra cụ thể (.pdf hoặc .html); chỉ ghi đúng file này.")
-    parser.add_argument("--output-dir", type=Path, default=None, help="Thư mục lưu output (mặc định: <project>/reports/cluster/trivy).")
+    parser.add_argument("--output", type=Path, metavar="FILE", help="Đường dẫn file đầu ra cụ thể (.pdf hoặc .html); lưu tên file này trong thư mục timestamp.")
+    parser.add_argument("--output-dir", type=Path, default=None, help="Thư mục lưu output (mặc định: <project>/reports/k8s/<session>).")
     parser.add_argument("--csv-dir", type=Path, default=None, help="Thư mục xuất 2 file CSV đầy đủ (misconfigurations, vulnerabilities).")
     parser.add_argument("--no-csv", action="store_true", help="Không xuất CSV ở chế độ mặc định.")
     parser.add_argument("--no-pdf", action="store_true", help="Chỉ sinh HTML, không sinh PDF.")
@@ -1472,15 +1521,16 @@ def parse_args() -> argparse.Namespace:
     return args
 
 
+@session_entrypoint("report-trivy-k8s")
 def main() -> int:
     args = parse_args()
-    default_dir = RESULTS_DIR / "cluster" / "normalized"
+    default_dir = latest_result_dir("k8s", "normalized")
 
     if args.json is None:
         json_path = default_dir / DEFAULT_JSON_NAME
     else:
         direct = args.json.expanduser()
-        json_path = direct.resolve() if direct.is_file() else (
+        json_path = direct.resolve() if direct.is_file() or direct.is_absolute() or len(direct.parts) > 1 else (
             (default_dir / direct.name).resolve() if (default_dir / direct.name).is_file() else direct.resolve()
         )
 
@@ -1490,6 +1540,7 @@ def main() -> int:
         print(f"[ERROR] {exc}", file=sys.stderr)
         return 1
 
+    record_inputs(json_path)
     misconf = collect_misconfigurations(report)
     vulns = collect_vulnerabilities(report)
     secrets = collect_secrets(report)
@@ -1499,15 +1550,15 @@ def main() -> int:
 
     html_path: Path | None
     pdf_path: Path | None
-    csv_dir: Path | None = args.csv_dir.expanduser().resolve() if args.csv_dir else None
+    csv_dir: Path | None = session_dir(args.csv_dir) if args.csv_dir else None
     stem = f"k8s_report_{safe_stem(cluster)}"
     if args.output is not None:
-        out = args.output.expanduser().resolve()
+        out = session_file(args.output)
         out.parent.mkdir(parents=True, exist_ok=True)
         html_path, pdf_path = (None, out) if out.suffix.lower() == ".pdf" else (out, None)
         stem = out.stem
     else:
-        output_dir = (args.output_dir or REPORTS_DIR / "cluster" / "trivy").expanduser().resolve()
+        output_dir = session_dir(args.output_dir) if args.output_dir else report_path("k8s")
         output_dir.mkdir(parents=True, exist_ok=True)
         html_path = output_dir / f"{stem}.html"
         pdf_path = output_dir / f"{stem}.pdf"
@@ -1519,6 +1570,7 @@ def main() -> int:
         csv_dir.mkdir(parents=True, exist_ok=True)
         csv_paths = [csv_dir / f"{stem}_misconfigurations.csv", csv_dir / f"{stem}_vulnerabilities.csv"]
 
+    ensure_new_files(html_path, pdf_path, *csv_paths, pdf_path.with_suffix(".pdf.meta.json") if pdf_path else None)
     html_text = build_html(
         report, misconf, vulns, secrets, components, node_summary,
         source_path=json_path,
@@ -1527,11 +1579,13 @@ def main() -> int:
         max_findings=args.max_findings,
         top_items=args.top_items,
     )
-    if html_path is not None:
-        html_path.write_text(html_text, encoding="utf-8")
     if csv_paths:
         write_misconf_csv(csv_paths[0], misconf)
         write_vuln_csv(csv_paths[1], vulns)
+    html_text = enhance_report(html_text, family="k8s", output_path=html_path or pdf_path,
+                               input_paths=[json_path], artifact_paths=csv_paths)
+    if html_path is not None:
+        html_path.write_text(html_text, encoding="utf-8")
 
     mis_sev = Counter(m["severity"] for m in misconf)
     vul_sev = Counter(v["severity"] for v in vulns)
@@ -1563,12 +1617,13 @@ def main() -> int:
         if pdf_path is not None:
             print("PDF output    : SKIPPED (--no-pdf)")
         print("=" * 68)
-        return 0
+        return report_exit_code(report.get("scan"))
 
-    pdf_ok = make_pdf(html_text, pdf_path)
+    pdf_ok = make_pdf(html_text, pdf_path, source_ids={'scan_run_id': report.get('run_id') or (report.get('scan') or {}).get('run_id'),
+                      'processing_run_id': report.get('processing_run_id')})
     print(f"PDF output    : {pdf_path if pdf_ok else 'FAILED'}")
     print("=" * 68)
-    return 0 if pdf_ok else 1
+    return report_exit_code(report.get("scan")) if pdf_ok else 1
 
 
 if __name__ == "__main__":

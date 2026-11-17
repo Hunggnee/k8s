@@ -1,0 +1,15 @@
+{
+  "nodes": [
+    {
+      "type": "Node/Master",
+      "location": "192.168.10.30"
+    }
+  ],
+  "services": [
+    {
+      "service": "Kubelet API",
+      "location": "192.168.10.30:10250"
+    }
+  ],
+  "vulnerabilities": []
+}
