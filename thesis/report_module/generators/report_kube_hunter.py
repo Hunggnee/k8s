@@ -418,6 +418,7 @@ h3 { font-size: 14px; margin: 14px 0 6px; page-break-after: avoid; }
 .header { border-bottom: 2px solid #222; padding-bottom: 9px; }
 .meta { font-size: 9px; color: #666; }
 .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 9px 0; }
+.grid.five { grid-template-columns: repeat(5, 1fr); }
 .metric { border: 1px solid #cfcfcf; padding: 7px; text-align: center; border-radius: 4px; }
 .metric b { display: block; font-size: 18px; }
 .metric span { font-size: 8px; color: #666; }
@@ -569,7 +570,7 @@ def build_html(
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Báo cáo kiểm tra bảo mật Kubernetes Cluster (kube-hunter)</title>
+<title>Báo cáo kiểm tra bảo mật Kubernetes qua mạng (kube-hunter)</title>
 <style>
 {CSS}
 </style>
@@ -577,7 +578,7 @@ def build_html(
 <body>
 
 <div class="header">
-<h1>Báo cáo kiểm tra bảo mật Kubernetes Cluster</h1>
+<h1>Báo cáo kiểm tra bảo mật Kubernetes qua mạng (kube-hunter)</h1>
 <div class="meta">
 Generated: {esc(generated)}<br>
 Trạng thái thu thập: <b>{esc(aggregate['status'])}</b> · Coverage: <b>{esc(aggregate['coverage'])}</b><br>
@@ -606,7 +607,7 @@ không phải kiểm tra cấu hình bên trong cluster. Nguồn dữ liệu: {s
 {"".join(scan_status_html(t.get("scan"), t["role"]) for t in targets)}
 
 <h2>2. Tổng quan kết quả</h2>
-<div class="grid">{severity_cards}</div>
+<div class="grid five">{severity_cards}</div>
 <p class="section-note">{len(rows)} finding, {unique_vids} loại lỗ hổng (VID) khác nhau trên {len(present)} mục tiêu.</p>
 {category_table(rows)}
 

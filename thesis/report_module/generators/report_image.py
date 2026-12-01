@@ -433,7 +433,7 @@ def overview_table(norm: dict[str, Any], os_label: str) -> str:
                     "<td class='num'>-</td><td>" + badge("NO FINDING", "ok") + "</td></tr>")
     return (
         '<table class="overview"><thead><tr><th>Nhóm (phạm vi runtime)</th><th>Đơn vị advisory</th><th>Nhóm source</th>'
-        "<th>Có FixedVersion</th><th>Mức cao nhất</th></tr></thead><tbody>" + "".join(body) + "</tbody></table>"
+        "<th>Có Fixed<wbr>Version</th><th>Mức cao nhất</th></tr></thead><tbody>" + "".join(body) + "</tbody></table>"
     )
 
 
@@ -556,7 +556,7 @@ def fixable_table(groups: list[dict[str, Any]], limit: int) -> str:
         )
     return (
         '<table class="pkg-fix"><thead><tr><th>#</th><th>Source package</th><th>Loại</th>'
-        "<th>Hiện tại → FixedVersion</th><th>Đơn vị có FixedVersion</th><th>C / H / M / L / U</th><th>Mức cao nhất</th>"
+        "<th>Hiện tại → Fixed<wbr>Version</th><th>Đơn vị có Fixed<wbr>Version</th><th>C / H / M / L / U</th><th>Mức cao nhất</th>"
         "</tr></thead><tbody>" + "".join(rows) + "</tbody></table>" + caption
     )
 
@@ -586,7 +586,7 @@ def unfixed_table(groups: list[dict[str, Any]], limit: int) -> str:
         )
     return (
         '<table class="pkg-nofix"><thead><tr><th>#</th><th>Source package</th><th>Loại</th>'
-        "<th>Version hiện tại</th><th>Đơn vị thiếu FixedVersion</th><th>Trạng thái</th><th>Mức cao nhất</th>"
+        "<th>Version hiện tại</th><th>Đơn vị thiếu Fixed<wbr>Version</th><th>Trạng thái</th><th>Mức cao nhất</th>"
         "</tr></thead><tbody>" + "".join(rows) + "</tbody></table>" + caption
     )
 
@@ -616,7 +616,7 @@ def kernel_section(norm: dict[str, Any]) -> str:
         "Khả năng ảnh hưởng cần đối chiếu package, cách sử dụng và Kubernetes/Docker runtime. "
         "Trạng thái kernel của host cần được kiểm tra riêng.</div>"
         '<table><thead><tr><th>Source package</th><th>Version</th><th>Đơn vị advisory</th><th>C / H / M / L / U</th>'
-        "<th>Có / thiếu FixedVersion</th><th>Trạng thái thiếu FixedVersion</th></tr></thead><tbody>" + "".join(rows) + "</tbody></table>"
+        "<th>Có / thiếu Fixed<wbr>Version</th><th>Trạng thái thiếu Fixed<wbr>Version</th></tr></thead><tbody>" + "".join(rows) + "</tbody></table>"
     )
 
 
@@ -761,7 +761,7 @@ h3 { font-size: 14px; margin: 14px 0 6px; page-break-after: avoid; }
 table { width: 100%; max-width: 100%; table-layout: fixed; border-collapse: collapse; margin: 6px 0 11px; page-break-inside: auto; }
 thead { display: table-header-group; }
 th, td { border: 1px solid #d0d0d0; padding: 4px 5px; vertical-align: top; white-space: normal; overflow-wrap: break-word; overflow-wrap: anywhere; }
-th { background: #f1f1f1; text-align: left; font-size: 9px; }
+th { background: #f1f1f1; text-align: left; font-size: 9px; overflow-wrap: normal; }
 td { font-size: 9.5px; }
 .center { text-align: center; }
 .num { text-align: center; font-weight: 600; }

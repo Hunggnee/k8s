@@ -37,6 +37,7 @@ import argparse
 import csv
 import html
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -461,6 +462,11 @@ def kubesec_table(data: dict[str, Any]) -> str:
     )
 
 
+def camel_breaks(value: Any) -> str:
+    """Escape ID Kubesec và cho phép xuống dòng tại ranh giới CamelCase (ReadOnly|Root|Filesystem)."""
+    return re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "<wbr>", esc(value))
+
+
 def kubesec_item_rows(items: Any) -> str:
     if not isinstance(items, list) or not items:
         return '<tr><td colspan="5" class="muted">Không có dữ liệu.</td></tr>'
@@ -471,7 +477,7 @@ def kubesec_item_rows(items: Any) -> str:
             continue
         rows.append(
             "<tr>"
-            f"<td>{esc(item.get('id'))}</td>"
+            f"<td>{camel_breaks(item.get('id'))}</td>"
             f"<td><code>{esc(item.get('selector'))}</code></td>"
             f"<td>{esc(item.get('reason'))}</td>"
             f"<td>{esc(item.get('points'))}</td>"
@@ -500,13 +506,13 @@ def kubesec_details(data: dict[str, Any]) -> str:
 <p><b>Execution:</b> {badge('SUCCESS' if kubesec_execution_ok(record) else 'ERROR', 'ok' if kubesec_execution_ok(record) else 'danger')}
 &nbsp; <b>Error type:</b> {esc(record.get('error_type', '-'))}</p>
 <h4>Kubesec critical ({len(critical)})</h4>
-<table><thead><tr><th>ID</th><th>Selector</th><th>Reason</th><th>Points</th><th>Tham chiếu raw</th></tr></thead>
+<table class="kubesec"><thead><tr><th>ID</th><th>Selector</th><th>Reason</th><th>Điểm</th><th>Tham chiếu raw</th></tr></thead>
 <tbody>{kubesec_item_rows(critical)}</tbody></table>
 <h4>Passed checks ({len(passed)})</h4>
-<table><thead><tr><th>ID</th><th>Selector</th><th>Reason</th><th>Points</th><th>Tham chiếu raw</th></tr></thead>
+<table class="kubesec"><thead><tr><th>ID</th><th>Selector</th><th>Reason</th><th>Điểm</th><th>Tham chiếu raw</th></tr></thead>
 <tbody>{kubesec_item_rows(passed)}</tbody></table>
 <h4>Advice ({len(advice)})</h4>
-<table><thead><tr><th>ID</th><th>Selector</th><th>Reason</th><th>Points</th><th>Tham chiếu raw</th></tr></thead>
+<table class="kubesec"><thead><tr><th>ID</th><th>Selector</th><th>Reason</th><th>Điểm</th><th>Tham chiếu raw</th></tr></thead>
 <tbody>{kubesec_item_rows(advice)}</tbody></table>
 </div>
 </details>
@@ -1163,6 +1169,13 @@ details {{ border: 1px solid #d2d2d2; margin: 6px 0; border-radius: 4px; page-br
 summary {{ padding: 6px 8px; background: #f7f7f7; cursor: pointer; }}
 .detail {{ padding: 3px 8px 7px; }}
 .finding-meta th {{ width: 18%; }}
+table.kubesec {{ table-layout: fixed; }}
+table.kubesec th {{ overflow-wrap: normal; }}
+table.kubesec th:nth-child(1), table.kubesec td:nth-child(1) {{ width: 15%; overflow-wrap: normal; }}
+table.kubesec th:nth-child(2), table.kubesec td:nth-child(2) {{ width: 22%; }}
+table.kubesec th:nth-child(3), table.kubesec td:nth-child(3) {{ width: 33%; }}
+table.kubesec th:nth-child(4), table.kubesec td:nth-child(4) {{ width: 6%; text-align: center; white-space: nowrap; }}
+table.kubesec th:nth-child(5), table.kubesec td:nth-child(5) {{ width: 24%; }}
 table.code td {{ border: none; padding: 1px 5px; }}
 table.code td.ln {{ width: 34px; color: #888; text-align: right; }}
 table.code tr.hit td {{ background: #ffebee; }}

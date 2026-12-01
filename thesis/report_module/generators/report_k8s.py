@@ -217,7 +217,33 @@ def level_badge(items: list[dict[str, Any]], todo: list[dict[str, Any]], counts:
     """Mức cao nhất tính trên finding cần xử lý; nhóm chỉ còn finding đã phân loại thì báo riêng."""
     if todo:
         return sev_badge(max_severity(counts))
-    return badge("ĐÃ PHÂN LOẠI / CẦN XÁC MINH", "neutral") if items else badge("NO FINDING", "neutral")
+    if items:
+        return badge("ĐÃ PHÂN LOẠI", "neutral") + '<span class="badge-note">cần xác minh</span>'
+    return badge("NO FINDING", "neutral")
+
+
+_PKG_WARNING = re.compile(r"^(\S+) (\S+): (Cần đánh giá:.+)$")
+
+
+def normalize_warnings_html(items: list[Any]) -> str:
+    """Gộp cảnh báo normalize vào một hộp; cảnh báo mốc vá cùng nội dung được gom theo package."""
+    if not items:
+        return ""
+    plain: list[str] = []
+    grouped: dict[str, dict[str, list[str]]] = {}
+    for w in items:
+        m = _PKG_WARNING.match(str(w))
+        if m:
+            grouped.setdefault(m.group(3), {}).setdefault(m.group(1), []).append(m.group(2))
+        else:
+            plain.append(esc(w))
+    for message, packages in grouped.items():
+        pkgs = "; ".join(
+            f"<code>{esc(pkg)}</code> {esc(', '.join(versions))}" for pkg, versions in packages.items()
+        )
+        plain.append(f"{esc(message)} — {pkgs}")
+    lis = "".join(f"<li>{p}</li>" for p in plain)
+    return f'<div class="note warn"><b>Cảnh báo từ bước normalize ({len(items)}):</b><ul class="warn-list">{lis}</ul></div>'
 
 
 def advice_cell(m: dict[str, Any], limit: int = 150) -> str:
@@ -1017,6 +1043,10 @@ h3 { font-size: 14px; margin: 14px 0 6px; page-break-after: avoid; }
 .header { border-bottom: 2px solid #222; padding-bottom: 9px; }
 .meta { font-size: 9px; color: #666; }
 .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 9px 0; }
+.grid.five { grid-template-columns: repeat(5, 1fr); }
+.badge-note { display: block; margin-top: 2px; font-size: 7.5px; color: #666; }
+ul.warn-list { margin: 4px 0 0; padding-left: 16px; }
+ul.warn-list li { margin: 2px 0; }
 .metric { border: 1px solid #cfcfcf; padding: 7px; text-align: center; border-radius: 4px; }
 .metric b { display: block; font-size: 18px; }
 .metric span { font-size: 8px; color: #666; }
@@ -1235,9 +1265,8 @@ def build_html(
         warnings.append(
             f"<b>{len(nofix)}/{len(shown_vul)} vulnerability chưa có bản vá</b> — không xử lý được bằng cách nâng package; xem mục 7.3."
         )
-    for w in report.get("warnings") or []:
-        warnings.append(f"<b>Cảnh báo từ bước normalize:</b> {esc(w)}")
     warn_html = "".join(f'<div class="note warn">{w}</div>' for w in warnings)
+    warn_html += normalize_warnings_html(report.get("warnings") or [])
 
     triage_note = (
         '<div class="note">'
@@ -1345,9 +1374,9 @@ NO_FIX, BY_DESIGN, NOT_APPLICABLE đã được phân loại. Bảng chi tiết 
 
 <h2>2. Tổng quan kết quả</h2>
 <p class="section-note">Misconfiguration cần xử lý: {len(open_mis)}/{len(misconf)} finding, {len({m['id'] for m in open_mis})} loại kiểm tra, {len({m['owner'] for m in open_mis})} resource.</p>
-<div class="grid">{cards(mis_sev)}</div>
+<div class="grid five">{cards(mis_sev)}</div>
 <p class="section-note">Vulnerability cần xử lý: {len(open_vul)}/{len(vulns)} finding, {len({v['cve'] for v in open_vul})} mã advisory duy nhất, {fixable} có bản vá. Finding lặp nguyên xi trong cùng một resource đã được loại.</p>
-<div class="grid">{cards(vul_sev)}</div>
+<div class="grid five">{cards(vul_sev)}</div>
 <p class="section-note">Cột Cần xử lý, Resource, Có bản vá và Mức cao nhất chỉ tính finding cần xử lý; cột Tổng gồm cả finding đã phân loại.</p>
 {overview_table(misconf, vulns, secrets, node_summary)}
 
