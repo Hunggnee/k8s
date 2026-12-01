@@ -30,12 +30,9 @@ from __future__ import annotations
 
 import argparse
 import csv
-import html
 import json
 import os
 import re
-import shutil
-import subprocess
 import sys
 from collections import Counter
 from datetime import datetime
@@ -53,16 +50,11 @@ from report_module.sessions import (
     ensure_new_files,
     record_inputs,
 )
-from report_module.paths import PROJECT_ROOT
 from report_module.presentation import enhance_report, scan_status_html
 from report_module.common import (
-    render_pdf_atomic, provenance_html, read_scan_metadata, validate_hunter_payload,
-    atomic_json, now_iso, new_run_id, sha256,
+    provenance_html, read_scan_metadata, validate_hunter_payload, atomic_json, now_iso, sha256,
 )
 from report_module.provenance import raw_source, raw_reference, references_html, references_json
-
-SEVERITY_ORDER = ["CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN"]
-SEVERITY_RANK = {"CRITICAL": 4, "HIGH": 3, "MEDIUM": 2, "LOW": 1, "UNKNOWN": 0}
 
 DEFAULT_FILES = [
     ("Master", "kube-hunter-master.json"),
@@ -75,69 +67,13 @@ DEFAULT_FILES = [
 # -----------------------------------------------------------------------------
 
 
-from report_module.privacy import sanitized, redact_text, csv_safe
+from report_module.privacy import sanitized, csv_safe
 from report_module.provenance import verify_references
 from report_module.common import processing_run_id, hunter_report_state
-
-
-def esc(value: Any) -> str:
-    return html.escape(redact_text("" if value is None else str(value)))
-
-
-def project_root() -> Path:
-    """Thư mục gốc được quản lý bởi report_module.paths."""
-    return PROJECT_ROOT
-
-
-def severity_class(severity: Any) -> str:
-    return {
-        "CRITICAL": "critical",
-        "HIGH": "high",
-        "MEDIUM": "medium",
-        "LOW": "low",
-        "UNKNOWN": "unknown",
-    }.get(str(severity).upper(), "unknown")
-
-
-def badge(text: Any, css_class: str = "neutral") -> str:
-    return f'<span class="badge {css_class}">{esc(text)}</span>'
-
-
-def sev_badge(severity: str) -> str:
-    return badge(severity, severity_class(severity))
-
-
-def short_text(value: Any, limit: int = 180) -> str:
-    text = " ".join(str(value or "").split())
-    if not text:
-        return "N/A"
-    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
-
-
-def norm_severity(value: Any) -> str:
-    sev = str(value or "UNKNOWN").upper()
-    return sev if sev in SEVERITY_RANK else "UNKNOWN"
-
-
-def risk_label(counts: Counter) -> tuple[str, str]:
-    if counts.get("CRITICAL", 0):
-        return "CRITICAL", "danger"
-    if counts.get("HIGH", 0):
-        return "HIGH", "high-risk"
-    if counts.get("MEDIUM", 0):
-        return "MEDIUM", "medium-risk"
-    if counts.get("LOW", 0):
-        return "LOW", "low-risk"
-    if counts.get("UNKNOWN", 0):
-        return "UNKNOWN", "medium-risk"
-    return "NO FINDING", "ok"
-
-
-def max_severity(counts: Counter) -> str:
-    for level in SEVERITY_ORDER:
-        if counts.get(level, 0):
-            return level
-    return "UNKNOWN"
+from report_module.html_helpers import (
+    SEVERITY_ORDER, SEVERITY_RANK, esc, severity_class, badge, sev_badge, short_text,
+    risk_label, max_severity, norm_severity, make_pdf,
+)
 
 
 def safe_stem(value: str) -> str:
@@ -691,10 +627,6 @@ def normalized_report(targets, source_paths):
                         "services": sum(len(t["services"]) for t in targets),
                         "vulnerabilities": sum(len(t["vulns"]) for t in targets)},
             "coverage_note": "Remote observations only; a missing target or no reported findings does not prove safety."}
-
-
-def make_pdf(html_text: str, pdf_path: Path, *, source_ids=None) -> bool:
-    return render_pdf_atomic(html_text, pdf_path, source_ids=source_ids)
 
 
 # -----------------------------------------------------------------------------

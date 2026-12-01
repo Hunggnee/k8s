@@ -35,11 +35,8 @@ from __future__ import annotations
 
 import argparse
 import csv
-import html
 import json
 import re
-import shutil
-import subprocess
 import sys
 from collections import Counter
 from datetime import datetime
@@ -58,7 +55,6 @@ from report_module.sessions import (
 )
 from report_module.paths import PROJECT_ROOT
 from report_module.presentation import enhance_report
-from report_module.common import render_pdf_atomic, provenance_html, read_scan_metadata, validate_hunter_payload
 from report_module.provenance import (
     object_array, trivy_results as checked_trivy_results, references_html, references_json, raw_reference, raw_source,
 )
@@ -80,11 +76,9 @@ from report_module.contracts import validate_manifest_documents, validate_manife
 from report_module.privacy import sanitized, secret_values, redact_text, csv_safe
 from report_module.provenance import verify_references
 from report_module.normalize.normalize_manifest import normalize as normalize_manifest
-
-
-def esc(value: Any) -> str:
-    """Escape dữ liệu trước khi chèn vào HTML."""
-    return html.escape(redact_text("" if value is None else str(value)))
+from report_module.html_helpers import (
+    esc, severity_class, badge, short_text, make_pdf,
+)
 
 
 def project_root() -> Path:
@@ -380,20 +374,6 @@ def secret_findings(data: dict[str, Any]) -> list[dict[str, Any]]:
     return findings
 
 
-def severity_class(severity: Any) -> str:
-    return {
-        "CRITICAL": "critical",
-        "HIGH": "high",
-        "MEDIUM": "medium",
-        "LOW": "low",
-        "UNKNOWN": "unknown",
-    }.get(str(severity).upper(), "unknown")
-
-
-def badge(text: Any, css_class: str = "neutral") -> str:
-    return f'<span class="badge {css_class}">{esc(text)}</span>'
-
-
 def safe_url(value: Any) -> str | None:
     """Chỉ tạo hyperlink cho http/https URL."""
     if not isinstance(value, str):
@@ -402,12 +382,6 @@ def safe_url(value: Any) -> str | None:
     if parsed.scheme in {"http", "https"} and parsed.netloc:
         return value
     return None
-
-
-def fmt_datetime(value: Any) -> str:
-    if not value:
-        return "N/A"
-    return str(value)
 
 
 def no_input(tool: str) -> str:
@@ -421,45 +395,6 @@ def no_input(tool: str) -> str:
 # -----------------------------------------------------------------------------
 # Kubesec section
 # -----------------------------------------------------------------------------
-
-
-def kubesec_table(data: dict[str, Any]) -> str:
-    rows: list[str] = []
-    records = kubesec_resource_records(data)
-
-    if not records:
-        return '<div class="empty">Không có kết quả Kubesec để hiển thị.</div>'
-
-    for record in records:
-        scan = kubesec_scan(record)
-        scoring = scan.get("scoring") if isinstance(scan.get("scoring"), dict) else {}
-        passed = scoring.get("passed") if isinstance(scoring.get("passed"), list) else []
-        advice = scoring.get("advise") if isinstance(scoring.get("advise"), list) else []
-        critical = scoring.get("critical") if isinstance(scoring.get("critical"), list) else []
-        valid = scan.get("valid") is True
-        execution_ok = kubesec_execution_ok(record)
-
-        rows.append(
-            "<tr>"
-            f"<td><code>{esc(record.get('target_object'))}</code></td>"
-            f"<td>{esc(scan.get('object', 'N/A'))}</td>"
-            f"<td><b>{esc(scan.get('score', 'N/A'))}</b></td>"
-            f"<td>{badge('VALID' if valid else 'CHECK', 'ok' if valid else 'danger')}</td>"
-            f"<td>{len(critical)}</td>"
-            f"<td>{len(passed)}</td>"
-            f"<td>{len(advice)}</td>"
-            f"<td>{badge('SUCCESS' if execution_ok else 'ERROR', 'ok' if execution_ok else 'danger')}</td>"
-            "</tr>"
-        )
-
-    return (
-        '<table><thead><tr>'
-        '<th>Manifest</th><th>Object</th><th>Score</th><th>Valid</th>'
-        '<th>Kubesec critical</th><th>Passed checks</th><th>Advice</th><th>Execution</th>'
-        '</tr></thead><tbody>'
-        + "".join(rows)
-        + "</tbody></table>"
-    )
 
 
 def camel_breaks(value: Any) -> str:
@@ -527,34 +462,6 @@ def kubesec_details(data: dict[str, Any]) -> str:
 # -----------------------------------------------------------------------------
 
 
-def trivy_table(data: dict[str, Any]) -> str:
-    findings = trivy_findings(data)
-    if not findings:
-        return '<div class="empty">Không phát hiện Misconfiguration finding trong output Trivy.</div>'
-
-    rows: list[str] = []
-    for finding in findings:
-        severity = str(finding.get("Severity", "UNKNOWN")).upper()
-        status = finding.get("Status", "N/A")
-        rows.append(
-            "<tr>"
-            f"<td><code>{esc(finding.get('_target'))}</code></td>"
-            f"<td><b>{esc(finding.get('ID'))}</b></td>"
-            f"<td>{badge(severity, severity_class(severity))}</td>"
-            f"<td>{esc(finding.get('Title'))}</td>"
-            f"<td>{esc(status)}</td>"
-            "</tr>"
-        )
-
-    return (
-        '<table><thead><tr>'
-        '<th>Manifest</th><th>ID</th><th>Severity</th><th>Title</th><th>Status</th>'
-        '</tr></thead><tbody>'
-        + "".join(rows)
-        + "</tbody></table>"
-    )
-
-
 def trivy_references(refs: Any) -> str:
     if not isinstance(refs, list):
         return ""
@@ -620,42 +527,6 @@ def secret_line_info(finding: dict[str, Any]) -> str:
     return f"{start}–{end}"
 
 
-def secret_table(data: dict[str, Any]) -> str:
-    if not data:
-        return (
-            '<div class="empty">Chưa có output Trivy Secret '
-            '(manifest-trivy-secret.json) — bước quét secret chưa được chạy.</div>'
-        )
-
-    findings = secret_findings(data)
-    if not findings:
-        return '<div class="empty">Không phát hiện secret trong output Trivy.</div>'
-
-    rows: list[str] = []
-    for finding in findings:
-        severity = str(finding.get("Severity", "UNKNOWN")).upper()
-        rows.append(
-            "<tr>"
-            f"<td><code>{esc(finding.get('_target'))}</code></td>"
-            f"<td><b>{esc(finding.get('RuleID'))}</b></td>"
-            f"<td>{badge(severity, severity_class(severity))}</td>"
-            f"<td>{esc(finding.get('Title'))}</td>"
-            f"<td>{esc(finding.get('Category'))}</td>"
-            f"<td>{esc(secret_line_info(finding))}</td>"
-            f"<td>{references_html(finding.get('_raw_refs'))}</td>"
-            "</tr>"
-        )
-
-    return (
-        '<table><thead><tr>'
-        '<th>File</th><th>Rule ID</th><th>Severity</th><th>Title</th>'
-        '<th>Category</th><th>Line</th>'
-        '</tr></thead><tbody>'
-        + "".join(rows)
-        + "</tbody></table>"
-    )
-
-
 def secret_code_block(finding: dict[str, Any]) -> str:
     return '<p class="section-note">Code context được lược bỏ để không đưa giá trị secret vào báo cáo.</p>'
 
@@ -692,14 +563,6 @@ def secret_details(data: dict[str, Any]) -> str:
 # -----------------------------------------------------------------------------
 # Report construction helpers - concise / visual main report
 # -----------------------------------------------------------------------------
-
-
-def short_text(value: Any, limit: int = 180) -> str:
-    """Rút gọn text dài để bảng chính không bị tràn trang."""
-    text = " ".join(str(value or "").split())
-    if not text:
-        return "N/A"
-    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
 
 
 def trivy_severity_counts(items: list[dict[str, Any]]) -> Counter:
@@ -1343,10 +1206,6 @@ def write_manifest_csv(path, rows):
         writer.writeheader()
         for row in rows:
             writer.writerow({key: csv_safe(row.get(key, "")) for key in MANIFEST_CSV_FIELDS})
-
-
-def make_pdf(html_text: str, pdf_path: Path, *, source_ids=None) -> bool:
-    return render_pdf_atomic(html_text, pdf_path, source_ids=source_ids)
 
 
 # -----------------------------------------------------------------------------

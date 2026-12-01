@@ -45,11 +45,8 @@ from __future__ import annotations
 
 import argparse
 import csv
-import html
 import json
 import re
-import shutil
-import subprocess
 import sys
 from collections import Counter
 from datetime import date, datetime
@@ -65,13 +62,18 @@ from report_module.sessions import (
     ensure_new_files,
     record_inputs,
 )
-from report_module.paths import PROJECT_ROOT
 from report_module.presentation import enhance_report, scan_status_html
-from report_module.provenance import object_array, raw_source, references_html, references_json, verify_references
+from report_module.provenance import (
+    raw_source, references_html, references_json, verify_references,
+)
 from report_module.contracts import validate_image_normalized
-from report_module.privacy import sanitized, redact_text, csv_safe
+from report_module.privacy import sanitized, csv_safe
 from report_module.common import report_exit_code
-from report_module.common import render_pdf_atomic, provenance_html, read_scan_metadata, validate_hunter_payload
+from report_module.common import read_scan_metadata
+from report_module.html_helpers import (
+    SEVERITY_ORDER, SEVERITY_RANK, esc, severity_class, badge, sev_badge, short_text,
+    risk_label, max_severity, norm_severity, make_pdf,
+)
 
 try:
     from report_module.normalize.normalize_image import SCHEMA, normalize, read_scan_metadata
@@ -81,65 +83,12 @@ except ImportError as exc:  # pragma: no cover
         f"report_module/normalize/normalize_image.py ({exc})."
     )
 
-SEVERITY_ORDER = ["CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN"]
-SEVERITY_RANK = {"CRITICAL": 4, "HIGH": 3, "MEDIUM": 2, "LOW": 1, "UNKNOWN": 0}
 BIN_PREVIEW = 3  # số tên binary package hiển thị dưới tên source package
 
 
 # -----------------------------------------------------------------------------
 # Helpers
 # -----------------------------------------------------------------------------
-
-
-def esc(value: Any) -> str:
-    return html.escape(redact_text("" if value is None else str(value)))
-
-
-def project_root() -> Path:
-    """Thư mục gốc được quản lý bởi report_module.paths."""
-    return PROJECT_ROOT
-
-
-def severity_class(severity: Any) -> str:
-    return {
-        "CRITICAL": "critical", "HIGH": "high", "MEDIUM": "medium", "LOW": "low", "UNKNOWN": "unknown",
-    }.get(str(severity).upper(), "unknown")
-
-
-def badge(text: Any, css_class: str = "neutral") -> str:
-    return f'<span class="badge {css_class}">{esc(text)}</span>'
-
-
-def sev_badge(severity: str) -> str:
-    return badge(severity, severity_class(severity))
-
-
-def short_text(value: Any, limit: int = 180) -> str:
-    text = " ".join(str(value or "").split())
-    if not text:
-        return "N/A"
-    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
-
-
-def risk_label(counts: Counter) -> tuple[str, str]:
-    if counts.get("CRITICAL", 0):
-        return "CRITICAL", "danger"
-    if counts.get("HIGH", 0):
-        return "HIGH", "high-risk"
-    if counts.get("MEDIUM", 0):
-        return "MEDIUM", "medium-risk"
-    if counts.get("LOW", 0):
-        return "LOW", "low-risk"
-    if counts.get("UNKNOWN", 0):
-        return "UNKNOWN", "medium-risk"
-    return "NO FINDING", "ok"
-
-
-def max_severity(counts: Counter | dict[str, int]) -> str:
-    for level in SEVERITY_ORDER:
-        if counts.get(level, 0):
-            return level
-    return "UNKNOWN"
 
 
 def human_size(value: Any) -> str:
@@ -151,11 +100,6 @@ def human_size(value: Any) -> str:
             return f"{size:.1f} {unit}" if unit != "B" else f"{int(size)} B"
         size /= 1000
     return "N/A"
-
-
-def norm_severity(value: Any) -> str:
-    sev = str(value or "UNKNOWN").upper()
-    return sev if sev in SEVERITY_RANK else "UNKNOWN"
 
 
 def safe_stem(value: str) -> str:
@@ -1030,10 +974,6 @@ def write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
                 references_json(r.get("raw_refs")),
                 r.get('occurrences'), r.get('scan_run_id'), r.get('processing_run_id'),
             )])
-
-
-def make_pdf(html_text: str, pdf_path: Path, *, source_ids=None) -> bool:
-    return render_pdf_atomic(html_text, pdf_path, source_ids=source_ids)
 
 
 # -----------------------------------------------------------------------------
