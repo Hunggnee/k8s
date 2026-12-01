@@ -50,7 +50,7 @@ from report_module.sessions import (
     ensure_new_files,
     record_inputs,
 )
-from report_module.presentation import enhance_report, scan_status_html
+from report_module.presentation import enhance_report, status_label, STATUS_LABELS
 from report_module.common import (
     provenance_html, read_scan_metadata, validate_hunter_payload, atomic_json, now_iso, sha256,
 )
@@ -72,7 +72,7 @@ from report_module.provenance import verify_references
 from report_module.common import processing_run_id, hunter_report_state
 from report_module.html_helpers import (
     SEVERITY_ORDER, SEVERITY_RANK, esc, severity_class, badge, sev_badge, short_text,
-    risk_label, max_severity, norm_severity, make_pdf,
+    risk_label, max_severity, norm_severity, make_pdf, state_text,
 )
 
 
@@ -345,6 +345,8 @@ def reference_table(rows: list[dict[str, Any]]) -> str:
 
 
 CSS = """
+.scan-status table.status-table { margin: 0 0 4px; background: #fff; }
+.scan-status p { margin: 4px 0 0; }
 @page { size: A4; margin: 13mm 13mm 15mm 13mm; @bottom-right { content: counter(page) " / " counter(pages); font-size: 8px; color: #777; } }
 * { box-sizing: border-box; }
 body { font-family: Arial, "DejaVu Sans", sans-serif; color: #222; font-size: 11px; line-height: 1.4; margin: 0; }
@@ -473,7 +475,7 @@ def build_html(
         elif scan.get("verification") != "matched":
             warnings.append("<b>Chưa xác minh metadata/hash:</b> " + esc(target['file']))
         elif scan.get("coverage", {}).get("status") != "observed":
-            warnings.append("<b>Coverage chưa kết luận được:</b> " + esc(target['file']))
+            warnings.append("<b>Phạm vi chưa kết luận được:</b> " + esc(target['file']))
     warn_html = "".join(f'<div class="note warn">{w}</div>' for w in warnings)
 
     sources = ", ".join(f"<code>{esc(n)}</code>" for n in source_names) or "N/A"
@@ -516,8 +518,8 @@ def build_html(
 <div class="header">
 <h1>Báo cáo kiểm tra bảo mật Kubernetes qua mạng (kube-hunter)</h1>
 <div class="meta">
-Generated: {esc(generated)}<br>
-Trạng thái thu thập: <b>{esc(aggregate['status'])}</b> · Coverage: <b>{esc(aggregate['coverage'])}</b><br>
+Tạo lúc: {esc(generated)}<br>
+Trạng thái thu thập: <b>{esc(aggregate['status'])}</b> ({vi_state(aggregate['status'])}) · Phạm vi: <b>{esc(aggregate['coverage'])}</b> ({vi_state(aggregate['coverage'])})<br>
 Công cụ: <b>kube-hunter</b> (quét từ bên ngoài, chế độ --remote) &nbsp;|&nbsp; Mục tiêu: <b>{target_labels}</b>
 </div>
 </div>
@@ -529,7 +531,7 @@ Công cụ: <b>kube-hunter</b> (quét từ bên ngoài, chế độ --remote) &n
 <div class="metric"><b>{len(present)}/{len(targets)}</b><span>MỤC TIÊU CÓ DỮ LIỆU</span></div>
 </div>
 
-<div class="risk-banner {risk_css}"><div><b>Mức cao nhất phát hiện</b><span>{esc(risk_text)}</span></div>
+<div class="risk-banner {risk_css}"><div><b>Mức cao nhất phát hiện</b><span>{esc(state_text(risk_text))}</span></div>
 <div class="risk-count">{critical_high} Critical/High finding</div></div>
 
 {warn_html}<div class="note">
@@ -540,7 +542,7 @@ không phải kiểm tra cấu hình bên trong cluster. Nguồn dữ liệu: {s
 
 <h2>1. Mục tiêu quét</h2>
 {targets_table(targets)}
-{"".join(scan_status_html(t.get("scan"), t["role"]) for t in targets)}
+{scan_status_table(targets)}
 
 <h2>2. Tổng quan kết quả</h2>
 <div class="grid five">{severity_cards}</div>
@@ -571,7 +573,7 @@ không phải kiểm tra cấu hình bên trong cluster. Nguồn dữ liệu: {s
 </ul>
 </div>
 
-<div class="footer">Generated from {esc(", ".join(source_names))}</div>
+<div class="footer">Tạo từ {esc(", ".join(source_names))}</div>
 </body>
 </html>
 """
@@ -604,6 +606,32 @@ def write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
         writer.writerow([name for _key, name in fields])
         for row in ordered:
             writer.writerow([csv_safe(row.get(key)) for key, _name in fields])
+
+
+def vi_state(value) -> str:
+    return esc(STATUS_LABELS.get(str(value), str(value)))
+
+
+def scan_status_table(targets) -> str:
+    """Trạng thái thu thập của mọi mục tiêu trong một bảng, ghi chú chung chỉ in một lần."""
+    rows, notes = [], []
+    for t in targets:
+        scan = t.get("scan") or {}
+        coverage = scan.get("coverage") or {}
+        rows.append(
+            f"<tr><td><b>{esc(t['role'])}</b></td>"
+            f"<td>{status_label(scan.get('status', 'unknown'))}</td>"
+            f"<td>{status_label(scan.get('verification', 'unavailable'))}</td>"
+            f"<td>{status_label(coverage.get('status', 'unknown'))}</td>"
+            f"<td>{status_label(coverage.get('scope') or 'N/A')}</td></tr>"
+        )
+        note = coverage.get("note")
+        if note and note not in notes:
+            notes.append(note)
+    note_html = "".join(f"<p>{esc(n)}</p>" for n in notes)
+    return ('<div class="scan-status"><table class="status-table"><thead><tr><th>Mục tiêu</th><th>Thực thi</th>'
+            '<th>Xác minh</th><th>Phạm vi</th><th>Loại phạm vi</th></tr></thead><tbody>'
+            + "".join(rows) + "</tbody></table>" + note_html + "</div>")
 
 
 def normalized_report(targets, source_paths):

@@ -77,7 +77,7 @@ from report_module.privacy import sanitized, secret_values, redact_text, csv_saf
 from report_module.provenance import verify_references
 from report_module.normalize.normalize_manifest import normalize as normalize_manifest
 from report_module.html_helpers import (
-    esc, severity_class, badge, short_text, make_pdf,
+    state_text, esc, severity_class, badge, short_text, make_pdf,
 )
 
 
@@ -437,8 +437,8 @@ def kubesec_details(data: dict[str, Any]) -> str:
 <details>
 <summary><b>{esc(record.get('target_object'))}</b> — score {esc(scan.get('score', 'N/A'))}</summary>
 <div class="detail">
-<p><b>Object:</b> {esc(scan.get('object', 'N/A'))} &nbsp; <b>Valid:</b> {badge('YES' if scan.get('valid') is True else 'NO', 'ok' if scan.get('valid') is True else 'danger')}</p>
-<p><b>Execution:</b> {badge('SUCCESS' if kubesec_execution_ok(record) else 'ERROR', 'ok' if kubesec_execution_ok(record) else 'danger')}
+<p><b>Đối tượng:</b> {esc(scan.get('object', 'N/A'))} &nbsp; <b>Hợp lệ:</b> {badge('YES' if scan.get('valid') is True else 'NO', 'ok' if scan.get('valid') is True else 'danger')}</p>
+<p><b>Thực thi:</b> {badge('SUCCESS' if kubesec_execution_ok(record) else 'ERROR', 'ok' if kubesec_execution_ok(record) else 'danger')}
 &nbsp; <b>Error type:</b> {esc(record.get('error_type', '-'))}</p>
 <h4>Kubesec critical ({len(critical)})</h4>
 <table class="kubesec"><thead><tr><th>ID</th><th>Selector</th><th>Reason</th><th>Điểm</th><th>Tham chiếu raw</th></tr></thead>
@@ -446,7 +446,7 @@ def kubesec_details(data: dict[str, Any]) -> str:
 <h4>Passed checks ({len(passed)})</h4>
 <table class="kubesec"><thead><tr><th>ID</th><th>Selector</th><th>Reason</th><th>Điểm</th><th>Tham chiếu raw</th></tr></thead>
 <tbody>{kubesec_item_rows(passed)}</tbody></table>
-<h4>Advice ({len(advice)})</h4>
+<h4>Khuyến nghị ({len(advice)})</h4>
 <table class="kubesec"><thead><tr><th>ID</th><th>Selector</th><th>Reason</th><th>Điểm</th><th>Tham chiếu raw</th></tr></thead>
 <tbody>{kubesec_item_rows(advice)}</tbody></table>
 </div>
@@ -634,7 +634,7 @@ def severity_matrix(
             + f"<td>{badge(risk, css)}</td></tr>"
         )
     return (
-        '<table class="matrix"><thead><tr><th>Manifest</th><th>Scores</th><th>Valid</th>'
+        '<table class="matrix"><thead><tr><th>Manifest</th><th>Điểm Kubesec</th><th>Hợp lệ</th>'
         '<th>Critical</th><th>High</th><th>Medium</th><th>Low</th>'
         '<th>Config</th><th>Secret</th><th>Mức cao nhất</th></tr></thead><tbody>'
         + "".join(rows) + '</tbody></table>'
@@ -712,7 +712,7 @@ def kubesec_summary_table(data: dict[str, Any]) -> str:
             f"<td>{badge('SUCCESS' if ok else 'ERROR', 'ok' if ok else 'danger')}</td></tr>"
         )
     return ('<table><thead><tr><th>Manifest</th><th>Resource</th><th>Score</th><th>Valid</th>'
-            '<th>Kubesec critical</th><th>Advice</th><th>Execution</th></tr></thead><tbody>'
+            '<th>Kubesec critical</th><th>Khuyến nghị</th><th>Thực thi</th></tr></thead><tbody>'
             + "".join(rows) + '</tbody></table>')
 
 
@@ -757,6 +757,23 @@ def build_comparison_table(
     return severity_matrix(kubesec, trivy, secret)
 
 
+COVERAGE_KEYS = {
+    "expected_manifest_files": "Manifest dự kiến",
+    "reported_targets": "Target được báo cáo",
+    "expected_without_target_evidence": "Dự kiến nhưng không có bằng chứng target",
+    "additional_reported_targets": "Target báo cáo ngoài dự kiến",
+    "status": "Trạng thái",
+    "note": "Ghi chú",
+}
+
+
+def fmt_seconds(value: Any) -> str:
+    """Thời gian chạy làm tròn 2 chữ số; giá trị không phải số giữ nguyên."""
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return f"{value:.2f} s"
+    return "N/A" if value is None else str(value)
+
+
 def metadata_section(kubesec: dict[str, Any], trivy: dict[str, Any], secret: dict[str, Any]) -> str:
     blocks = []
     for label, data in (("Kubesec", kubesec), ("Trivy Config", trivy), ("Trivy Secret", secret)):
@@ -766,16 +783,16 @@ def metadata_section(kubesec: dict[str, Any], trivy: dict[str, Any], secret: dic
         tool = metadata.get("tool") if isinstance(metadata.get("tool"), dict) else {}
         rows = []
         values = {
-            "Scan run ID được ghi trong raw": data.get('run_id') or 'Chưa có bằng chứng',
-            "Scan timestamp (UTC)": data.get("detected_at", "N/A"),
-            "Status / execution_status": f"{data.get('status', 'N/A')} / {data.get('execution_status', 'N/A')}",
-            "Complete / completed / expected": f"{data.get('complete', 'N/A')} / {data.get('completed_count', 'N/A')} / {data.get('manifest_count', 'N/A')}",
-            "Executable": tool.get("executable", "N/A"),
-            "Tool version": tool.get("version", "N/A"),
-            "Working directory": metadata.get("cwd", "N/A"),
+            "Scan run ID ghi trong raw": data.get('run_id') or 'Chưa có bằng chứng',
+            "Thời điểm quét (UTC)": data.get("detected_at", "N/A"),
+            "Trạng thái (status / execution_status)": f"{data.get('status', 'N/A')} / {data.get('execution_status', 'N/A')}",
+            "Hoàn tất (complete / đã quét / dự kiến)": f"{data.get('complete', 'N/A')} / {data.get('completed_count', 'N/A')} / {data.get('manifest_count', 'N/A')}",
+            "Tệp thực thi": tool.get("executable", "N/A"),
+            "Phiên bản công cụ": tool.get("version", "N/A"),
+            "Thư mục làm việc": metadata.get("cwd", "N/A"),
             "Policy/cache": metadata.get("policy_note", "N/A"),
-            "Configuration note": metadata.get("configuration_note", "N/A"),
-            "Selected environment": json.dumps(metadata.get("environment", {}), ensure_ascii=False),
+            "Ghi chú cấu hình": metadata.get("configuration_note", "N/A"),
+            "Biến môi trường được chọn": json.dumps(metadata.get("environment", {}), ensure_ascii=False),
         }
         for key, value in values.items():
             rows.append(f"<tr><th>{esc(key)}</th><td><pre>{esc(value)}</pre></td></tr>")
@@ -786,31 +803,31 @@ def metadata_section(kubesec: dict[str, Any], trivy: dict[str, Any], secret: dic
             diagnostic_rows.append(
                 f"<tr><td>{esc(record.get('target_object', label))}</td>"
                 f"<td>{esc(record.get('started_at', 'N/A'))}<br>{esc(record.get('finished_at', 'N/A'))}</td>"
-                f"<td>{esc(record.get('duration_seconds', 'N/A'))}</td>"
+                f"<td>{esc(fmt_seconds(record.get('duration_seconds')))}</td>"
                 f"<td>{esc(record.get('exit_code', 'N/A'))}</td>"
                 f"<td>{esc(record.get('payload_valid', 'N/A'))}</td>"
                 f"<td>{esc(record.get('error_type', '-'))}</td>"
                 f"<td><code>{esc(json.dumps(record.get('command', []), ensure_ascii=False))}</code></td></tr>"
             )
-        blocks.append('<table><thead><tr><th>Target</th><th>Start / End UTC</th><th>Seconds</th><th>Exit</th>'
-                      '<th>Payload valid</th><th>Error type</th><th>Command</th></tr></thead><tbody>'
+        blocks.append('<table class="exec-log"><thead><tr><th>Đối tượng</th><th>Bắt đầu / kết thúc (UTC)</th><th>Thời gian</th><th>Mã thoát</th>'
+                      '<th>Payload hợp lệ</th><th>Loại lỗi</th><th>Lệnh</th></tr></thead><tbody>'
                       + "".join(diagnostic_rows) + '</tbody></table>')
         inventory = data.get("expected_files")
         if isinstance(inventory, list):
             rows = [f"<tr><td>{esc(x.get('relative_path') or x.get('path'))}</td>"
                     f"<td><code>{esc(x.get('sha256', 'N/A'))}</code></td>"
                     f"<td>{esc(x.get('read_error', '-'))}</td></tr>" for x in inventory if isinstance(x, dict)]
-            blocks.append('<table><thead><tr><th>Expected input</th><th>SHA-256 trước scan</th><th>Read error</th>'
+            blocks.append('<table><thead><tr><th>Tệp đầu vào dự kiến</th><th>SHA-256 trước khi quét</th><th>Lỗi đọc</th>'
                           '</tr></thead><tbody>' + "".join(rows) + '</tbody></table>')
         coverage = data.get("coverage")
         if isinstance(coverage, dict):
-            blocks.append('<h4>Coverage</h4><table class="finding-meta">' + "".join(
-                f"<tr><th>{esc(key)}</th><td>{esc(', '.join(str(x) for x in value) if isinstance(value, list) else value)}</td></tr>"
+            blocks.append('<h4>Phạm vi quét</h4><table class="finding-meta">' + "".join(
+                f"<tr><th>{esc(COVERAGE_KEYS.get(key, key))}</th><td>{esc(', '.join(str(x) for x in value) if isinstance(value, list) else value)}</td></tr>"
                 for key, value in coverage.items()) + '</table>')
         # Không đưa raw stdout/stderr, env tùy ý hoặc secret value vào báo cáo.
         configs = metadata.get("configuration_files")
         if isinstance(configs, list) and configs:
-            blocks.append('<p>Configuration fingerprints:</p><ul>' + "".join(
+            blocks.append('<p>Dấu vân tay tệp cấu hình:</p><ul>' + "".join(
                 f"<li>{esc(x.get('path'))}: <code>{esc(x.get('sha256', 'N/A'))}</code></li>"
                 for x in configs if isinstance(x, dict)) + '</ul>')
     return "".join(blocks)
@@ -911,7 +928,7 @@ def build_html(
                 risk_text += " (PARTIAL)"
         risk_banner = (
             f'<div class="risk-banner {risk_css}"><div><b>Mức cao nhất Trivy (Config + Secret)</b>'
-            f'<span>{esc(risk_text)}</span></div>'
+            f'<span>{esc(state_text(risk_text))}</span></div>'
             f'<div class="risk-count">{critical_high} Critical/High finding</div></div>'
         )
     else:
@@ -924,7 +941,7 @@ def build_html(
     # Dòng tổng quan + các section phụ thuộc từng công cụ
     valid_count = sum(1 for r in k_resources if kubesec_scan(r).get("valid") is True)
     if kubesec_on:
-        kubesec_overview = f"{len(k_records)} file; {valid_count}/{len(k_resources)} resource valid; score trung bình/resource {esc(average_score_text)}"
+        kubesec_overview = f"{len(k_records)} file; {valid_count}/{len(k_resources)} resource hợp lệ; điểm trung bình/resource {esc(average_score_text)}"
         kubesec_exec_badge = badge("SUCCESS" if execution_ok else "CHECK", "ok" if execution_ok else "danger")
         kubesec_summary_html = kubesec_summary_table(kubesec)
         kubesec_details_html = kubesec_details(kubesec)
@@ -954,10 +971,10 @@ def build_html(
     if source_names is not None:
         footer_sources = " + ".join(source_names)
         input_note = (
-            '<div class="note"><b>Nguồn dữ liệu:</b> báo cáo được tạo từ file JSON chỉ định: '
+            '<br><b>Nguồn dữ liệu:</b> '
             f'<code>{esc(", ".join(source_names))}</code>. '
-            'Công cụ không có file đầu vào hiển thị là "-" hoặc "Không có input" — '
-            'điều đó không có nghĩa là không phát hiện lỗi.</div>'
+            'Công cụ không có file đầu vào hiển thị là "-" hoặc "Không có đầu vào" — '
+            'điều đó không có nghĩa là không phát hiện lỗi.'
         )
 
     return f"""<!doctype html>
@@ -1039,6 +1056,15 @@ table.kubesec th:nth-child(2), table.kubesec td:nth-child(2) {{ width: 22%; }}
 table.kubesec th:nth-child(3), table.kubesec td:nth-child(3) {{ width: 33%; }}
 table.kubesec th:nth-child(4), table.kubesec td:nth-child(4) {{ width: 6%; text-align: center; white-space: nowrap; }}
 table.kubesec th:nth-child(5), table.kubesec td:nth-child(5) {{ width: 24%; }}
+table.exec-log {{ table-layout: fixed; }}
+table.exec-log th {{ overflow-wrap: normal; }}
+table.exec-log th:nth-child(1), table.exec-log td:nth-child(1) {{ width: 16%; }}
+table.exec-log th:nth-child(2), table.exec-log td:nth-child(2) {{ width: 23%; }}
+table.exec-log th:nth-child(3), table.exec-log td:nth-child(3) {{ width: 9%; white-space: nowrap; }}
+table.exec-log th:nth-child(4), table.exec-log td:nth-child(4),
+table.exec-log th:nth-child(5), table.exec-log td:nth-child(5),
+table.exec-log th:nth-child(6), table.exec-log td:nth-child(6) {{ width: 8%; }}
+table.exec-log th:nth-child(7), table.exec-log td:nth-child(7) {{ width: 28%; }}
 table.code td {{ border: none; padding: 1px 5px; }}
 table.code td.ln {{ width: 34px; color: #888; text-align: right; }}
 table.code tr.hit td {{ background: #ffebee; }}
@@ -1057,8 +1083,8 @@ ul {{ margin-top: 4px; }}
 <div class="header">
 <h1>Báo cáo kiểm tra bảo mật Kubernetes Manifest</h1>
 <div class="meta">
-Generated: {esc(generated)}<br>
-Target directory: <code>{esc(target)}</code> &nbsp;|&nbsp; Manifest: <b>{esc(manifest_count)}</b>
+Tạo lúc: {esc(generated)}<br>
+Thư mục manifest: <code>{esc(target)}</code> &nbsp;|&nbsp; Manifest: <b>{esc(manifest_count)}</b>
 </div>
 </div>
 
@@ -1072,17 +1098,17 @@ Target directory: <code>{esc(target)}</code> &nbsp;|&nbsp; Manifest: <b>{esc(man
 {risk_banner}
 {warnings_html}
 
-{input_note}<div class="note">
+<div class="note">
 <b>Cách đọc:</b> phần đầu báo cáo chỉ giữ thống kê và finding quan trọng để nhìn nhanh tình trạng bảo mật.
-Kubesec score được ghi nhận theo từng Manifest; điểm trung bình chỉ mang ý nghĩa thống kê, không phải điểm an toàn tổng thể.
-Toàn bộ mô tả/khuyến nghị chi tiết và dữ liệu scanner được giữ ở <b>Phụ lục</b>.
+Điểm Kubesec được ghi nhận theo từng Manifest; điểm trung bình chỉ mang ý nghĩa thống kê, không phải điểm an toàn tổng thể.
+Toàn bộ mô tả/khuyến nghị chi tiết và dữ liệu công cụ quét được giữ ở <b>Phụ lục</b>.{input_note}<!--normalized-note-->
 </div>
 
 <h2>1. Tổng quan kết quả</h2>
 <p class="section-note">Severity cộng các bản ghi Trivy Config + Secret; không quy đổi Kubesec critical thành Trivy Critical.</p>
 <div class="grid">{severity_cards}</div>
 <table>
-<thead><tr><th>Công cụ</th><th>Kết quả</th><th>Execution</th></tr></thead>
+<thead><tr><th>Công cụ</th><th>Kết quả</th><th>Thực thi</th></tr></thead>
 <tbody>
 <tr><td><b>Kubesec</b></td><td>{kubesec_overview}</td><td>{kubesec_exec_badge}</td></tr>
 <tr><td><b>Trivy Config</b></td><td>{trivy_overview}</td><td>{trivy_exec_badge}</td></tr>
@@ -1091,7 +1117,7 @@ Toàn bộ mô tả/khuyến nghị chi tiết và dữ liệu scanner được 
 </table>
 
 <h2>2. Finding theo Manifest — nhìn nhanh</h2>
-<p class="section-note">Mỗi dòng là một Manifest; severity gồm Config + Secret. Config/Secret là số bản ghi từng loại. UNKNOWN/PARTIAL nghĩa là thiếu bằng chứng hoặc có lỗi; 0 secret chỉ nghĩa là không có secret được báo cáo. Scores theo thứ tự resource ở phần Kubesec.</p>
+<p class="section-note">Mỗi dòng là một Manifest; severity gồm Config + Secret. Config/Secret là số bản ghi từng loại. UNKNOWN/PARTIAL nghĩa là thiếu bằng chứng hoặc có lỗi; 0 secret chỉ nghĩa là không có secret được báo cáo. Điểm Kubesec theo thứ tự resource ở phần Kubesec.</p>
 {severity_matrix(kubesec, trivy, secret)}
 
 <h2>3. Các lỗ hổng đáng chú ý</h2>
@@ -1102,7 +1128,7 @@ Toàn bộ mô tả/khuyến nghị chi tiết và dữ liệu scanner được 
 {kubesec_summary_html}
 <p class="section-note">Kubesec critical là nhóm rule riêng, không tương đương Trivy Critical. Mỗi resource có một score; score không phải xếp hạng an toàn tổng thể.</p>
 
-<h2>5. Secret Detection</h2>
+<h2>5. Phát hiện secret</h2>
 {secret_summary_table(secret)}
 <p class="section-note">Giá trị secret không được đưa vào báo cáo. Chi tiết code context nếu có nằm trong phụ lục và phụ thuộc vào output Trivy.</p>
 
@@ -1133,7 +1159,7 @@ Toàn bộ mô tả/khuyến nghị chi tiết và dữ liệu scanner được 
 </ul>
 </div>
 
-<div class="footer">Generated from {esc(footer_sources)}</div>
+<div class="footer">Tạo từ {esc(footer_sources)}</div>
 </body>
 </html>"""
 
@@ -1340,11 +1366,11 @@ def main() -> int:
     html_text = build_html(kubesec, trivy, secret, source_names)
     if normalized is not None:
         summary = normalized["summary"]
-        note = ('<div class="note"><b>Dữ liệu đã chuẩn hóa:</b> '
+        note = ('<br><b>Dữ liệu đã chuẩn hóa:</b> '
                 + str(summary["raw_misconfig_fail"]) + ' → ' + str(summary["misconfig_after_dedupe"])
                 + ' misconfiguration; run ID <code>' + esc(normalized.get("processing_run_id") or normalized.get("run_id") or "chưa có bằng chứng") + '</code>. '
-                + 'Giữ scope Pod/Container; bỏ Code/Match của secret.</div>')
-        html_text = html_text.replace('<h2>1. Tổng quan kết quả</h2>', note + '<h2>1. Tổng quan kết quả</h2>', 1)
+                + 'Giữ scope Pod/Container; bỏ Code/Match của secret.')
+        html_text = html_text.replace('<!--normalized-note-->', note, 1)
     if (normalized.get('evidence_verification') or {}).get('status') != 'verified':
         html_text = html_text.replace('<body>', '<body><div class="note danger">Evidence chưa xác minh đầy đủ; xem trạng thái từng raw reference.</div>', 1)
     if csv_paths:

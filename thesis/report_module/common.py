@@ -168,11 +168,11 @@ def provenance_html(scan):
     tool = scan.get('tool') or {}
     before = (scan.get('tool_before') or {}).get('data') or {}
     tool_version = tool.get('version') or (before.get('Version') if isinstance(before, dict) else None)
-    rows = [('Scanner', scan.get('executable')), ('Version scanner', tool_version),
+    rows = [('Công cụ quét', scan.get('executable')), ('Phiên bản công cụ', tool_version),
             ('Run ID', scan.get('run_id')), ('Metadata', scan.get('verification', 'unavailable')),
             ('Thực thi', scan.get('status', 'unknown')), ('SHA-256 JSON', scan.get('output_sha256')),
             ('Bắt đầu / kết thúc', str(scan.get('started_at', 'N/A')) + ' / ' + str(scan.get('finished_at', 'N/A'))),
-            ('Log scanner', scan.get('log_path')), ('Coverage', (scan.get('coverage') or {}).get('status', 'unknown'))]
+            ('Log công cụ quét', scan.get('log_path')), ('Phạm vi', (scan.get('coverage') or {}).get('status', 'unknown'))]
     if scan.get('note'):
         rows.append(('Ghi chú', scan['note']))
     return '<h3>Truy vết lần quét</h3><table><tbody>' + ''.join(

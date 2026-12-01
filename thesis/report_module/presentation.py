@@ -9,19 +9,39 @@ from report_module.paths import RESULTS_DIR, REPORTS_DIR
 from report_module.catalog import load_json
 
 
+# Nhãn tiếng Việt cho các giá trị trạng thái; giá trị gốc vẫn được in kèm để đối chiếu với JSON.
+STATUS_LABELS = {
+    "success": "thành công", "partial": "một phần", "error": "lỗi", "unknown": "không rõ",
+    "matched": "khớp metadata", "unavailable": "không có metadata", "mismatch": "không khớp",
+    "complete": "đầy đủ", "observed": "có quan sát", "reported": "theo target được báo cáo",
+    "inconclusive": "chưa kết luận",
+    "node_collector": "node collector",
+    "node_collector_and_reported_diagnostics": "node collector và chẩn đoán đã báo cáo",
+    "reported_image_targets": "các target của image được báo cáo",
+    "remote_observations": "quan sát từ xa",
+}
+
+
+def status_label(value):
+    """'thành công (success)'; giá trị chưa có nhãn giữ nguyên."""
+    raw = str(value)
+    label = STATUS_LABELS.get(raw)
+    return html.escape(label) + " (" + html.escape(raw) + ")" if label else html.escape(raw)
+
+
 def scan_status_html(scan, label=""):
     scan = scan or {}
     values = [("Thực thi", scan.get("status", "unknown")),
               ("Xác minh", scan.get("verification", "unavailable")),
-              ("Coverage", (scan.get("coverage") or {}).get("status", "unknown"))]
+              ("Phạm vi", (scan.get("coverage") or {}).get("status", "unknown"))]
     coverage = scan.get('coverage') or {}
     scope = coverage.get('scope') or ('node_collector' if scan.get('schema') == 'cluster-scan-metadata/1' else None)
     if scope:
-        values.append(('Phạm vi coverage', scope))
+        values.append(('Loại phạm vi', scope))
     title = html.escape(label) + ": " if label else ""
-    note = coverage.get('note') or ('Coverage node không xác minh độc lập toàn bộ resource/image.' if scope == 'node_collector' else '')
+    note = coverage.get('note') or ('Phạm vi node không xác minh độc lập toàn bộ resource/image.' if scope == 'node_collector' else '')
     return '<p class="scan-status">' + title + " · ".join(
-        "<b>" + key + ":</b> " + html.escape(str(value)) for key, value in values) + ("<br>" + html.escape(str(note)) if note else '') + "</p>"
+        "<b>" + key + ":</b> " + status_label(value) for key, value in values) + ("<br>" + html.escape(str(note)) if note else '') + "</p>"
 
 
 def data_paths(inputs):
@@ -100,7 +120,7 @@ def enhance_report(text, *, family, output_path, input_paths=(), artifact_paths=
 .report-navigation li{margin:4px 0;break-inside:avoid}
 .report-navigation a{color:#164c8c;text-decoration:underline;overflow-wrap:anywhere}
 .report-navigation p{margin:4px 0 8px}.report-files{font-size:11px}
-.scan-status{border-left:3px solid #52799b;background:#f1f5f9;padding:8px 10px;font-size:12px}
+.scan-status{border-left:3px solid #52799b;background:#f1f5f9;padding:7px 9px;font-size:10px;line-height:1.45}
 h2[id]{scroll-margin-top:12px}
 @media print{.report-files{display:none}.report-navigation{break-inside:avoid}}
 </style>"""

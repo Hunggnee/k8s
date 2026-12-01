@@ -72,7 +72,7 @@ from report_module.privacy import sanitized, csv_safe
 from report_module.common import report_exit_code
 from report_module.html_helpers import (
     SEVERITY_ORDER, SEVERITY_RANK, esc, severity_class, badge, sev_badge, short_text,
-    risk_label, max_severity, norm_severity, make_pdf,
+    risk_label, max_severity, norm_severity, make_pdf, state_text,
 )
 
 DEFAULT_JSON_NAME = "trivy-k8s.normalized.json"
@@ -161,25 +161,46 @@ def level_badge(items: list[dict[str, Any]], todo: list[dict[str, Any]], counts:
 _PKG_WARNING = re.compile(r"^(\S+) (\S+): (Cần đánh giá:.+)$")
 
 
-def normalize_warnings_html(items: list[Any]) -> str:
-    """Gộp cảnh báo normalize vào một hộp; cảnh báo mốc vá cùng nội dung được gom theo package."""
-    if not items:
-        return ""
+def split_normalize_warnings(items: list[Any]) -> tuple[list[str], dict[str, dict[str, list[str]]]]:
+    """Tách cảnh báo normalize: ghi chú chung và cảnh báo mốc vá (gom theo nội dung rồi package)."""
     plain: list[str] = []
     grouped: dict[str, dict[str, list[str]]] = {}
     for w in items:
         m = _PKG_WARNING.match(str(w))
         if m:
-            grouped.setdefault(m.group(3), {}).setdefault(m.group(1), []).append(m.group(2))
+            reason = m.group(3).removeprefix("Cần đánh giá:").strip()
+            grouped.setdefault(reason, {}).setdefault(m.group(1), []).append(m.group(2))
         else:
-            plain.append(esc(w))
-    for message, packages in grouped.items():
-        pkgs = "; ".join(
+            plain.append(str(w))
+    return plain, grouped
+
+
+def normalize_notes_html(items: list[Any]) -> str:
+    """Ghi chú chung của bước chuẩn hóa (không phải lỗi), hiển thị ở đầu báo cáo."""
+    plain, grouped = split_normalize_warnings(items)
+    lis = [f"<li>{esc(w)}</li>" for w in plain]
+    fix_count = sum(len(v) for packages in grouped.values() for v in packages.values())
+    if fix_count:
+        lis.append(f"<li>{fix_count} mốc vá cần rà soát thủ công; danh sách và lý do ở chú thích mục 7.2.</li>")
+    if not lis:
+        return ""
+    return ('<div class="note"><b>Ghi chú từ bước chuẩn hóa:</b>'
+            f'<ul class="warn-list">{"".join(lis)}</ul></div>')
+
+
+def fix_review_note_html(items: list[Any]) -> str:
+    """Chú thích dưới bảng 7.2: package nào có mốc vá cần rà soát và vì sao."""
+    _plain, grouped = split_normalize_warnings(items)
+    if not grouped:
+        return ""
+    lis = "".join(
+        f"<li>{esc(reason)}: " + "; ".join(
             f"<code>{esc(pkg)}</code> {esc(', '.join(versions))}" for pkg, versions in packages.items()
-        )
-        plain.append(f"{esc(message)} — {pkgs}")
-    lis = "".join(f"<li>{p}</li>" for p in plain)
-    return f'<div class="note warn"><b>Cảnh báo từ bước normalize ({len(items)}):</b><ul class="warn-list">{lis}</ul></div>'
+        ) + "</li>"
+        for reason, packages in grouped.items()
+    )
+    return ('<div class="note caution"><b>* Mốc vá cần rà soát:</b> bước chuẩn hóa không tự chọn mốc vá cho các package dưới đây; '
+            f'cần đối chiếu advisory trước khi nâng cấp.<ul class="warn-list">{lis}</ul></div>')
 
 
 def advice_cell(m: dict[str, Any], limit: int = 150) -> str:
@@ -430,6 +451,8 @@ def build_package_groups(rows: list[dict[str, Any]], root_causes: list[dict[str,
 
 
 def fix_cell(value: str) -> str:
+    if value.startswith("Cần đánh giá"):
+        return '<span class="review-tag">cần rà soát*</span>'
     return esc(value) if " mốc, cao nhất " in value else f"<code>{esc(value)}</code>"
 
 
@@ -822,7 +845,7 @@ def unfixed_table(groups: list[dict[str, Any]], limit: int) -> str:
 
     rows: list[str] = []
     for idx, g in enumerate(shown, start=1):
-        status = ", ".join(f"{name} ×{n}" for name, n in g["nofix_status"].most_common())
+        status = ", ".join(f"{name} ×{n}" for name, n in sorted(g["nofix_status"].items(), key=lambda kv: (-kv[1], kv[0])))
         rows.append(
             "<tr>"
             f"<td class='center'>{idx}</td>"
@@ -900,6 +923,11 @@ def misconf_detail_table(misconf: list[dict[str, Any]], min_rank: int, limit: in
 
 
 
+def location_lines(v: dict[str, Any]) -> str:
+    """Target/Container chỉ hiện khi có giá trị, tránh nhãn trống lặp ở mọi dòng."""
+    return "".join(f"<br>{label}: {esc(v.get(key))}" for label, key in (("Target", "target"), ("Container", "container")) if v.get(key))
+
+
 def vuln_detail_table(vulns: list[dict[str, Any]], min_rank: int, limit: int, source_hint: str) -> str:
     selected = [v for v in vulns if SEVERITY_RANK[v["severity"]] >= min_rank]
     if not selected:
@@ -914,7 +942,7 @@ def vuln_detail_table(vulns: list[dict[str, Any]], min_rank: int, limit: int, so
         f"<td><code>{esc(v['installed'])}</code></td>"
         f"<td><code>{esc(v['fixed']) if v['fixed'] else '—'}</code></td>"
         f"<td>{sev_badge(v['severity'])}</td>"
-        f"<td><code>{esc(v['owner'])}</code><br>Target: {esc(v.get('target'))}<br>Container: {esc(v.get('container'))}</td>"
+        f"<td><code>{esc(v['owner'])}</code>{location_lines(v)}</td>"
         f"<td>{references_html(v.get('raw_refs'))}</td>"
         "</tr>"
         for i, v in enumerate(shown, start=1)
@@ -1015,6 +1043,8 @@ code { font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: 8.5px; }
 .unknown { background: #f5f5f5; }
 .note { background: #f7f7f7; border-left: 4px solid #777; padding: 7px 9px; margin: 8px 0; font-size: 9.5px; }
 .note.warn { background: #fff0f0; border-left-color: #b00020; }
+.note.caution { background: #fff8e6; border-left-color: #c77700; }
+.review-tag { color: #8a5300; font-style: italic; }
 .empty { border: 1px dashed #aaa; padding: 9px; color: #666; margin: 6px 0 10px; }
 .section-note { font-size: 9px; color: #666; margin: 3px 0 6px; }
 .appendix { page-break-before: always; }
@@ -1083,15 +1113,15 @@ table.wl th:nth-child(n+3), table.wl td:nth-child(n+3) { white-space: nowrap; ov
 table.pkg-fix th:nth-child(1), table.pkg-fix td:nth-child(1), table.pkg-nofix th:nth-child(1), table.pkg-nofix td:nth-child(1) { width: 4%; }
 table.pkg-fix th:nth-child(2), table.pkg-fix td:nth-child(2), table.pkg-nofix th:nth-child(2), table.pkg-nofix td:nth-child(2) { width: 22%; }
 table.pkg-fix th:nth-child(3), table.pkg-fix td:nth-child(3), table.pkg-nofix th:nth-child(3), table.pkg-nofix td:nth-child(3) { width: 12%; }
-table.pkg-fix th:nth-child(4), table.pkg-fix td:nth-child(4) { width: 30%; }
+table.pkg-fix th:nth-child(4), table.pkg-fix td:nth-child(4) { width: 28%; }
 table.pkg-fix th:nth-child(5), table.pkg-fix td:nth-child(5), table.pkg-nofix th:nth-child(5), table.pkg-nofix td:nth-child(5) { width: 8%; }
-table.pkg-fix th:nth-child(6), table.pkg-fix td:nth-child(6) { width: 12%; }
+table.pkg-fix th:nth-child(6), table.pkg-fix td:nth-child(6) { width: 14%; }
 table.pkg-fix th:nth-child(7), table.pkg-fix td:nth-child(7), table.pkg-nofix th:nth-child(7), table.pkg-nofix td:nth-child(7) { width: 12%; }
 table.pkg-nofix th:nth-child(4), table.pkg-nofix td:nth-child(4) { width: 20%; }
 table.pkg-nofix th:nth-child(6), table.pkg-nofix td:nth-child(6) { width: 22%; }
-table.pkg-fix th, table.pkg-nofix th,
 table.pkg-fix td:nth-child(1), table.pkg-fix td:nth-child(5), table.pkg-fix td:nth-child(6), table.pkg-fix td:nth-child(7),
 table.pkg-nofix td:nth-child(1), table.pkg-nofix td:nth-child(5), table.pkg-nofix td:nth-child(7) { white-space: nowrap; overflow-wrap: normal; }
+table.pkg-fix th, table.pkg-nofix th { white-space: normal; overflow-wrap: normal; }
 /* Phụ lục A: # | Resource | Check | Severity | Xử lý | Mô tả */
 table.md-list th:nth-child(1), table.md-list td:nth-child(1) { width: 4%; }
 table.md-list th:nth-child(2), table.md-list td:nth-child(2) { width: 28%; }
@@ -1197,12 +1227,19 @@ def build_html(
             "Chạy lại <code>normalize_k8s.py</code> để có nhãn đầy đủ."
         )
     nofix = [v for v in shown_vul if not v["fixed"]]
-    if shown_vul and len(nofix) * 2 > len(shown_vul):
+    incomplete = bool(warnings) and warnings[0].startswith('<b>Kết quả chưa đầy đủ')
+    if nofix_vul:
         warnings.append(
-            f"<b>{len(nofix)}/{len(shown_vul)} vulnerability chưa có bản vá</b> — không xử lý được bằng cách nâng package; xem mục 7.3."
+            f"<b>{len(nofix_vul)}/{len(vulns)} vulnerability chưa có bản vá (NO_FIX)</b>, "
+            f"{esc(chml(nofix_sev))} theo C / H / M / L / U: không xử lý được bằng cách nâng package; "
+            "chưa có FixedVersion không có nghĩa là đã an toàn. Xem mục 7.3."
         )
-    warn_html = "".join(f'<div class="note warn">{w}</div>' for w in warnings)
-    warn_html += normalize_warnings_html(report.get("warnings") or [])
+    warn_html = ""
+    if warnings:
+        items = "".join(f"<li>{w}</li>" for w in warnings)
+        warn_html = (f'<div class="note {"warn" if incomplete else "caution"}"><b>Cần lưu ý:</b>'
+                     f'<ul class="warn-list">{items}</ul></div>')
+    normalize_notes = normalize_notes_html(report.get("warnings") or [])
 
     triage_note = (
         '<div class="note">'
@@ -1275,7 +1312,7 @@ def build_html(
 <div class="header">
 <h1>Báo cáo kiểm tra bảo mật Kubernetes Cluster</h1>
 <div class="meta">
-Generated: {esc(generated)}<br>
+Tạo lúc: {esc(generated)}<br>
 Công cụ: <b>Trivy k8s</b> (--report all, đã chuẩn hóa và phân loại) &nbsp;|&nbsp; Cluster: <code>{esc(cluster)}</code>
 </div>
 </div>
@@ -1284,23 +1321,23 @@ Công cụ: <b>Trivy k8s</b> (--report all, đã chuẩn hóa và phân loại) 
 <div class="metric"><b>{len(open_mis)}</b><span>MISCONFIG CẦN XỬ LÝ (tổng {len(misconf)})</span></div>
 <div class="metric"><b>{len(open_vul)}</b><span>VULN CẦN XỬ LÝ (tổng {len(vulns)})</span></div>
 <div class="metric"><b>{critical_high}</b><span>CRITICAL + HIGH CẦN XỬ LÝ</span></div>
-<div class="metric"><b>{len(secrets)}</b><span>SECRETS</span></div>
+<div class="metric"><b>{len(secrets)}</b><span>SECRET</span></div>
 </div>
 
-<div class="risk-banner {risk_css}"><div><b>Mức cao nhất trên toàn bộ finding</b><span>{esc(risk_text)}</span></div>
+<div class="risk-banner {risk_css}"><div><b>Mức cao nhất trên toàn bộ finding</b><span>{esc(state_text(risk_text))}</span></div>
 <div class="risk-count">{all_high_critical} Critical/High tổng; {critical_high} cần xử lý</div></div>
-<div class="note warn"><b>NO_FIX vẫn là rủi ro tồn tại:</b> {len(nofix_vul)} vulnerability;
-{esc(chml(nofix_sev))} theo C / H / M / L / U. Chưa có FixedVersion không có nghĩa đã an toàn.</div>
+{warn_html}
 {scan_status_html(report.get('scan'))}
 
 {triage_note}
-{warn_html}<div class="note">
+<div class="note">
 <b>Cách đọc:</b> cluster thường có rất nhiều finding, nên báo cáo gom theo <b>loại kiểm tra</b>, theo <b>resource</b> và theo
 <b>package</b> thay vì liệt kê từng dòng. Mỗi finding có một <b>nhãn xử lý</b> (cột Xử lý): ACTIONABLE, UPGRADE, REVIEW là việc cần làm;
 NO_FIX, BY_DESIGN, NOT_APPLICABLE đã được phân loại. Bảng chi tiết chỉ liệt kê finding từ mức <b>{esc(detail_severity)}</b> trở lên và có giới hạn số dòng.
 {csv_note}
 {node_note}
 </div>
+{normalize_notes}
 
 <h2>1. Thông tin cluster</h2>
 {cluster_info_table(report, source_path, components, misconf, vulns, node_summary)}
@@ -1317,9 +1354,7 @@ NO_FIX, BY_DESIGN, NOT_APPLICABLE đã được phân loại. Bảng chi tiết 
 {overview_table(misconf, vulns, secrets, node_summary)}
 
 <h3>2.1 Phân loại xử lý (triage)</h3>
-<p class="section-note">Đếm vulnerability chính theo resource × package/version × advisory.
-Lớp comparison_units có {len(report.get('comparison_units') or [])} đơn vị chung theo digest image × target × source/version × advisory,
-phục vụ đối chiếu với quét image; hai đơn vị đếm không được so trực tiếp.</p>
+<p class="section-note">Vulnerability được đếm theo resource × package/version × advisory.</p>
 <p class="section-note">Nhãn do bước normalize gắn theo <code>triage_rules.yaml</code>: luật khớp đầu tiên từ trên xuống thắng, finding không khớp luật nào rơi vào nhãn mặc định
 (REVIEW trong namespace hệ thống, ACTIONABLE với workload của người dùng). Finding REVIEW chưa có luật nên cần người xem trước khi quyết định sửa hay chấp nhận.</p>
 {disposition_table(misconf, vulns)}
@@ -1346,11 +1381,12 @@ phục vụ đối chiếu với quét image; hai đơn vị đếm không đư�
 <p class="section-note">Package OS: rebuild image trên base image đã cập nhật hoặc nâng version image. Package Go/ứng dụng: nâng dependency, hoặc nâng version thành phần chứa nó.
 Cột “Bản vá” là mốc tham khảo từ FixedVersion, cần đối chiếu advisory và image phát hành. Chỉ giữ nhánh major.minor đang cài khi mọi finding có mốc vá ổn định trên nhánh đó; nếu không thì lấy mốc ổn định cao nhất. Mốc này không bảo đảm xử lý finding NO_FIX hoặc tương thích khi nâng cấp.</p>
 {fixable_table(groups, top_items)}
+{fix_review_note_html(report.get("warnings") or [])}
 <h3>7.3 Package chưa có bản vá (NO_FIX)</h3>
 <p class="section-note">Scanner chưa ghi nhận FixedVersion: cần đối chiếu advisory, khả năng đổi base/image hoặc giảm phạm vi; không tự kết luận không có cách khắc phục.</p>
 {nofix_line}{unfixed_table(groups, top_items)}
 
-<h2>8. Secret Detection</h2>
+<h2>8. Phát hiện secret</h2>
 {secret_table(secrets, max_findings)}
 <p class="section-note">Giá trị secret không được đưa vào báo cáo.</p>
 
@@ -1370,6 +1406,9 @@ Cột “Bản vá” là mốc tham khảo từ FixedVersion, cần đối chi�
 
 <h2>Phụ lục D — Truy vết lần quét</h2>
 {provenance_html(report.get('scan'))}
+<p class="section-note">Ngoài đơn vị đếm chính (resource × package/version × advisory), JSON chuẩn hóa có lớp comparison_units gồm
+{len(report.get('comparison_units') or [])} đơn vị theo digest image × target × source/version × advisory, phục vụ đối chiếu với quét image;
+hai đơn vị đếm không được so trực tiếp.</p>
 
 <h2>Ghi chú</h2>
 <ul>
@@ -1381,7 +1420,7 @@ Cột “Bản vá” là mốc tham khảo từ FixedVersion, cần đối chi�
 </ul>
 </div>
 
-<div class="footer">Generated from {esc(source_path.name)}</div>
+<div class="footer">Tạo từ {esc(source_path.name)}</div>
 </body>
 </html>
 """

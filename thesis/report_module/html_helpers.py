@@ -33,8 +33,23 @@ def severity_class(severity: Any) -> str:
     }.get(str(severity).upper(), "unknown")
 
 
+# Nhãn trạng thái hiển thị bằng tiếng Việt; tên severity (CRITICAL...) và nhãn
+# phân loại (ACTIONABLE...) là thuật ngữ kỹ thuật nên giữ nguyên.
+STATE_TEXT = {
+    "SUCCESS": "THÀNH CÔNG", "ERROR": "LỖI", "PARTIAL": "MỘT PHẦN",
+    "VALID": "HỢP LỆ", "CHECK": "CẦN KIỂM TRA", "YES": "CÓ", "NO": "KHÔNG",
+    "NOT SCANNED": "CHƯA QUÉT", "NO INPUT": "KHÔNG CÓ ĐẦU VÀO",
+    "NO FINDING": "KHÔNG CÓ PHÁT HIỆN", "NO REPORTED FINDING": "KHÔNG CÓ PHÁT HIỆN",
+    "UNKNOWN SEVERITY": "CHƯA RÕ MỨC ĐỘ",
+}
+
+
+def state_text(text: Any) -> str:
+    return STATE_TEXT.get(str(text), str(text))
+
+
 def badge(text: Any, css_class: str = "neutral") -> str:
-    return f'<span class="badge {css_class}">{esc(text)}</span>'
+    return f'<span class="badge {css_class}">{esc(state_text(text))}</span>'
 
 
 def sev_badge(severity: str) -> str:

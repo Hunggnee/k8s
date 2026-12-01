@@ -72,7 +72,7 @@ from report_module.common import report_exit_code
 from report_module.common import read_scan_metadata
 from report_module.html_helpers import (
     SEVERITY_ORDER, SEVERITY_RANK, esc, severity_class, badge, sev_badge, short_text,
-    risk_label, max_severity, norm_severity, make_pdf,
+    risk_label, max_severity, norm_severity, make_pdf, state_text,
 )
 
 try:
@@ -270,8 +270,8 @@ def scan_provenance_section(norm: dict[str, Any]) -> str:
             ("SHA-256 JSON thô", f'<code>{esc(scan.get("output_sha256") or "N/A")}</code>')]
     if verified:
         rows.extend([
-            ("Report ID", esc(scan.get("report_id") or "N/A")),
-            ("Exit code scanner / wrapper", esc(f'{scan.get("scanner_exit_code", "N/A")} / {scan.get("wrapper_exit_code", "N/A")}')),
+            ("Mã báo cáo Trivy (Report ID)", esc(scan.get("report_id") or "N/A")),
+            ("Mã thoát công cụ quét / wrapper", esc(f'{scan.get("scanner_exit_code", "N/A")} / {scan.get("wrapper_exit_code", "N/A")}')),
             ("Bắt đầu / kết thúc", esc(f'{scan.get("started_at") or "N/A"} / {scan.get("finished_at") or "N/A"}')),
             ("Thời gian wrapper / scanner", esc(f'{scan.get("duration_seconds", "N/A")} / {scan.get("scan_duration_seconds", "N/A")} giây')),
         ])
@@ -863,7 +863,7 @@ def build_html(
 <div class="header">
 <h1>Báo cáo kiểm tra bảo mật Container Image</h1>
 <div class="meta">
-Generated: {esc(generated)}<br>
+Tạo lúc: {esc(generated)}<br>
 Image: <code>{esc(image_ref)}</code> &nbsp;|&nbsp; Trivy: <b>{esc(norm.get('trivy') or 'N/A')}</b> &nbsp;|&nbsp; OS: <b>{esc(os_label)}</b>
 </div>
 </div>
@@ -872,10 +872,10 @@ Image: <code>{esc(image_ref)}</code> &nbsp;|&nbsp; Trivy: <b>{esc(norm.get('triv
 <div class="metric"><b>{rt['findings_or_units']}</b><span>ĐƠN VỊ ADVISORY (RUNTIME)</span></div>
 <div class="metric"><b>{rt['critical_high']}</b><span>CRITICAL + HIGH</span></div>
 <div class="metric"><b>{rt['fixable_units']}</b><span>CÓ FIXEDVERSION</span></div>
-<div class="metric"><b>{len(secrets)}</b><span>SECRETS</span></div>
+<div class="metric"><b>{len(secrets)}</b><span>SECRET</span></div>
 </div>
 
-<div class="risk-banner {risk_css}"><div><b>Mức cao nhất phát hiện</b><span>{esc(risk_text)}</span></div>
+<div class="risk-banner {risk_css}"><div><b>Mức cao nhất phát hiện</b><span>{esc(state_text(risk_text))}</span></div>
 <div class="risk-count">{rt['critical_high']} Critical/High (runtime)</div></div>
 
 {warn_html}<div class="note">
@@ -918,7 +918,7 @@ khi có nhiều nhánh, cần chọn nhánh phù hợp và kiểm tra tương th
 <h2>7. Chất lượng đánh giá severity</h2>
 {severity_quality_section(norm, rows)}
 
-<h2>8. Secret Detection</h2>
+<h2>8. Phát hiện secret</h2>
 {secret_table(secrets, max_findings)}
 <p class="section-note">Giá trị secret không được đưa vào báo cáo.</p>
 
@@ -942,7 +942,7 @@ khi có nhiều nhánh, cần chọn nhánh phù hợp và kiểm tra tương th
 </ul>
 </div>
 
-<div class="footer">Generated from {esc(source_name)}</div>
+<div class="footer">Tạo từ {esc(source_name)}</div>
 </body>
 </html>
 """
